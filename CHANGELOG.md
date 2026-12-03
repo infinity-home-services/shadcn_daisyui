@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-03
+
+Pills stay on one line, page titles are never cut off, and cards drop their
+border for a shadow only.
+
+### Changed
+
+- Badges (pills): never wrap. Every `.badge` is one line at any width.
+- `<.page_header>`: the title is one line and never truncates - no `…`, no
+  shrinking. Actions that don't fit beside it wrap to their own line, at any
+  width (before, from 640px up, the title shrank and was cut off instead).
+- Cards: no border, only the `shadow-sm` shadow. Applies to every `.card`
+  (and so to every component built on one).
+
+### Upgrading
+
+- Move the pin to `tag: "v0.39.0"`. Nothing else to change; check pages
+  with long titles and many header actions, where the actions now drop to
+  the next line.
+
 ## [0.38.2] - 2026-11-19
 
 The app shell's sidebar footer puts the environment badge above the
