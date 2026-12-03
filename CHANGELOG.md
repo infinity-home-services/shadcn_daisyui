@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `<.page_header>`: on a phone a long title no longer runs past the screen.
+  The title still stays on one line whenever it fits and never truncates;
+  when it doesn't fit, its badge drops under it and the title wraps onto more
+  lines (a single word wider than the screen breaks). v0.39.0 kept it on one
+  line at any width, so a title of about 20 characters overflowed a 375px
+  phone.
+
 ## [0.41.0] - 2026-12-04
 
 A notifications button beside Search in the app shell, with an unread count.

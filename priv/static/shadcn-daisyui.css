@@ -3217,8 +3217,10 @@
   @media (width >= 48rem) { .page-header-crumbs.breadcrumbs { display: flex; } }
   .page-header-crumbs button { cursor: pointer; }
   .page-header-crumbs :is(a, button):hover { color: var(--foreground); }
-  /* the title row. The title is one line and never shrinks or truncates;
-     actions that don't fit beside it wrap to their own line, at any width */
+  /* the title row. The title is one line whenever it fits and never
+     truncates; actions that don't fit beside it wrap to their own line, at any
+     width. Narrower than the title (a phone), the badge drops under it and the
+     title wraps onto more lines rather than running past the screen */
   .page-header-row {
     display: flex;
     min-height: 2.25rem;
@@ -3227,10 +3229,18 @@
     justify-content: space-between;
     gap: 0.5rem 1rem;
   }
-  .page-header-heading { display: flex; flex-shrink: 0; align-items: center; gap: 0.5rem; }
-  .page-header-title {
+  .page-header-heading {
+    display: flex;
+    max-width: 100%;
     flex-shrink: 0;
-    white-space: nowrap;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .page-header-title {
+    max-width: 100%;
+    flex-shrink: 0;
+    overflow-wrap: anywhere;
     font-size: 1.5rem;
     line-height: calc(2 / 1.5);
     font-weight: 600;
