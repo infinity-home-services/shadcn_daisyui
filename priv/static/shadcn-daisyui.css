@@ -346,6 +346,7 @@
     font-size: 0.75rem;             /* text-xs */
     font-weight: 500;
     gap: 0.25rem;
+    white-space: nowrap;            /* a pill is one line, always */
   }
   .badge-primary   { background-color: var(--primary); color: var(--primary-foreground); }
   .badge-secondary { background-color: var(--secondary); color: var(--secondary-foreground); }
@@ -357,7 +358,7 @@
   /* ---- Card -------------------------------------------------------------- */
   .card {
     border-radius: var(--radius-xl);       /* rounded-xl */
-    border: 1px solid var(--border-color);
+    border: 0;                             /* shadow only, no outline */
     background-color: var(--card);
     color: var(--card-foreground);
     box-shadow: var(--shadow-sm);
@@ -3176,8 +3177,8 @@
   @media (width >= 48rem) { .page-header-crumbs.breadcrumbs { display: flex; } }
   .page-header-crumbs button { cursor: pointer; }
   .page-header-crumbs :is(a, button):hover { color: var(--foreground); }
-  /* the title row, of fixed height; on phones the title keeps at least half
-     of it, so actions that don't fit beside it wrap to their own line */
+  /* the title row. The title is one line and never shrinks or truncates;
+     actions that don't fit beside it wrap to their own line, at any width */
   .page-header-row {
     display: flex;
     min-height: 2.25rem;
@@ -3186,15 +3187,9 @@
     justify-content: space-between;
     gap: 0.5rem 1rem;
   }
-  .page-header-heading { display: flex; min-width: 50%; align-items: center; gap: 0.5rem; }
-  @media (width >= 40rem) {
-    .page-header-row { flex-wrap: nowrap; }
-    .page-header-heading { min-width: 0; }
-  }
+  .page-header-heading { display: flex; flex-shrink: 0; align-items: center; gap: 0.5rem; }
   .page-header-title {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex-shrink: 0;
     white-space: nowrap;
     font-size: 1.5rem;
     line-height: calc(2 / 1.5);

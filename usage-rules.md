@@ -108,7 +108,7 @@ Decision order:
    The theme styles every daisyUI class automatically.
 3. **Neither exists → compose from tokens + primitives.** Match shadcn/ui metrics:
    `text-sm`, `rounded-md` fields and floating content / `rounded-xl` cards and dialogs,
-   1px `border-border` borders, flat surfaces (`shadow-sm` on cards, the overlay
+   1px `border-border` borders, flat surfaces (cards: `shadow-sm` and no border, the overlay
    recipes carry their own elevation), `text-muted-foreground` for secondary text.
    Do not invent new colors, radii, or shadows.
 
