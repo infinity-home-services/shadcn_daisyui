@@ -46,8 +46,8 @@ like shadcn/ui. **Every UI decision goes through this package.**
   bulk-action bar, infinite scroll, a filters sheet or a filter chip row (see
   List and record pages).
 - A record page is built from `<.page_header>`, `<.record_tabs>`, `<.section_nav>`
-  (where an edit form's sections are), `<.table_card>` and `<.time_field>`. Empty
-  pages, lists and tables are `<.empty>`. Never hand-roll a scrollspy, a section
+  (where an edit form's sections are), `<.table_card>`, `<.date_field>` and
+  `<.time_field>`. Empty pages, lists and tables are `<.empty>`. Never hand-roll a scrollspy, a section
   dropdown or an "icon in a circle" empty block.
 - A dialog the server decides on ("discard your changes?", a step that needs the
   server first) opens from the server: `push_show_modal(socket, id)` /
@@ -83,7 +83,7 @@ like shadcn/ui. **Every UI decision goes through this package.**
   team picker: dozens to a few hundred rows, some nested) is `<.command_menu>`.
   Never hand-roll a searchable dropdown, nest a `<.command>` dialog behind a
   dropdown, or indent rows yourself.
-- Interactive components (combobox, select, date picker, time picker, time field,
+- Interactive components (combobox, select, date picker, date field, time picker, time field,
   calendar, range calendar, OTP, carousel, resizable, command, command menu, context-menu,
   toaster, tab nav, chip row, page header, data table, section nav, dropzone,
   code block, message scroller, prompt input) REQUIRE a
@@ -146,7 +146,7 @@ Decision order:
 | `<.toaster>` | Sonner, as shadcn ships it; once in root layout (`position`, `rich_colors`, `close_button`, `expand`, `invert`, `duration`, `offset`, `toast_options`, `<:success_icon>`…`<:close_icon>` slots); toasts via JS `toast()` / `toast.success()` / `toast.loading()` / `toast.promise()` / `toast.custom()` / `toast.dismiss()` or LiveView `push_toast(socket, msg, type: :success)` (`id` to update one in place, `action`/`cancel` (`%{label, event, value}`, or `%{label: "Reload", reload: true}`: reloads the page in the browser, no round trip; JS `{ label, reload: true }`), `icon: "hero-…"`, `rich_colors`, `invert`, `duration: :infinity`); toasts render in the top layer and follow into an open sheet/dialog/drawer/command, so they show above it and stay clickable - never raise them with z-index or restyle them with your own classes |
 | `<.flash>` / `<.flash_group>` | CoreComponents; renders as a Sonner toast (info = success check, clears after 5s, paused on hover/focus, no close button unless the toaster has `close_button`; error stays until closed with its close button), above open modals; `position` same values as `<.toaster>` (default `bottom-right`); keep Phoenix's `Layouts.flash_group`, don't override `flash/1` |
 | `<.calendar>` | `id` required (hook) |
-| `<.date_picker>` | `id` required (hook), `placeholder` |
+| `<.date_picker>` | `id` (hook), form-bind with `field` (or `name` + `value`: `Date` or ISO); posts ISO `YYYY-MM-DD`, casts to `:date`; Clear in the popover posts `""` (`clearable={false}` drops it); `min` / `max` (days outside can't be picked), `placeholder`, `full_width`, `disabled`; a `date-change` event with `%{value}` bubbles |
 | `<.date_range>` | `id` (hook), popover range; form-bind with `start_name`/`end_name` + `start`/`end` (ISO dates); `<:preset label start end>` or `<:preset label days={7}>` |
 | `<.time_picker>` | `id` (hook), hour/minute(/second)/AM-PM columns in a popover; form-bind with `field` (or `name` + `value`: `Time` or ISO); posts 24-hour `HH:MM` (`HH:MM:SS` with `seconds`), casts to `:time`; `hour_cycle={24}`, `minute_step={15}`, `full_width` |
 | `<.range_calendar>` | `id` (hook), inline range picker; `months`, `start`/`end`; form-bind with `start_name`/`end_name` (ISO dates) |
@@ -167,6 +167,7 @@ Decision order:
 | `<.record_tabs>` | `id`, `tabs={[{key, label} \| {key, label, count}]}`, `active`; each tab sends `"tab"` with `%{"tab" => key}` (`event`, `target` to change); underlined, one tab stop, arrow keys |
 | `<.table_card>` | a card of rows: `id`, `title`, `description`, `rows`, `row_id`, `row_class`, `grid` (e.g. `grid-cols-[minmax(0,1fr)_auto]`: side by side on phones too); `<:col :let label class align>`, `<:empty>`, `<:actions>`; labels as a header row from `sm`, rows stack on phones, the rightmost column right-aligned; row actions are a ⋯ `<.dropdown_menu align="end">` (icon trigger, `aria-label="Actions for …"`) in the last column - the card doesn't clip, so it opens in full over the card's edge, on the last row too; rows are one height (a row of text's) whether or not they hold a ⋯ menu, a small button or a badge, and the `<:empty>` row matches them, so cards side by side line up (taller content - two lines - still grows its row) |
 | `<.section_nav>` | `id` (hook), `sections=[{id, label} \| {id, label, group}]` (each an element with that id); `variant="side"` (default; give it the cards as its inner block: a list beside them from `lg`, pinned under the page header, "Filter sections" over 10) and `variant="select"` in `<.page_header>`'s `<:below>` (below `lg`, 44px options); marks the section in view, choosing one scrolls there |
+| `<.date_field>` | `id` (hook), `field`, `label`, `min` / `max`, `clearable`: a labelled full-width `<.date_picker>` ("Not set", Clear), errors under it once used |
 | `<.time_field>` | `id` (hook), `field`, `label`, `minute_step` (15): a labelled full-width `<.time_picker>` ("Not set"), errors under it once used |
 | `<.message_scroller>` | `id` (hook), `items` (a list keyed by `item.id`, or a stream), `item_id`, `anchor={fn item -> bool end}` (turn anchors: the reader's own messages), `busy` (`aria-busy` on the log while a reply streams), `default_position="end\|start\|last-anchor"`, `follow` (true), `peek` (64), `label` ("Messages"), `button="end\|start\|both\|none"`; the inner block renders one row (`:let={item}`, `{dom_id, item}` for a stream), `<:above>` / `<:below>` rows inside the log (load earlier, a typing marker); fills its parent; follows a streaming reply only at the live edge, a new anchor moves near the top, prepended rows keep the reader's place; `shadcn:scroll-to` (`detail: %{to: "end" \| "start" \| dom_id}`) jumps (see AI chat page) |
 | `<.trace>` / `<.trace_line>` | the assistant's work, one row each: `<:line status="running\|pending\|error" icon="hero-…" description href\|navigate\|patch target>` (done without a status; the title is the inner block, one truncated line; description never truncates); a row with detail is `<.trace_line id status open>` in the inner block with `<:icon>`, `<:description>`, `<:detail>` (a disclosure button, `id` required; rows nest); status is colour and motion only - word the title ("Running mix test", "Failed to send") |

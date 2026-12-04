@@ -2,8 +2,8 @@ defmodule ShadcnDaisyui.Components.Record do
   @moduledoc ~S"""
   The parts of a record page: `record_tabs/1` (a tab row inside a record),
   `table_card/1` (a card of rows, such as a record's activity),
-  `section_nav/1` (where an edit form's sections are) and `time_field/1` (a
-  labelled time picker bound to a form field).
+  `section_nav/1` (where an edit form's sections are), and `date_field/1` and
+  `time_field/1` (a labelled date or time picker bound to a form field).
 
       <.page_header crumbs={@crumbs}>
         {@order.number}
@@ -21,7 +21,7 @@ defmodule ShadcnDaisyui.Components.Record do
   """
   use Phoenix.Component
 
-  import ShadcnDaisyui.Components, only: [time_picker: 1]
+  import ShadcnDaisyui.Components, only: [date_picker: 1, time_picker: 1]
 
   alias Phoenix.LiveView.JS
 
@@ -404,6 +404,62 @@ defmodule ShadcnDaisyui.Components.Record do
   defp section_label(%{group: group, label: label}), do: "#{group}, #{label}"
 
   # ----------------------------------------------------------------------------
+  # Date field
+  # ----------------------------------------------------------------------------
+  @doc ~S"""
+  A labelled `<.date_picker>` bound to a form field: the label above, the
+  picker full width with "Not set" as its placeholder (and a Clear button in
+  its popover), and the field's errors under it once it was used or the form
+  submitted.
+
+      <.date_field id="due-on" field={@form[:due_on]} label="Due" />
+
+  Posts an ISO `YYYY-MM-DD`, which an Ecto `:date` field casts (`""` once
+  cleared). `min` / `max` limit the pickable days. Needs the
+  `ShadcnDatePicker` hook.
+  """
+  attr(:id, :string, required: true)
+  attr(:field, Phoenix.HTML.FormField, required: true)
+  attr(:label, :string, required: true)
+  attr(:placeholder, :string, default: "Not set")
+  attr(:min, :any, default: nil, doc: "earliest pickable date (Date or ISO string)")
+  attr(:max, :any, default: nil, doc: "latest pickable date (Date or ISO string)")
+  attr(:clearable, :boolean, default: true)
+  attr(:disabled, :boolean, default: false)
+  attr(:class, :any, default: nil)
+
+  def date_field(assigns) do
+    assigns = assign(assigns, field_assigns(assigns))
+
+    ~H"""
+    <div class={["date-field", @class]}>
+      <label for={@trigger_id} class="date-field-label">{@label}</label>
+      <.date_picker
+        id={@id}
+        field={@field}
+        placeholder={@placeholder}
+        min={@min}
+        max={@max}
+        clearable={@clearable}
+        disabled={@disabled}
+        full_width
+      />
+      <ShadcnDaisyui.CoreComponents.error :for={msg <- @errors}>{msg}</ShadcnDaisyui.CoreComponents.error>
+    </div>
+    """
+  end
+
+  # A picker field's errors (once used) and the id its trigger takes.
+  defp field_assigns(%{field: field, id: id}) do
+    errors =
+      if Phoenix.Component.used_input?(field),
+        do: Enum.map(field.errors, &ShadcnDaisyui.Translate.translate_error/1),
+        else: []
+
+    [errors: errors, trigger_id: if(field.id != id, do: field.id, else: "#{id}-trigger")]
+  end
+
+  # ----------------------------------------------------------------------------
   # Time field
   # ----------------------------------------------------------------------------
   @doc ~S"""
@@ -426,18 +482,7 @@ defmodule ShadcnDaisyui.Components.Record do
   attr(:class, :any, default: nil)
 
   def time_field(assigns) do
-    field = assigns.field
-
-    errors =
-      if Phoenix.Component.used_input?(field),
-        do: Enum.map(field.errors, &ShadcnDaisyui.Translate.translate_error/1),
-        else: []
-
-    assigns =
-      assign(assigns,
-        errors: errors,
-        trigger_id: if(field.id != assigns.id, do: field.id, else: "#{assigns.id}-trigger")
-      )
+    assigns = assign(assigns, field_assigns(assigns))
 
     ~H"""
     <div class={["time-field", @class]}>

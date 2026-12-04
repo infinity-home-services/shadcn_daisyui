@@ -36,7 +36,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
       title: "Forms & inputs",
       slugs: ~w(input textarea select native-select checkbox radio-group switch toggle
                 toggle-group label field input-group input-otp slider combobox calendar
-                date-picker date-range-picker time-picker time-field range-calendar multi-select chip-row
+                date-picker date-field date-range-picker time-picker time-field range-calendar multi-select chip-row
                 dropzone rating filter validator)
     },
     %{
@@ -3018,10 +3018,22 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
       %{
         slug: "date-picker",
         title: "Date Picker",
-        description: "A popover calendar for picking a single date or a range.",
+        description:
+          "A popover calendar for picking a single date, bound to a form as an ISO date.",
         hook: true,
+        props: [
+          %{name: "id", type: "string (required)", default: "-"},
+          %{name: "field", type: "Phoenix.HTML.FormField", default: "nil"},
+          %{name: "name / value", type: "string / Date | ISO string", default: "nil"},
+          %{name: "min / max", type: "Date | ISO string", default: "nil"},
+          %{name: "clearable", type: "boolean", default: "true"},
+          %{name: "placeholder", type: "string", default: ~s("Pick a date")},
+          %{name: "full_width", type: "boolean", default: "false"},
+          %{name: "disabled", type: "boolean", default: "false"},
+          %{name: "aria-label / aria-labelledby", type: "string", default: "nil"}
+        ],
         notes:
-          "For a form-bound range with preset ranges, see Date Range Picker (start_name / end_name, :preset slots). Esc closes either popover.",
+          "Bind it with field (or name + value): the hidden input carries an ISO date (YYYY-MM-DD), which an Ecto :date field casts, and every pick dispatches input + change, so phx-change fires. A bound picker has Clear in its popover, which posts \"\" (clearable={false} drops it). min / max disable the days outside them. The open popover and label survive LiveView patches; a changed server value wins. A date-change event with { value } bubbles from the root. In an edit form use Date Field (<.date_field>). For a form-bound range with preset ranges, see Date Range Picker (start_name / end_name, :preset slots). Esc closes either popover.",
         examples: [
           %{
             title: "Single & range",
@@ -3056,6 +3068,33 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                 </div>
               </div>
             </div>
+            """
+          },
+          %{
+            title: "Form (full width, clearable)",
+            heex: ~S"""
+            <.form for={@form} id="task-form" phx-change="validate" class="w-full max-w-sm space-y-2">
+              <.label for={@form[:due_on].id}>Due</.label>
+              <.date_picker id="due-on" field={@form[:due_on]} min={Date.utc_today()} full_width />
+            </.form>
+            """,
+            code: ~S"""
+            <form class="w-full max-w-sm space-y-2">
+              <label for="task_due_on" class="text-sm font-medium">Due</label>
+              <div id="due-on" data-datepicker data-value="2026-10-14" data-full-width data-placeholder="Pick a date" class="relative w-full">
+                <input type="hidden" name="task[due_on]" value="2026-10-14" data-datepicker-input />
+                <button type="button" id="task_due_on" data-datepicker-trigger aria-haspopup="dialog" aria-expanded="false" class="btn btn-outline w-full justify-start gap-2 font-normal">
+                  <span class="hero-calendar size-4 opacity-70" aria-hidden="true"></span>
+                  <span data-datepicker-label class="truncate">October 14, 2026</span>
+                </button>
+                <div data-datepicker-panel role="dialog" aria-label="Pick a date" class="popover-panel absolute z-50 mt-1 hidden p-3">
+                  <div id="due-on-calendar" data-calendar></div>
+                  <div class="datepicker-footer" data-datepicker-footer>
+                    <button type="button" class="btn btn-ghost btn-sm" data-datepicker-clear>Clear</button>
+                  </div>
+                </div>
+              </div>
+            </form>
             """
           }
         ]

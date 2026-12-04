@@ -35,7 +35,8 @@ All forms bind to `Phoenix.HTML.FormField` via `ShadcnDaisyui.CoreComponents.inp
 ## Interactive pickers in forms
 
 `<.combobox>`, `<.select>` (custom listbox), `<.date_picker>`, `<.date_range>`,
-`<.time_picker>`, `<.input_otp>` are JS-hook components. In LiveView forms:
+`<.time_picker>`, `<.input_otp>` (and `<.date_field>` / `<.time_field>`) are
+JS-hook components. In LiveView forms:
 
 - Give each a unique, stable `id` (LiveView requirement; never index-based ids in streams).
 - `<.select>` and `<.combobox>` take `field` like `<.input>` (or `name` + `value`).
@@ -69,6 +70,21 @@ All forms bind to `Phoenix.HTML.FormField` via `ShadcnDaisyui.CoreComponents.inp
 - `<.date_range>` / `<.range_calendar>` bind two fields with `start_name` / `end_name`
   (+ `start` / `end`); values are ISO `YYYY-MM-DD` strings that cast to `:date`.
   `<.date_range>` emits once per complete range, not per click.
+- `<.date_picker>` takes `field` (or `name` + `value`: a `Date` or ISO string) and
+  posts an ISO `YYYY-MM-DD` that casts to `:date`. Every pick emits; the Clear
+  button in its popover posts `""` (`clearable={false}` drops it), which Ecto
+  casts to `nil`. `min` / `max` keep days outside them from being picked. In an
+  edit form use `<.date_field id field label>`: the label above, the picker full
+  width ("Not set", Clear), and the field's errors under it once it was used or
+  the form submitted:
+
+  ```heex
+  <.date_field id="task-due" field={@form[:due_on]} label="Due" min={Date.utc_today()} />
+  ```
+
+  A date in an app's form is one of these, not `<.input type="date">` (the
+  browser's own picker looks different in every browser); a far-off date people
+  type faster than they pick (a birth date) is the exception.
 - `<.time_picker>` takes `field` (or `name` + `value`) and posts a 24-hour ISO
   time (`HH:MM`, or `HH:MM:SS` with `seconds`) that casts to `:time`, whatever
   `hour_cycle` the trigger shows. Every pick emits. Use `minute_step` for slots.
@@ -80,7 +96,7 @@ All forms bind to `Phoenix.HTML.FormField` via `ShadcnDaisyui.CoreComponents.inp
 - Label a picker with `<.label for={@form[:x].id}>` (the trigger takes the field id)
   or `aria-label`. Errors are not rendered by the picker - wrap it in `<.field>`.
 - Open lists, labels and values survive LiveView re-renders; if the server changes
-  the value (reset, cap) the server wins. `<.date_picker>` is not form-bound yet.
+  the value (reset, cap) the server wins.
 
 ## File uploads
 

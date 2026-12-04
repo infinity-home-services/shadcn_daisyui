@@ -4,7 +4,7 @@ defmodule ShadcnDaisyuiDemoWeb.OrderLive do
   the package's parts in a connected LiveView. `<.record_tabs>` (Details,
   Activity), an edit form whose 11 sections a `<.section_nav>` finds (a list
   beside the cards from `lg`, a select in the page header below it, with a
-  filter), `<.time_field>`s for the delivery window, `<.table_card>`s for the
+  filter), a `<.date_field>` and `<.time_field>`s for the delivery window, `<.table_card>`s for the
   line items and the activity, and two server-opened dialogs: Cancel with
   unsaved changes asks "Discard your changes?" (`push_show_modal/2`), and
   Delete opens a confirm through `show` + `on_close`.
@@ -38,7 +38,7 @@ defmodule ShadcnDaisyuiDemoWeb.OrderLive do
     {"files", "Files", "Other"}
   ]
 
-  @fields ~w(customer email phone billing shipping discount opens closes method terms notes)
+  @fields ~w(customer email phone billing shipping discount delivery_on opens closes method terms notes)
 
   @impl true
   def mount(%{"id" => id} = params, _session, socket) do
@@ -54,6 +54,7 @@ defmodule ShadcnDaisyuiDemoWeb.OrderLive do
           "billing" => "12 Harbor Road",
           "shipping" => "",
           "discount" => "",
+          "delivery_on" => Date.utc_today() |> Date.add(3) |> Date.to_iso8601(),
           "opens" => "09:00",
           "closes" => "17:00",
           "method" => "card",
@@ -262,6 +263,13 @@ defmodule ShadcnDaisyuiDemoWeb.OrderLive do
               <.card_title>Delivery window</.card_title>
               <.card_description>When someone is there to take the delivery.</.card_description>
               <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <.date_field
+                  id="delivery-on"
+                  field={@form[:delivery_on]}
+                  label="Date"
+                  min={Date.utc_today()}
+                  class="sm:col-span-2"
+                />
                 <.time_field id="opens" field={@form[:opens]} label="Opens" />
                 <.time_field id="closes" field={@form[:closes]} label="Closes" />
               </div>

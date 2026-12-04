@@ -2582,7 +2582,9 @@ function initDock(scope) {
     container.dataset.built = "1"
     const range = opts.mode === "range"
     const monthCount = opts.months || 1
-    let view = new Date(opts.selected || opts.start || new Date())
+    // the first month shown: the selection, else today kept inside min/max
+    let view = new Date(opts.selected || opts.start ||
+      (opts.min && opts.min > new Date() ? opts.min : opts.max && opts.max < new Date() ? opts.max : new Date()))
     view.setDate(1)
     let selected = opts.selected || null     // single mode
     const rng = { start: opts.start || null, end: opts.end || null } // range mode
@@ -2590,6 +2592,8 @@ function initDock(scope) {
     let cells = []                           // { el, date } for in-place repaint
     let focusDate = opts.selected || opts.start || null // roving-tabindex target
     const today = new Date()
+    const min = opts.min || null, max = opts.max || null
+    const outOfBounds = (d) => (min && d < min) || (max && d > max)
     const months = ["January","February","March","April","May","June","July","August","September","October","November","December"]
     const same = (a, b) =>
       a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
@@ -2628,6 +2632,8 @@ function initDock(scope) {
           el.classList.add("is-selected")
         }
         el.setAttribute("aria-selected", el.classList.contains("is-selected") ? "true" : "false")
+        if (outOfBounds(date)) el.setAttribute("aria-disabled", "true")
+        else el.removeAttribute("aria-disabled")
       })
       // one tab stop per calendar: the focused date, else the selection, else today
       const stop =
@@ -2715,6 +2721,7 @@ function initDock(scope) {
         cell.setAttribute("role", "gridcell")
         cell.setAttribute("aria-label", date.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }))
         cell.addEventListener("click", () => {
+          if (outOfBounds(date)) return
           focusDate = date
           if (range) {
             if (!rng.start || rng.end) { rng.start = date; rng.end = null; hover = null }
@@ -2930,31 +2937,69 @@ function initDock(scope) {
     })
   }
 
+  // <.date_picker>: a trigger + single-date calendar popover. The optional
+  // [data-datepicker-input] carries an ISO date (YYYY-MM-DD; "" once cleared)
+  // and dispatches input + change on each pick or Clear. render() writes the
+  // value to the label, the input and the Clear footer, so refresh() can
+  // restore them after a patch; a changed server value (data-value) wins.
   function initDatepicker(root) {
     if (root.__sdDate) return root.__sdDate
-    const label = root.querySelector("[data-datepicker-label]")
-    const calEl = root.querySelector("[data-datepicker-panel] [data-calendar]")
-    if (!label || !calEl) return null
-    let text = null
+    const q = (s) => root.querySelector(s)
+    const trigger = q("[data-datepicker-trigger]")
+    const calEl = q("[data-datepicker-panel] [data-calendar]")
+    if (!trigger || !calEl || !q("[data-datepicker-label]")) return null
+    const placeholder = root.dataset.placeholder ?? q("[data-datepicker-label]").textContent.trim()
+    const long = (d) => d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
+    const server = serverValue(() => root.dataset.value || "")
+    let value = parseIsoDate(server.initial) || parseIsoDate((q("[data-datepicker-input]") || {}).value)
+
     const render = () => {
       pop.sync()
-      if (text) { label.textContent = text; label.classList.remove("text-muted-foreground") }
+      const label = q("[data-datepicker-label]")
+      label.textContent = value ? long(value) : placeholder
+      label.classList.toggle("text-muted-foreground", !value)
+      const input = q("[data-datepicker-input]")
+      if (input) input.value = isoDate(value)
+      const footer = q("[data-datepicker-footer]")
+      if (footer) footer.hidden = !value
     }
+    const commit = (d) => {
+      value = d
+      pop.set(false)
+      render()
+      trigger.focus()
+      const key = isoDate(value)
+      server.sent(key)
+      const input = q("[data-datepicker-input]")
+      if (input) emitChange(input)
+      root.dispatchEvent(new CustomEvent("date-change", { bubbles: true, detail: { value: key } }))
+    }
+
     const cal = buildCalendar(calEl, {
-      onSelect: (d) => {
-        text = d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
-        pop.set(false)
-        render()
-        root.querySelector("[data-datepicker-trigger]").focus()
-      },
+      selected: value,
+      min: parseIsoDate(root.dataset.min),
+      max: parseIsoDate(root.dataset.max),
+      onSelect: (d) => commit(d),
     })
-    const pop = popoverState(root, root.querySelector("[data-datepicker-trigger]"), root.querySelector("[data-datepicker-panel]"), {
+    const pop = popoverState(root, trigger, q("[data-datepicker-panel]"), {
       prefix: "datepicker",
       onOpenFocus: () => cal.focus(),
     })
+    root.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-datepicker-clear]")) return
+      cal.setSelected(null)
+      commit(null)
+    })
     render()
-    root.__sdDate = { refresh: render }
-    return root.__sdDate
+    const api = {
+      refresh() {
+        const changed = server.changed()
+        if (changed !== null) { value = parseIsoDate(changed); cal.setSelected(value) }
+        render()
+      },
+    }
+    root.__sdDate = api
+    return api
   }
 
   // <.time_picker>: hour / minute (/ second) / AM-PM listbox columns in a

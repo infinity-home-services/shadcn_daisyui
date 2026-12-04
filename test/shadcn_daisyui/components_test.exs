@@ -180,6 +180,73 @@ defmodule ShadcnDaisyui.ComponentsTest do
       assert render(~H|<.date_picker id="dp" placeholder="Birthday" />|) =~ "Birthday"
     end
 
+    test "date_picker without a name emits no hidden input or Clear" do
+      assigns = %{}
+      html = render(~H|<.date_picker id="dp" />|)
+
+      refute html =~ ~s(type="hidden")
+      refute html =~ "data-datepicker-clear"
+      assert html =~ ~s(class="relative w-60")
+    end
+
+    test "date_picker binds to a form field: ISO hidden input, label, trigger id" do
+      assigns = %{form: to_form(%{"due_on" => ~D[2026-10-04]}, as: :task)}
+      html = render(~H|<.date_picker id="due" field={@form[:due_on]} />|)
+
+      assert html =~ ~s(name="task[due_on]" value="2026-10-04" data-datepicker-input)
+      assert html =~ ~s(data-value="2026-10-04")
+      assert html =~ ~s(id="task_due_on" data-datepicker-trigger)
+      assert html =~ "October 4, 2026"
+      refute html =~ "Pick a date</span>"
+      # Clear shows while there is a date
+      assert html =~ "data-datepicker-clear"
+      refute html =~ ~r/data-datepicker-footer hidden/
+    end
+
+    test "date_picker with a blank value shows the placeholder and hides Clear" do
+      assigns = %{}
+      html = render(~H|<.date_picker id="due" name="task[due_on]" value="" />|)
+
+      assert html =~ ~s(name="task[due_on]" value="" data-datepicker-input)
+      refute html =~ "data-value="
+      assert html =~ ~r/text-muted-foreground">\s*Pick a date/
+      assert html =~ ~r/data-datepicker-footer hidden/
+      assert html =~ ~s(id="due-trigger")
+    end
+
+    test "date_picker takes an ISO string, min / max, clearable and full_width" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.date_picker
+          id="due"
+          name="due"
+          value="2026-01-31"
+          min={~D[2026-01-01]}
+          max="2026-12-31"
+          clearable={false}
+          full_width
+        />
+        """)
+
+      assert html =~ ~s(value="2026-01-31")
+      assert html =~ "January 31, 2026"
+      assert html =~ ~s(data-min="2026-01-01")
+      assert html =~ ~s(data-max="2026-12-31")
+      assert html =~ "data-full-width"
+      assert html =~ ~s(class="relative w-full")
+      refute html =~ "data-datepicker-clear"
+    end
+
+    test "date_picker marks a used field with errors invalid" do
+      form = to_form(%{"due_on" => ""}, as: :task, errors: [due_on: {"can't be blank", []}])
+      assigns = %{form: form}
+
+      assert render(~H|<.date_picker id="due" field={@form[:due_on]} />|) =~
+               ~s(aria-invalid="true")
+    end
+
     test "date_range renders hook and range calendar" do
       assigns = %{}
       html = render(~H|<.date_range id="dr" />|)

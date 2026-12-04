@@ -209,6 +209,40 @@ defmodule ShadcnDaisyui.Components.RecordTest do
     end
   end
 
+  describe "date_field/1" do
+    defp task_form(params \\ %{}, errors \\ []) do
+      %{"due_on" => "2026-10-04"}
+      |> Map.merge(params)
+      |> to_form(as: :task, errors: errors)
+    end
+
+    test "a label above a full-width date picker with Not set and Clear" do
+      assigns = %{form: task_form()}
+      html = render(~H|<.date_field id="due" field={@form[:due_on]} label="Due" />|)
+
+      assert html =~ ~s(<div class="date-field ">)
+      assert html =~ ~s(<label for="task_due_on" class="date-field-label">Due</label>)
+      assert html =~ ~s(phx-hook="ShadcnDatePicker")
+      assert html =~ ~s(data-full-width)
+      assert html =~ ~s(data-placeholder="Not set")
+      assert html =~ ~s(name="task[due_on]" value="2026-10-04")
+      assert html =~ "data-datepicker-clear"
+    end
+
+    test "errors show once the field was used" do
+      unused = task_form(%{"_unused_due_on" => ""}, due_on: {"can't be blank", []})
+      assigns = %{form: unused}
+      refute render(~H|<.date_field id="d" field={@form[:due_on]} label="Due" />|) =~ "blank"
+
+      used = task_form(%{"due_on" => ""}, due_on: {"can't be blank", []})
+      assigns = %{form: used}
+      html = render(~H|<.date_field id="d" field={@form[:due_on]} label="Due" />|)
+      assert html =~ "can&#39;t be blank"
+      assert html =~ ~s(aria-invalid="true")
+      assert html =~ "Not set"
+    end
+  end
+
   describe "time_field/1" do
     defp form(params \\ %{}, errors \\ []) do
       %{"opens_at" => "09:30"}
