@@ -14,8 +14,8 @@
         or the grab strip on the sidebar's edge (the icon rail, remembered across reloads),
         the account menu, an order (Esc goes back), and scroll a page to see its header pin.
         Scroll the sidebar down and pick a page: it keeps its place. The sidebar's footer holds
-        the footer items, the environment badge, "Collapse sidebar" and the account menu, in
-        that order.
+        the footer items, the environment badge, My requests with Get help beside it,
+        "Collapse sidebar" and the account menu, in that order.
       </p>
       <div class="overflow-hidden rounded-xl border border-border shadow-sm">
         <iframe
@@ -32,9 +32,10 @@
     <section class="space-y-3">
       <h2 class="text-xl font-semibold tracking-tight">Phone</h2>
       <p class="text-sm text-muted-foreground">
-        The same app below 48rem: the top row (your app's slot, then search) stays pinned and the
-        page header pins under it; the dock holds four destinations and More, which opens the
-        whole navigation, the footer items and the account. No hamburger.
+        The same app below 48rem: the top row (your app's slot, then the search, notifications
+        and Get help circles) stays pinned and the page header pins under it; the dock holds
+        four destinations and More, which opens the whole navigation, the footer items,
+        My requests and the account. No hamburger.
       </p>
       <div class="flex justify-center">
         <div class="overflow-hidden rounded-[2rem] border-8 border-base-300 shadow-sm">
@@ -150,6 +151,48 @@
             notifications={%{navigate: ~p"/notifications", unread: @unread_count}}>
             …
           </.app_shell>
+          '''
+        }
+      />
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-semibold tracking-tight">My requests and Get help</h2>
+      <p class="text-sm text-muted-foreground">
+        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">requests</code>
+        puts a "My requests" row above "Collapse sidebar", and
+        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">help</code>
+        a square Get help button, a question mark styled like the bell, right of it. The rail
+        stacks them (below), each with its tooltip. On phones Get help is a third circle after
+        search and the bell, and My requests is a row in the More sheet; the top row's own
+        content gives way, so put
+        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">min-w-0 truncate</code>
+        on its text. <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">unread</code>
+        above 0 shows the bell's count pill at the row's end (on the icon's corner in the rail,
+        "99+" above 99) and the row's label says it ("My requests, 2 unread"); for requests with
+        a reply the person hasn't read. Each is a link or a button; Get help opens your app's
+        own dialog. Here My requests opens a sheet and Get help a dialog.
+      </p>
+      <div class="overflow-hidden rounded-xl border border-border shadow-sm">
+        <iframe
+          id="shell-rail"
+          src={ShadcnDaisyuiDemoWeb.ShellPreview.path("rail")}
+          title="App shell with the sidebar collapsed to its rail"
+          class="block h-[36rem] w-full"
+          loading="lazy"
+        >
+        </iframe>
+      </div>
+      <.code_block
+        language="heex"
+        code={
+          ~S'''
+          <.app_shell nav={@nav} active={@active} person={@person} search="search"
+            requests={%{navigate: ~p"/requests", unread: @unread_replies, active: @active == "requests"}}
+            help={%{"phx-click": show_modal("get-help")}}>
+            …
+          </.app_shell>
+          <.dialog id="get-help">…</.dialog>
           '''
         }
       />

@@ -14,6 +14,7 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
       assert html =~ ~s(id="shell-phone")
       assert html =~ ~s(src="/docs/app-shell/preview/order")
       assert html =~ ~s(src="/docs/app-shell/preview/account-menu")
+      assert html =~ ~s(src="/docs/app-shell/preview/rail")
       assert html =~ "&lt;.page_header"
       # a live palette without a shortcut (⌘K on this site is the docs search)
       assert html =~ ~s(id="shell-switcher")
@@ -37,6 +38,12 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
         # the bell beside search, with its unread count
         assert html =~ ~s(id="notifications-open")
         assert html =~ ~s(aria-label="Notifications, 3 unread")
+        # My requests above Collapse sidebar, Get help beside it and on phones
+        assert html =~ ~s(id="requests-open")
+        assert html =~ ~s(aria-label="My requests, 2 unread")
+        assert html =~ ~s(id="help-open")
+        assert html =~ ~s(id="help-open-phone")
+        assert html =~ ~s(id="requests-open-phone")
         refute html =~ "docs-search-palette"
       end
     end
@@ -78,6 +85,14 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
       home = conn |> get(~p"/docs/app-shell/preview/home") |> html_response(200)
       refute home =~ "data-rail-only"
       refute home =~ ~s(id="user-menu-sidebar")
+    end
+
+    test "the rail page starts collapsed; the others leave it to the browser", %{conn: conn} do
+      rail = conn |> get(~p"/docs/app-shell/preview/rail") |> html_response(200)
+      assert rail =~ ~r{<html[^>]*data-sidebar="collapsed"}
+
+      home = conn |> get(~p"/docs/app-shell/preview/home") |> html_response(200)
+      refute home =~ ~r{<html[^>]*data-sidebar=}
     end
 
     test "an unknown page is a 404", %{conn: conn} do

@@ -63,6 +63,8 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       active={@active}
       search={@search}
       notifications={assigns[:notifications]}
+      requests={assigns[:requests]}
+      help={assigns[:help]}
       environment={assigns[:environment]}
       wide={assigns[:wide] || false}
       fill={assigns[:fill] || false}
@@ -272,6 +274,122 @@ defmodule ShadcnDaisyui.Components.ShellTest do
                ~r{<div class="app-shell-search-row">\s*<a[^>]*id="notifications-open"}
 
       assert html =~ ~s(id="notifications-open-phone")
+    end
+  end
+
+  describe "app_shell/1 my requests and get help" do
+    test "without them the shell renders as before" do
+      html = shell()
+
+      refute html =~ "app-shell-requests-row"
+      refute html =~ "requests-open"
+      refute html =~ "help-open"
+      refute html =~ "app-shell-count"
+    end
+
+    test "the row sits right above Collapse sidebar, with Get help right of it" do
+      html =
+        shell(%{
+          environment: "Staging",
+          requests: %{navigate: "/requests"},
+          help: %{"phx-click": JS.dispatch("shadcn:show-dialog", to: "#help-dialog")}
+        })
+
+      side = sidebar(html)
+
+      assert side =~
+               ~r{id="environment-badge".*<div class="app-shell-requests-row">\s*<a[^>]*id="requests-open".*id="help-open".*</div>\s*<button[^>]*id="sidebar-toggle"}s
+
+      assert side =~
+               ~r{<a href="/requests" data-phx-link="redirect" data-phx-link-state="push" id="requests-open" class="tooltip tooltip-right app-shell-item app-shell-requests" aria-label="My requests" data-tip="My requests">}
+
+      assert side =~ ~s(<span class="hero-inbox size-4 shrink-0" aria-hidden="true">)
+      assert side =~ ~s(<span class="app-shell-label app-shell-grow">My requests</span>)
+
+      refute side =~ ~r{id="requests-open"[^>]*aria-current}
+
+      refute html =~ "requests-badge"
+
+      assert side =~
+               ~r{<button type="button" id="help-open" class="btn btn-outline btn-sm btn-square tooltip tooltip-right app-shell-help"[^>]*aria-label="Get help" data-tip="Get help"}
+
+      assert side =~
+               ~s(<span class="hero-question-mark-circle size-4 shrink-0" aria-hidden="true">)
+
+      assert html =~ "#help-dialog"
+    end
+
+    test "phones: Get help is a circle after search and the bell, My requests a More row" do
+      html =
+        shell(%{
+          notifications: %{navigate: "/n"},
+          requests: %{navigate: "/requests", unread: 2},
+          help: %{"phx-click": JS.dispatch("x")}
+        })
+
+      phone = section(html, "phone-header", "main")
+
+      assert phone =~
+               ~r{id="search-open-phone".*id="notifications-open-phone".*id="help-open-phone"}s
+
+      assert phone =~
+               ~r{<button type="button" id="help-open-phone" class="btn btn-outline btn-sm btn-circle app-shell-phone-help"[^>]*aria-label="Get help"}
+
+      sheet = more(html)
+
+      assert sheet =~
+               ~r{id="help-phone".*<a href="/requests"[^>]*id="requests-open-phone" class="app-shell-sheet-row" aria-label="My requests, 2 unread">.*id="account-phone"}s
+
+      assert sheet =~
+               ~r{id="requests-badge-phone" class="app-shell-count" aria-hidden="true">\s*2\s*</span>}
+
+      refute sheet =~ "help-open"
+    end
+
+    test "unread shows the count and says it, 99+ above 99, nothing at 0" do
+      html = shell(%{requests: %{navigate: "/r", unread: 2}})
+
+      assert html =~
+               ~r{id="requests-badge" class="app-shell-count" aria-hidden="true">\s*2\s*</span>}
+
+      assert count(html, ~s(aria-label="My requests, 2 unread")) == 2
+      assert html =~ ~s[data-tip="My requests (2 unread)"]
+
+      many = shell(%{requests: %{navigate: "/r", unread: 120}})
+      assert many =~ ~r{id="requests-badge"[^>]*>\s*99\+\s*</span>}
+
+      none = shell(%{requests: %{navigate: "/r", unread: 0}})
+      refute none =~ "requests-badge"
+      assert none =~ ~s(aria-label="My requests")
+    end
+
+    test "label, icon, active and a phx-click row; each one on its own" do
+      html =
+        shell(%{
+          requests: %{
+            "phx-click": JS.dispatch("x"),
+            label: "Feedback",
+            icon: "hero-chat-bubble-left-right",
+            active: true
+          }
+        })
+
+      assert html =~
+               ~r{<button type="button" id="requests-open" class="tooltip tooltip-right app-shell-item app-shell-requests"[^>]*aria-label="Feedback"}
+
+      assert html =~ ~r{id="requests-open"[^>]*aria-current="page"}
+      assert html =~ ~r{id="requests-open-phone"[^>]*aria-current="page"}
+
+      assert html =~ "hero-chat-bubble-left-right size-4"
+      refute html =~ "help-open"
+
+      help_only = shell(%{help: %{navigate: "/help-center", label: "Help"}})
+
+      assert sidebar(help_only) =~
+               ~r{<div class="app-shell-requests-row">\s*<a href="/help-center"[^>]*id="help-open"[^>]*aria-label="Help"}
+
+      refute help_only =~ "requests-open"
+      assert help_only =~ ~s(id="help-open-phone")
     end
   end
 

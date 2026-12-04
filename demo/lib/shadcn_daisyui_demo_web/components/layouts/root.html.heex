@@ -2,7 +2,11 @@
 <%!-- No data-theme here: the inline head script sets it from localStorage
      before first paint. A hardcoded value made that script skip the stored
      choice, so every full page load reverted to light. --%>
-<html lang="en" data-theme={assigns[:preview_theme]}>
+<html
+  lang="en"
+  data-theme={assigns[:preview_theme]}
+  data-sidebar={assigns[:preview][:rail] && "collapsed"}
+>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -38,8 +42,11 @@
           setTheme(localStorage.getItem("phx:theme") || "shadcn");
         }
         // <.app_shell>: the sidebar's collapsed or open state, before first paint
-        document.documentElement.dataset.sidebar =
-          localStorage.getItem("shadcn:sidebar") === "collapsed" ? "collapsed" : "open";
+        // (the rail preview sets its own)
+        if (!document.documentElement.hasAttribute("data-sidebar")) {
+          document.documentElement.dataset.sidebar =
+            localStorage.getItem("shadcn:sidebar") === "collapsed" ? "collapsed" : "open";
+        }
         window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
 
         window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));

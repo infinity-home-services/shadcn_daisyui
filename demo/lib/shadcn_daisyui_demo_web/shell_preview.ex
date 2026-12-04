@@ -55,7 +55,7 @@ defmodule ShadcnDaisyuiDemoWeb.ShellPreview do
   end
 
   @doc "Every preview page's slug, for the static export."
-  def pages, do: Enum.map(items(), & &1.id) ++ ["order", "account-menu"]
+  def pages, do: Enum.map(items(), & &1.id) ++ ["order", "account-menu", "rail"]
 
   @doc "The page with this slug, or nil."
   def page("order") do
@@ -71,6 +71,10 @@ defmodule ShadcnDaisyuiDemoWeb.ShellPreview do
   # Home with the sidebar toggle and What's new in the account menu
   # (`collapse_row={false}` and a `sidebar_toggle` account item).
   def page("account-menu"), do: Map.put(page("home"), :menu_toggle, true)
+
+  # Home with the sidebar collapsed to its rail whatever the browser remembers
+  # (the root layout sets `data-sidebar` and its pre-paint script keeps it).
+  def page("rail"), do: Map.put(page("home"), :rail, true)
 
   def page(slug) do
     nav()
