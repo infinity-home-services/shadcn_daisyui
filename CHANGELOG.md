@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-04
+
+A My requests row and a Get help button in the app shell.
+
+### Added
+
+- **`<.app_shell requests>`**: `requests={%{navigate: ~p"/requests", unread:
+  @unread_replies}}` (or `patch` / `href` / `phx-click`; optional `label`,
+  default "My requests", `icon`, default `hero-inbox`, and `active: true` on
+  its own page) puts a "My requests" row in the sidebar footer, right above
+  "Collapse sidebar", and a row in the phone's More sheet after the footer
+  items. `unread` above 0 shows the bell's count pill at the row's end (on
+  the icon's corner in the collapsed rail; "99+" above 99) and the row's
+  label says it ("My requests, 2 unread").
+- **`<.app_shell help>`**: `help={%{"phx-click": show_modal("get-help")}}`
+  (or `navigate` / `patch` / `href`; optional `label`, default "Get help")
+  puts a square Get help button, a question mark styled like the bell, right
+  of the My requests row, with the tooltip and label "Get help". The rail
+  stacks it under the row; on phones it's a third circle in the pinned top
+  row after search and the bell. The app builds the dialog it opens.
+- Each works on its own; without them the shell renders as before. Ids:
+  `requests-open`, `requests-badge`, `help-open`, `help-open-phone`,
+  `requests-open-phone`, `requests-badge-phone`.
+- Docs: a My requests and Get help section in the App shell guide, with a
+  preview of the collapsed rail; the previews' My requests opens a sheet and
+  Get help a dialog.
+
+### Upgrading
+
+- Move the pin to `tag: "v0.42.0"`. Nothing else to change. With a third
+  circle in the phone's top row, give the `:phone_header`'s text `min-w-0
+  truncate` so it shortens instead of pushing the circles off the screen.
+
 ## [0.41.1] - 2026-12-04
 
 A long page title fits on a phone.

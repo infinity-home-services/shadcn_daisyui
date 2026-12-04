@@ -85,14 +85,17 @@ defmodule ShadcnDaisyui.Components.Shell do
   what the rail should hide), the search row when `search` names a command
   dialog (with the `notifications` button beside it), the groups (small muted labels, the active item `aria-current`;
   they scroll, and keep their position from page to page), then the footer:
-  `:footer_item`s, the `environment` badge, "Collapse sidebar" and the account
-  menu (opens right of the sidebar, bottom-aligned). The rail hides the badge
-  and keeps the rest in that order, the toggle as its Expand button.
+  `:footer_item`s, the `environment` badge, the `requests` row with the
+  `help` button beside it, "Collapse sidebar" and the account menu (opens
+  right of the sidebar, bottom-aligned). The rail hides the badge and keeps
+  the rest in that order, the toggle as its Expand button.
 
   **Phones**: a top row pinned while the page scrolls (`:phone_header`, then
-  the search and notifications buttons), a bottom dock with up to four of `bar` plus More, and the
-  More sheet: the `more` groups, the `:footer_item`s, then the account
-  section. No hamburger.
+  the search, notifications and help buttons), a bottom dock with up to four
+  of `bar` plus More, and the More sheet: the `more` groups, the
+  `:footer_item`s, the `requests` row, then the account section. No
+  hamburger. The circles keep their size and the `:phone_header` gives way:
+  put `min-w-0` and `truncate` on its text so it shortens.
 
   **Notifications** (opt-in): `notifications={%{navigate: ~p"/notifications",
   unread: @unread}}` puts a square bell button right of Search (which then
@@ -103,6 +106,19 @@ defmodule ShadcnDaisyui.Components.Shell do
   icon; the button's label says it ("Notifications, 3 unread"). Assign a new
   count and the patch updates it in place. It's a link (`navigate` / `patch`
   / `href`) or a button (`phx-click`, e.g. to open a sheet).
+
+  **My requests and Get help** (opt-in, each on its own):
+  `requests={%{navigate: ~p"/requests", unread: @unread_replies}}` puts a "My
+  requests" row above "Collapse sidebar" (`label`, default "My requests";
+  `icon`, default `hero-inbox`; `active: true` marks it the current page).
+  `unread` above 0 shows the bell's count pill at the row's end (on the
+  icon's corner in the rail, "99+" above 99) and the row's label says it
+  ("My requests, 2 unread"). `help={%{"phx-click": show_modal("help")}}` puts
+  a square Get help button (a question mark, styled like the bell) right of
+  that row, stacked under it in the rail; on phones it's a circle after the
+  search and notifications circles, and My requests is a row in the More
+  sheet. Both are links (`navigate` / `patch` / `href`) or buttons
+  (`phx-click`); the app builds the dialog Get help opens.
 
   **Account menu**: the person's initials, name and email, then the
   `:account_item`s with the theme toggle closing their first section. An item
@@ -134,11 +150,12 @@ defmodule ShadcnDaisyui.Components.Shell do
 
   Ids (one shell per page): `shell`, `sidebar`, `sidebar-rail`,
   `search-open`, `notifications-open`, `notifications-badge`, `main-nav`,
-  `nav-<id>`, `sidebar-toggle`, `environment-badge`, `user-menu` (items
-  `user-menu-<id>`), `main`, `phone-header`, `search-open-phone`,
-  `notifications-open-phone`, `notifications-badge-phone`, `bottom-bar`,
-  `bar-<id>`, `bar-more`,
-  `more-nav` (footer items `<id>-phone`, account items `account-phone-<id>`).
+  `nav-<id>`, `environment-badge`, `requests-open`, `requests-badge`,
+  `help-open`, `sidebar-toggle`, `user-menu` (items `user-menu-<id>`), `main`,
+  `phone-header`, `search-open-phone`, `notifications-open-phone`,
+  `notifications-badge-phone`, `help-open-phone`, `bottom-bar`, `bar-<id>`,
+  `bar-more`, `more-nav` (footer items `<id>-phone`, `requests-open-phone`,
+  `requests-badge-phone`, account items `account-phone-<id>`).
   """
   attr(:nav, :list,
     required: true,
@@ -174,6 +191,18 @@ defmodule ShadcnDaisyui.Components.Shell do
     default: nil,
     doc:
       "a notifications button beside search: `%{navigate: path, unread: n}` (or `patch` / `href` / `phx-click`; optional `label`, default \"Notifications\"); nil for none"
+  )
+
+  attr(:requests, :map,
+    default: nil,
+    doc:
+      "a \"My requests\" row above \"Collapse sidebar\" and in the More sheet: `%{navigate: path, unread: n}` (or `patch` / `href` / `phx-click`; optional `label`, default \"My requests\", `icon`, default \"hero-inbox\", `active`); nil for none"
+  )
+
+  attr(:help, :map,
+    default: nil,
+    doc:
+      "a Get help button right of the My requests row and a circle in the phone's top row: `%{\"phx-click\": show_modal(\"help\")}` (or `navigate` / `patch` / `href`; optional `label`, default \"Get help\"); nil for none"
   )
 
   attr(:environment, :string,
@@ -243,7 +272,9 @@ defmodule ShadcnDaisyui.Components.Shell do
         kbd:
           assigns.search_shortcut not in [nil, ""] &&
             "⌘" <> String.upcase(assigns.search_shortcut),
-        bell: notifications(assigns.notifications)
+        bell: notifications(assigns.notifications),
+        requests: requests(assigns.requests),
+        help: help(assigns.help)
       )
 
     ~H"""
@@ -317,6 +348,33 @@ defmodule ShadcnDaisyui.Components.Shell do
           >
             {@environment}
           </span>
+          <div :if={@requests || @help} class="app-shell-requests-row">
+            <.shell_action
+              :if={@requests}
+              item={@requests.item}
+              id="requests-open"
+              data-tip={@requests.tip}
+              aria-label={@requests.aria}
+              aria-current={@requests.active && "page"}
+              class="tooltip tooltip-right app-shell-item app-shell-requests"
+            >
+              <span class={[@requests.icon, "size-4 shrink-0"]} aria-hidden="true"></span>
+              <span class="app-shell-label app-shell-grow">{@requests.label}</span>
+              <span :if={@requests.count} id="requests-badge" class="app-shell-count" aria-hidden="true">
+                {@requests.count}
+              </span>
+            </.shell_action>
+            <.shell_action
+              :if={@help}
+              item={@help.item}
+              id="help-open"
+              data-tip={@help.label}
+              aria-label={@help.label}
+              class="btn btn-outline btn-sm btn-square tooltip tooltip-right app-shell-help"
+            >
+              <span class="hero-question-mark-circle size-4 shrink-0" aria-hidden="true"></span>
+            </.shell_action>
+          </div>
           <button
             type="button"
             id="sidebar-toggle"
@@ -387,6 +445,15 @@ defmodule ShadcnDaisyui.Components.Shell do
                 {@bell.count}
               </span>
             </.shell_action>
+            <.shell_action
+              :if={@help}
+              item={@help.item}
+              id="help-open-phone"
+              aria-label={@help.label}
+              class="btn btn-outline btn-sm btn-circle app-shell-phone-help"
+            >
+              <span class="hero-question-mark-circle size-4" aria-hidden="true"></span>
+            </.shell_action>
           </div>
           <div class="app-shell-page" data-wide={@wide} data-fill={@fill}>
             {render_slot(@inner_block)}
@@ -442,6 +509,25 @@ defmodule ShadcnDaisyui.Components.Shell do
             class="app-shell-sheet-row"
           >
             <span class={[item.icon, "size-5"]} aria-hidden="true"></span> {item.label}
+          </.shell_action>
+          <.shell_action
+            :if={@requests}
+            item={@requests.item}
+            id="requests-open-phone"
+            aria-label={@requests.aria}
+            aria-current={@requests.active && "page"}
+            class="app-shell-sheet-row"
+          >
+            <span class={[@requests.icon, "size-5"]} aria-hidden="true"></span>
+            <span class="app-shell-grow">{@requests.label}</span>
+            <span
+              :if={@requests.count}
+              id="requests-badge-phone"
+              class="app-shell-count"
+              aria-hidden="true"
+            >
+              {@requests.count}
+            </span>
           </.shell_action>
           <div id="account-phone" class="app-shell-more-account">
             <div class="app-shell-person-heading">
@@ -594,12 +680,31 @@ defmodule ShadcnDaisyui.Components.Shell do
   defp notifications(nil), do: nil
 
   defp notifications(%{} = n) do
-    unread = if is_integer(n[:unread]) and n[:unread] > 0, do: n[:unread], else: 0
-    label = n[:label] || "Notifications"
+    counted = counted(n, "Notifications")
+    Map.put(counted, :icon, if(counted.count, do: "hero-bell-alert", else: "hero-bell"))
+  end
+
+  # The My requests row's parts, counted like the bell.
+  defp requests(nil), do: nil
+
+  defp requests(%{} = r) do
+    r
+    |> counted("My requests")
+    |> Map.merge(%{icon: r[:icon] || "hero-inbox", active: r[:active] == true})
+  end
+
+  # The Get help button's parts.
+  defp help(nil), do: nil
+  defp help(%{} = h), do: %{item: h, label: h[:label] || "Get help"}
+
+  # An action with an optional unread count: its words and badge text.
+  defp counted(item, default_label) do
+    unread = if is_integer(item[:unread]) and item[:unread] > 0, do: item[:unread], else: 0
+    label = item[:label] || default_label
 
     %{
-      item: n,
-      icon: if(unread > 0, do: "hero-bell-alert", else: "hero-bell"),
+      item: item,
+      label: label,
       count: unread > 0 && if(unread > 99, do: "99+", else: Integer.to_string(unread)),
       aria: if(unread > 0, do: "#{label}, #{unread} unread", else: label),
       tip: if(unread > 0, do: "#{label} (#{unread} unread)", else: label)

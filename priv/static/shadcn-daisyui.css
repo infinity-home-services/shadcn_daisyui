@@ -2975,6 +2975,16 @@
     pointer-events: none;
   }
   .app-shell-phone-notifications .app-shell-count { border-color: var(--page-background); }
+  /* in a row (the open sidebar's My requests, the More sheet's) the count
+     sits at the row's end: no corner, no ring */
+  :root:not([data-sidebar="collapsed"]) .app-shell-requests .app-shell-count,
+  .app-shell-sheet-row .app-shell-count {
+    position: static;
+    flex-shrink: 0;
+    border-width: 0;
+    line-height: 1.125rem;
+  }
+  [data-sidebar="collapsed"] .app-shell-requests .app-shell-count { top: -0.25rem; inset-inline-end: -0.125rem; }
 
   /* navigation groups */
   .app-shell-nav {
@@ -3042,6 +3052,15 @@
     border-top: 1px solid var(--border-color);   /* divides it from the navigation */
   }
   .app-shell-badge.badge { width: 100%; justify-content: center; }
+  /* the My requests row with the Get help button right of it; the rail
+     stacks them, the row on top. The row's count sits at its end (in the
+     rail, on the icon's corner, like the bell's) */
+  .app-shell-requests-row { display: flex; align-items: center; gap: 0.5rem; }
+  .app-shell-requests-row > .app-shell-item { position: relative; width: auto; min-width: 0; flex: 1 1 0%; }
+  .app-shell-help.btn { position: relative; flex-shrink: 0; }
+  [data-sidebar="collapsed"] .app-shell-requests-row { flex-direction: column; gap: 0.25rem; }
+  [data-sidebar="collapsed"] .app-shell-requests-row > * { width: 100%; flex: none; }
+  [data-sidebar="collapsed"] .app-shell-requests.app-shell-item { justify-content: center; }
   .app-shell-account { margin-top: 0.25rem; }
   .app-shell-account-trigger {
     display: flex;
@@ -3156,6 +3175,10 @@
   .app-shell-phone-notifications.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
   .app-shell-phone-search.btn + .app-shell-phone-notifications.btn { margin-inline-start: 0.25rem; }
   .app-shell-phone-notifications.btn::after { content: ""; position: absolute; inset: -0.375rem; }
+  /* the Get help circle: after search and notifications, the same way */
+  .app-shell-phone-help.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
+  :is(.app-shell-phone-search, .app-shell-phone-notifications).btn + .app-shell-phone-help.btn { margin-inline-start: 0.25rem; }
+  .app-shell-phone-help.btn::after { content: ""; position: absolute; inset: -0.375rem; }
 
   /* phones: the dock, and the More sheet */
   .app-shell-dock.dock { z-index: 20; border-top: 1px solid var(--border-color); }

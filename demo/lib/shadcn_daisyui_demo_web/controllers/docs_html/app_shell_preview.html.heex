@@ -7,6 +7,8 @@
   fill={@preview.kind == :table}
   search="search"
   notifications={%{"phx-click": show_modal("notifications"), unread: 3}}
+  requests={%{"phx-click": show_modal("my-requests"), unread: 2}}
+  help={%{"phx-click": show_modal("get-help")}}
   environment="Preview"
   person={%{name: "Pat Lee", email: "pat@acme.test"}}
   collapse_row={!@preview[:menu_toggle]}
@@ -22,7 +24,7 @@
   </:header>
   <:phone_header>
     <span class="app-shell-tile"><.icon name="hero-cube" class="size-4" /></span>
-    <span class="text-sm font-semibold">Acme</span>
+    <span class="min-w-0 truncate text-sm font-semibold">Acme Operations</span>
   </:phone_header>
   <:footer_item
     :if={!@preview[:menu_toggle]}
@@ -309,6 +311,41 @@
     </li>
   </ul>
 </.sheet>
+
+<%!-- My requests opens this sheet (an app would usually navigate to its
+     requests page); Get help opens the app's own dialog --%>
+<.sheet id="my-requests" size="sm">
+  <:title>My requests</:title>
+  <:description>2 with a reply you haven't read</:description>
+  <ul class="space-y-4 text-sm">
+    <li :for={
+      {what, status} <- [
+        {"The orders export is missing the tax column", "Replied · unread"},
+        {"Can Quotes show the customer's phone?", "Replied · unread"},
+        {"Add a Northgate price list", "Done"}
+      ]
+    }>
+      <div class="font-medium">{what}</div>
+      <div class="text-muted-foreground">{status}</div>
+    </li>
+  </ul>
+</.sheet>
+
+<.dialog id="get-help">
+  <:title>Get help</:title>
+  <:description>Ask a question or report a problem with this page.</:description>
+  <textarea
+    id="get-help-text"
+    class="textarea w-full"
+    rows="4"
+    aria-label="What do you need help with?"
+    placeholder="What do you need help with?"
+  ></textarea>
+  <:actions>
+    <form method="dialog"><button class="btn btn-outline">Cancel</button></form>
+    <form method="dialog"><button class="btn btn-primary">Send</button></form>
+  </:actions>
+</.dialog>
 
 <%!-- A plain dialog: on an app shell page it closes on a backdrop click --%>
 <dialog id="whats-new" class="modal" aria-labelledby="whats-new-title">
