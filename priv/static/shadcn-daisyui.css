@@ -1057,8 +1057,8 @@
   .btn:is([data-select-trigger], [data-combobox-trigger], [data-datepicker-trigger], [data-daterange-trigger], [data-timepicker-trigger]):disabled { background-color: var(--input-background); border-color: var(--input); }
 
   /* shadcn `aria-invalid:border-destructive aria-invalid:ring-destructive/20` */
-  .btn:is([data-select-trigger], [data-combobox-trigger], [data-timepicker-trigger])[aria-invalid="true"] { border-color: var(--destructive); }
-  .btn:is([data-select-trigger], [data-combobox-trigger], [data-timepicker-trigger])[aria-invalid="true"]:focus-visible { box-shadow: var(--destructive-ring); }
+  .btn:is([data-select-trigger], [data-combobox-trigger], [data-datepicker-trigger], [data-timepicker-trigger])[aria-invalid="true"] { border-color: var(--destructive); }
+  .btn:is([data-select-trigger], [data-combobox-trigger], [data-datepicker-trigger], [data-timepicker-trigger])[aria-invalid="true"]:focus-visible { box-shadow: var(--destructive-ring); }
 
   /* ---- Command list / Combobox / Date-picker panels ---------------------- */
   .command-item,
@@ -1247,6 +1247,12 @@
   .cal-day:focus-visible { outline: none; box-shadow: var(--ring-shadow); position: relative; z-index: 1; }
   .cal-day.is-outside { color: var(--muted-foreground); opacity: 0.5; }
   .cal-day.is-today { border: 1px solid var(--border-color); }
+  /* outside a date picker's min / max: shown, not pickable */
+  .cal-day[aria-disabled="true"] { color: var(--muted-foreground); opacity: 0.5; cursor: default; }
+  .cal-day[aria-disabled="true"]:hover { background-color: transparent; color: var(--muted-foreground); }
+  /* <.date_picker>'s Clear, under the calendar */
+  .datepicker-footer { display: flex; justify-content: flex-end; margin-top: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.5rem; }
+  .datepicker-footer[hidden] { display: none; }
   /* date range band (accent), with per-week-edge rounding like shadcn */
   .cal-day.in-band { background-color: var(--accent); color: var(--accent-foreground); border-radius: 0; }
   .cal-day.in-band.band-l { border-start-start-radius: var(--radius-md); border-end-start-radius: var(--radius-md); }
@@ -1284,7 +1290,8 @@
   .time-option[aria-selected="true"]:hover { background-color: var(--primary); color: var(--primary-foreground); }
   @media (pointer: coarse) {
     .time-option { width: 3rem; height: 2.75rem; }
-    [data-timepicker][data-full-width] .btn[data-timepicker-trigger] { min-height: 2.75rem; }
+    [data-timepicker][data-full-width] .btn[data-timepicker-trigger],
+    [data-datepicker][data-full-width] .btn[data-datepicker-trigger] { min-height: 2.75rem; }
   }
 
   /* ---- Chart (<.chart>, <.number_card>; JS: shadcn_daisyui/charts) --------
@@ -4202,9 +4209,9 @@
      scroll shows where it is, so no ring around the whole card */
   [data-section-focus]:focus { outline: none; }
 
-  /* ---- Time field (<.time_field>) --------------------------------------- */
-  .time-field { display: flex; min-width: 0; flex-direction: column; gap: 0.5rem; }
-  .time-field-label { font-size: 0.875rem; font-weight: 500; }
+  /* ---- Date and time fields (<.date_field>, <.time_field>) -------------- */
+  :is(.date-field, .time-field) { display: flex; min-width: 0; flex-direction: column; gap: 0.5rem; }
+  :is(.date-field-label, .time-field-label) { font-size: 0.875rem; font-weight: 500; }
 
   /* ---- Theme toggle (ShadcnDaisyui.Components.theme_toggle) ---------------
      System / light / dark, on a card-like track (the card's radius, border

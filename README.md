@@ -126,7 +126,7 @@ And the component library:
   <:tab label="Password">…</:tab>
 </.tabs>
 
-<.date_picker id="due-date" />
+<.date_picker id="due-date" field={@form[:due_on]} />
 <.combobox id="framework" placeholder="Select framework…">
   <:option value="Phoenix">Phoenix</:option>
   <:option value="Next.js">Next.js</:option>
@@ -207,8 +207,8 @@ search, a filters sheet, filter chips) over a `<.data_table>` (a body that
 scrolls under a sticky header, sortable columns, rows that open the record,
 ticked rows with a bulk bar, more rows as the end comes into view), with what
 it shows kept in the URL by `ShadcnDaisyui.DataTable.State`; and on the record,
-`<.record_tabs>`, `<.section_nav>`, `<.table_card>`, `<.time_field>` and
-`<.empty>`. A dialog the server decides on opens from the server:
+`<.record_tabs>`, `<.section_nav>`, `<.table_card>`, `<.date_field>`,
+`<.time_field>` and `<.empty>`. A dialog the server decides on opens from the server:
 
 ```elixir
 def handle_event("cancel", _params, socket) do

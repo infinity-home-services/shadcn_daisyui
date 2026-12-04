@@ -2,7 +2,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
   @moduledoc """
   Catalog pages for the list-page and record-page parts: `<.data_table>`,
   `<.table_toolbar>`, `<.empty>`, `<.record_tabs>`, `<.table_card>`,
-  `<.section_nav>` and `<.time_field>`, plus `<.dropzone>` (a form's file
+  `<.section_nav>`, `<.date_field>` and `<.time_field>`, plus `<.dropzone>` (a form's file
   upload). Their design metadata (specs, accessibility, SwiftUI) is inline
   here.
 
@@ -84,6 +84,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
       record_tabs(),
       table_card(),
       section_nav(),
+      date_field(),
       time_field(),
       dropzone()
     ]
@@ -1807,6 +1808,155 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
   end
 
   # ---------------------------------------------------------------------------
+  # Date field
+  # ---------------------------------------------------------------------------
+
+  defp date_field do
+    %{
+      slug: "date-field",
+      title: "Date Field",
+      description:
+        "A labelled date picker bound to a form field: the label above, the picker full width with Clear, the field's errors under it.",
+      hook: true,
+      guidance: %{
+        use_when: [
+          "A date in a form backed by a changeset (a due date, a delivery date, a start date)",
+          "A date people may leave blank or take back - Clear posts an empty value"
+        ],
+        avoid_when: [
+          "A date outside a form (a filter, a toolbar) - use <.date_picker> with aria-label",
+          "A range (from / to) - use <.date_range> with start_name / end_name",
+          "A birth date or other far-off year - a native <input type=\"date\"> types faster"
+        ],
+        sizing:
+          "A column: text-sm medium label, 8px, the full-width h-9 picker (44px on touch), then any error. Fields 16px apart, like the rest of the form.",
+        responsive:
+          "Full width of its column; beside a time field in a grid that stacks on phones (grid gap-4 sm:grid-cols-2).",
+        ios: "DatePicker(\"Due\", selection:, displayedComponents: .date) in a Form row."
+      },
+      props: [
+        %{name: "id", type: "string (required)", default: "-"},
+        %{name: "field", type: "Phoenix.HTML.FormField (required)", default: "-"},
+        %{name: "label", type: "string (required)", default: "-"},
+        %{name: "min / max", type: "Date | ISO string", default: "nil"},
+        %{name: "clearable", type: "boolean", default: "true"},
+        %{name: "placeholder", type: "string", default: ~s("Not set")},
+        %{name: "disabled", type: "boolean", default: "false"},
+        %{name: "class", type: "any", default: "nil"}
+      ],
+      notes:
+        "Posts an ISO YYYY-MM-DD, which an Ecto :date field casts; Clear posts \"\". Days outside min / max show but can't be picked. Errors show under the picker once the field was used or the form submitted (Phoenix's used_input?/1), translated like <.input>'s. The label points at the picker's trigger (the field's id), so clicking it opens the picker and screen readers name it. A changed server value wins (a reset after save). Needs the ShadcnDatePicker hook. The record page on the dev server (`/lab/data-table/:id`) has one for the delivery date.",
+      specs: %{
+        anatomy: [
+          %{part: "Label", description: "label for the trigger: text-sm, 500."},
+          %{
+            part: "Picker",
+            description:
+              "<.date_picker full_width>: trigger, calendar popover with Clear, hidden input."
+          },
+          %{part: "Error", description: "<.error> per message, under the picker."}
+        ],
+        measurements: [
+          %{property: "Gap", value: "0.5rem between label, picker and error"},
+          %{
+            property: "Trigger",
+            value: "full width, 2.25rem (2.75rem on touch), var(--radius-md)"
+          },
+          %{property: "Clear", value: "btn-ghost btn-sm, end-aligned under a 1px line"}
+        ],
+        tokens: [
+          "foreground",
+          "input",
+          "border-color",
+          "popover",
+          "primary",
+          "accent",
+          "destructive",
+          "ring"
+        ]
+      },
+      accessibility: %{
+        roles:
+          "A label for the trigger button (aria-haspopup=dialog); the popover is role=dialog with a role=grid month and a Clear button. Days outside min / max are aria-disabled. An invalid field marks the trigger aria-invalid.",
+        keyboard: [
+          %{keys: "Enter / Space", action: "Open the picker; focus moves to the selected day"},
+          %{keys: "Arrows", action: "Previous / next day or week"},
+          %{keys: "PageUp / PageDown", action: "Previous / next month (Shift: year)"},
+          %{keys: "Enter", action: "Pick the day, close, and return focus to the trigger"},
+          %{keys: "Esc", action: "Close and return focus to the trigger"}
+        ],
+        focus: "The 3px ring on the trigger; the field's error doesn't take focus.",
+        screen_reader:
+          "The trigger reads the label and the date (\"Due, October 14, 2026\"), or \"Not set\"; the error text follows it.",
+        touch_target: "The trigger is 44px tall on touch.",
+        reduced_motion: "The popover toggles without movement."
+      },
+      swiftui: %{
+        code: ~S"""
+        Form {
+            DatePicker("Due", selection: $due, in: Date.now..., displayedComponents: .date)
+        }
+        """,
+        notes:
+          "A DatePicker row in a Form is the native labelled date field; an optional date is a Toggle beside it (SwiftUI has no clear button)."
+      },
+      ios_status: :partial,
+      examples: [
+        %{
+          title: "Bound to a form field",
+          heex: ~S"""
+          <%!-- @form = to_form(%{"due_on" => "2026-10-14"}, as: :task) --%>
+          <.form for={@form} id="task-form" phx-change="validate">
+            <.date_field id="due-on" field={@form[:due_on]} label="Due" />
+          </.form>
+          """,
+          code: date_field_code()
+        },
+        %{
+          title: "With a time field and an error",
+          heex: ~S"""
+          <.form for={@form} id="visit-form" phx-change="validate">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <.date_field id="visit-on" field={@form[:on]} label="Date" min={Date.utc_today()} />
+              <.time_field id="visit-at" field={@form[:at]} label="Time" />
+            </div>
+          </.form>
+          """,
+          code: date_field_error_code()
+        }
+      ]
+    }
+  end
+
+  defp date_field_code do
+    assigns = %{form: to_form(%{"due_on" => "2026-10-14"}, as: :task)}
+
+    code(~H"""
+    <div class="w-full max-w-xs">
+      <.date_field id="due-on" field={@form[:due_on]} label="Due" />
+    </div>
+    """)
+  end
+
+  defp date_field_error_code do
+    form =
+      to_form(%{"on" => "", "at" => "09:00"},
+        as: :visit,
+        errors: [on: {"can't be blank", []}],
+        action: :validate
+      )
+
+    assigns = %{form: form}
+
+    code(~H"""
+    <div class="grid w-full max-w-md gap-4 sm:grid-cols-2">
+      <.date_field id="visit-on" field={@form[:on]} label="Date" />
+      <.time_field id="visit-at" field={@form[:at]} label="Time" />
+    </div>
+    """)
+  end
+
+  # ---------------------------------------------------------------------------
   # Time field
   # ---------------------------------------------------------------------------
 
@@ -1825,7 +1975,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
         avoid_when: [
           "A time outside a form (a filter, a toolbar) - use <.time_picker> with aria-label",
           "Durations - use a number input or a select of lengths",
-          "Date and time together - a date picker and a time field side by side"
+          "Date and time together - a date field and a time field side by side"
         ],
         sizing:
           "A column: text-sm medium label, 8px, the full-width h-9 picker (44px on touch), then any error. Fields 16px apart, like the rest of the form.",

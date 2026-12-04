@@ -234,20 +234,129 @@ defmodule ShadcnDaisyui.Components do
     """
   end
 
-  @doc "A date picker button that opens a calendar popover."
+  @doc """
+  A date picker: a field-style trigger that opens a calendar popover.
+
+      <.date_picker id="due-date" />
+
+  Bind it to a form with `field` (or `name` + `value`). It emits one hidden
+  input with an ISO date (`YYYY-MM-DD`), which an Ecto `:date` field casts
+  directly. Every pick dispatches `input` + `change`, so `phx-change` fires:
+
+      <.date_picker id="due-on" field={@form[:due_on]} />
+
+  The trigger shows the date ("October 4, 2026"), or the placeholder while
+  it's blank. A bound picker has a Clear button in the popover that posts
+  `""` (`clearable={false}` drops it). `min` / `max` (Date or ISO string)
+  disable the days outside them. `value` takes a `Date` or an ISO string. The
+  open popover and label survive LiveView patches, and a changed server value
+  wins (a reset after save). A `date-change` event with `%{value}` (ISO, or
+  `""` when cleared) bubbles from the root.
+
+  In an edit form use `date_field/1`: the label above, the picker full width,
+  "Not set", and the field's errors under it.
+  """
   attr(:id, :string, required: true)
   attr(:placeholder, :string, default: "Pick a date")
-  attr(:class, :any, default: "w-60")
+  attr(:field, Phoenix.HTML.FormField, default: nil, doc: "form field: derives name and value")
+  attr(:name, :string, default: nil, doc: "form field name; emits a hidden input when set")
+  attr(:value, :any, default: nil, doc: "current/preselected date (Date or ISO string)")
+  attr(:min, :any, default: nil, doc: "earliest pickable date (Date or ISO string)")
+  attr(:max, :any, default: nil, doc: "latest pickable date (Date or ISO string)")
+  attr(:clearable, :boolean, default: true, doc: "a Clear button in the popover (bound pickers)")
+  attr(:full_width, :boolean, default: false, doc: "fill the container; 44px trigger on touch")
+  attr(:disabled, :boolean, default: false)
+  attr(:class, :any, default: nil, doc: "root classes; the width defaults to `w-60`")
+
+  attr(:"aria-label", :string,
+    default: nil,
+    doc: "accessible name when no `<label for>` points at the trigger"
+  )
+
+  attr(:"aria-labelledby", :string, default: nil)
+  attr(:rest, :global)
 
   def date_picker(assigns) do
+    {name, value, field_id, invalid} =
+      case assigns.field do
+        %Phoenix.HTML.FormField{} = f ->
+          {assigns.name || f.name, if(is_nil(assigns.value), do: f.value, else: assigns.value),
+           f.id, f.errors != [] and Phoenix.Component.used_input?(f)}
+
+        nil ->
+          {assigns.name, assigns.value, nil, false}
+      end
+
+    date = to_date(value)
+
+    width =
+      cond do
+        assigns.full_width -> "w-full"
+        is_nil(assigns.class) -> "w-60"
+        true -> nil
+      end
+
+    assigns =
+      assign(assigns,
+        name: name,
+        iso: iso_date(date),
+        date_label: date && Calendar.strftime(date, "%B %-d, %Y"),
+        min_iso: iso_date(to_date(assigns.min)),
+        max_iso: iso_date(to_date(assigns.max)),
+        invalid: invalid,
+        width: width,
+        trigger_id:
+          if(field_id && field_id != assigns.id, do: field_id, else: "#{assigns.id}-trigger")
+      )
+
     ~H"""
-    <div id={@id} phx-hook="ShadcnDatePicker" data-datepicker class={["relative", @class]}>
-      <button type="button" data-datepicker-trigger class="btn btn-outline w-full justify-start gap-2 font-normal">
+    <div
+      id={@id}
+      phx-hook="ShadcnDatePicker"
+      data-datepicker
+      data-value={@iso}
+      data-min={@min_iso}
+      data-max={@max_iso}
+      data-full-width={@full_width}
+      data-placeholder={@placeholder}
+      class={["relative", @width, @class]}
+      {@rest}
+    >
+      <input
+        :if={@name}
+        type="hidden"
+        name={@name}
+        value={@iso || ""}
+        disabled={@disabled}
+        data-datepicker-input
+      />
+      <button
+        type="button"
+        id={@trigger_id}
+        data-datepicker-trigger
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-invalid={@invalid && "true"}
+        aria-label={assigns[:"aria-label"]}
+        aria-labelledby={assigns[:"aria-labelledby"]}
+        disabled={@disabled}
+        class="btn btn-outline w-full justify-start gap-2 font-normal"
+      >
         <span class="size-4 opacity-70 hero-calendar" aria-hidden="true"></span>
-        <span data-datepicker-label class="truncate text-muted-foreground">{@placeholder}</span>
+        <span data-datepicker-label class={["truncate", !@date_label && "text-muted-foreground"]}>
+          {@date_label || @placeholder}
+        </span>
       </button>
-      <div data-datepicker-panel class="popover-panel absolute z-50 mt-1 hidden p-3">
+      <div
+        data-datepicker-panel
+        role="dialog"
+        aria-label={@placeholder}
+        class="popover-panel absolute z-50 mt-1 hidden p-3"
+      >
         <div id={"#{@id}-calendar"} phx-update="ignore" data-calendar></div>
+        <div :if={@name && @clearable} class="datepicker-footer" data-datepicker-footer hidden={!@iso}>
+          <button type="button" class="btn btn-ghost btn-sm" data-datepicker-clear>Clear</button>
+        </div>
       </div>
     </div>
     """

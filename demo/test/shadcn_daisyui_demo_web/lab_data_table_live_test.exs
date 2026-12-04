@@ -219,5 +219,32 @@ defmodule ShadcnDaisyuiDemoWeb.LabDataTableLiveTest do
 
       assert html =~ "must be after the window opens"
     end
+
+    test "the delivery date follows the form: an ISO date, and blank once cleared", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/lab/data-table/12")
+      saved = Date.utc_today() |> Date.add(3) |> Date.to_iso8601()
+
+      assert has_element?(view, "#delivery-on[phx-hook=ShadcnDatePicker]")
+
+      assert has_element?(
+               view,
+               ~s(#delivery-on input[name="order[delivery_on]"][value="#{saved}"])
+             )
+
+      assert has_element?(view, ~s(#delivery-on[data-min="#{Date.utc_today()}"]))
+
+      html =
+        view
+        |> element("#order-form")
+        |> render_change(%{"order" => %{"delivery_on" => "2031-05-06"}})
+
+      assert html =~ "May 6, 2031"
+      assert has_element?(view, ~s(#delivery-on[data-value="2031-05-06"]))
+
+      # Clear posts ""
+      html = view |> element("#order-form") |> render_change(%{"order" => %{"delivery_on" => ""}})
+      assert html =~ "Not set"
+      refute has_element?(view, "#delivery-on[data-value]")
+    end
   end
 end

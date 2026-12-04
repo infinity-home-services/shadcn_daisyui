@@ -8,6 +8,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-04
+
+The date picker binds to a form, and a date field joins the time field on
+record pages.
+
+### Added
+
+- **`<.date_picker>` binds to a form**, like `<.time_picker>` and
+  `<.select>`: `field={@form[:due_on]}` (or `name` + `value`, a `Date` or an
+  ISO string) renders a hidden input that posts an ISO `YYYY-MM-DD`, which an
+  Ecto `:date` field casts. The trigger shows the date ("October 4, 2026") or
+  the placeholder while it's blank; every pick dispatches `input` + `change`,
+  so `phx-change` fires, and a `date-change` event with `%{value}` bubbles
+  from the root. A bound picker has a Clear button in its popover that posts
+  `""` (`clearable={false}` drops it). `min` / `max` (a `Date` or an ISO
+  string) keep the days outside them from being picked (they show,
+  `aria-disabled`). The open popover and the label survive LiveView patches,
+  and a changed server value wins (a reset after save). New attributes:
+  `full_width` (44px trigger on touch), `disabled`, `aria-label`,
+  `aria-labelledby`; the trigger takes the field's id, so `<label for>`
+  names it, and a used field with errors marks it `aria-invalid`.
+- **`<.date_field>`**: a labelled `<.date_picker>` bound to a form field
+  (`id`, `field`, `label`, `min` / `max`, `clearable`): the label above, the
+  picker full width with "Not set" and Clear, and the field's errors under it
+  once used or submitted - the date counterpart of `<.time_field>`.
+- Docs: a form example and props on the Date Picker page, a Date Field page,
+  and a delivery date on the lab record page (`/lab/data-table/:id`).
+
+### Changed
+
+- `<.date_picker>`'s width moved from the `class` default (`w-60`) to a
+  fallback: with no `class` it is still `w-60`; a `class` of your own replaces
+  it as before. Existing unbound pickers render as they did, plus
+  `role="dialog"` on the popover and `aria-haspopup` / `aria-expanded` on the
+  trigger from the server (the hook already set them).
+- The usage rules drop "`<.date_picker>` is not form-bound yet": a date in an
+  app's form is `<.date_field>` or `<.date_picker field>`.
+
+### Upgrading
+
+- Move the pin to `tag: "v0.40.0"`. Nothing else to change. To use it, replace an
+  `<.input type="date">` with `<.date_field id="…" field={@form[:due_on]}
+  label="Due" />` (or `<.date_picker field>` beside a label of your own).
+
 ## [0.39.0] - 2026-12-03
 
 Pills stay on one line, page titles are never cut off, and cards drop their
