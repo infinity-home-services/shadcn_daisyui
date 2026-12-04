@@ -62,6 +62,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       more={assigns[:more]}
       active={@active}
       search={@search}
+      notifications={assigns[:notifications]}
       environment={assigns[:environment]}
       wide={assigns[:wide] || false}
       fill={assigns[:fill] || false}
@@ -195,6 +196,82 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ "Pat Lee"
       assert html =~ "pat@example.com"
       assert html =~ "hero-chevron-up-down"
+    end
+  end
+
+  describe "app_shell/1 notifications" do
+    test "without it the shell renders as before: no bell, search keeps its hint" do
+      html = shell()
+
+      refute html =~ "notifications-open"
+      refute html =~ "app-shell-search-row"
+      refute html =~ "app-shell-count"
+      assert sidebar(html) =~ ~s(<kbd class="kbd kbd-sm app-shell-label">⌘K</kbd>)
+    end
+
+    test "a bell link right of search, which drops its hint but keeps its tooltip" do
+      html = shell(%{notifications: %{navigate: "/notifications"}})
+      side = sidebar(html)
+
+      assert side =~ ~r{<div class="app-shell-search-row">\s*<button[^>]*id="search-open"}
+      assert side =~ ~s[data-tip="Search (⌘K)"]
+      refute side =~ ~s(<kbd class="kbd kbd-sm app-shell-label">⌘K</kbd>)
+
+      assert side =~
+               ~r{<a href="/notifications" data-phx-link="redirect" data-phx-link-state="push" id="notifications-open" class="btn btn-outline btn-sm btn-square tooltip tooltip-right app-shell-notifications" aria-label="Notifications" data-tip="Notifications">}
+
+      assert side =~ ~s(<span class="hero-bell size-4 shrink-0" aria-hidden="true">)
+      refute html =~ "notifications-badge"
+      refute html =~ "hero-bell-alert"
+
+      # phones: a circle beside the search circle
+      phone = section(html, "phone-header", "main")
+      assert phone =~ ~r{id="search-open-phone".*id="notifications-open-phone"}s
+      assert phone =~ "btn btn-outline btn-sm btn-circle app-shell-phone-notifications"
+    end
+
+    test "unread shows a count on the corner, the alert bell, and says it" do
+      html = shell(%{notifications: %{navigate: "/notifications", unread: 3}})
+
+      assert html =~
+               ~r{id="notifications-badge" class="app-shell-count" aria-hidden="true">\s*3\s*</span>}
+
+      assert html =~
+               ~r{id="notifications-badge-phone" class="app-shell-count" aria-hidden="true">\s*3\s*</span>}
+
+      assert count(html, ~s(aria-label="Notifications, 3 unread")) == 2
+      assert html =~ ~s[data-tip="Notifications (3 unread)"]
+
+      assert count(html, "hero-bell-alert") == 2
+    end
+
+    test "99+ above 99, nothing at 0, and a button for phx-click" do
+      many = shell(%{notifications: %{navigate: "/n", unread: 150}})
+      assert many =~ ~r{id="notifications-badge"[^>]*>\s*99\+\s*</span>}
+      assert many =~ ~s(aria-label="Notifications, 150 unread")
+
+      none = shell(%{notifications: %{navigate: "/n", unread: 0}})
+      refute none =~ "notifications-badge"
+      assert none =~ ~s(aria-label="Notifications")
+
+      click =
+        shell(%{
+          notifications: %{"phx-click": JS.dispatch("x", to: "#inbox"), unread: 1, label: "Inbox"}
+        })
+
+      assert click =~
+               ~r{<button type="button" id="notifications-open"[^>]*aria-label="Inbox, 1 unread"}
+    end
+
+    test "with no search, the bell is the row" do
+      html = shell(%{search: nil, notifications: %{navigate: "/n"}})
+
+      refute html =~ ~s(id="search-open")
+
+      assert sidebar(html) =~
+               ~r{<div class="app-shell-search-row">\s*<a[^>]*id="notifications-open"}
+
+      assert html =~ ~s(id="notifications-open-phone")
     end
   end
 

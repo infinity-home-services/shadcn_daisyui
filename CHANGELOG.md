@@ -8,6 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-04
+
+A notifications button beside Search in the app shell, with an unread count.
+
+### Added
+
+- **`<.app_shell notifications>`**: `notifications={%{navigate: ~p"/notifications",
+  unread: @unread}}` (or `patch` / `href` / `phx-click`, and an optional
+  `label`, default "Notifications") puts a square bell button right of
+  Search in the open sidebar. Search fills the rest of the row and drops its
+  ⌘K hint (the shortcut still works and the tooltip still names it). The
+  collapsed rail stacks them, Search on top, both with tooltips on the right;
+  phones get a bell circle beside the search circle. `unread` above 0 shows
+  the count in a pill on the button's top-end corner ("99+" above 99) and
+  the `hero-bell-alert` icon, and the button's label carries it
+  ("Notifications, 3 unread"); at 0 there's no pill. Assign a new count and
+  the LiveView patch updates it in place. Ids: `notifications-open`,
+  `notifications-badge`, `notifications-open-phone`,
+  `notifications-badge-phone`. Without `notifications` the shell renders as
+  before.
+- Docs: a Notifications section in the App shell guide, and the previews'
+  bell opens a Notifications sheet.
+
+### Upgrading
+
+- Move the pin to `tag: "v0.41.0"`. Nothing else to change. To use it, pass
+  `notifications` to `<.app_shell>` and take Notifications out of the
+  account menu's `:account_item`s.
+
 ## [0.40.1] - 2026-12-04
 
 An avatar's initials size with the avatar.

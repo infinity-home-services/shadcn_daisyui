@@ -34,6 +34,9 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
         assert html =~ ~s(id="page-header")
         # its own ⌘K search, not the docs one
         assert html =~ ~s(<dialog id="search")
+        # the bell beside search, with its unread count
+        assert html =~ ~s(id="notifications-open")
+        assert html =~ ~s(aria-label="Notifications, 3 unread")
         refute html =~ "docs-search-palette"
       end
     end

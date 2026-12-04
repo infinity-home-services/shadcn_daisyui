@@ -6,6 +6,7 @@
   wide={@preview.kind == :table}
   fill={@preview.kind == :table}
   search="search"
+  notifications={%{"phx-click": show_modal("notifications"), unread: 3}}
   environment="Preview"
   person={%{name: "Pat Lee", email: "pat@acme.test"}}
   collapse_row={!@preview[:menu_toggle]}
@@ -37,7 +38,6 @@
   >
     Account
   </:account_item>
-  <:account_item id="notifications" icon="hero-bell" soon>Notifications</:account_item>
   <:account_item
     :if={@preview[:menu_toggle]}
     id="whats-new"
@@ -290,6 +290,25 @@
   </:item>
 </.command>
 <form id="team-form" action={ShadcnDaisyuiDemoWeb.ShellPreview.path("home")} method="get"></form>
+
+<%!-- The notifications button opens this sheet (an app would usually navigate
+     to its notifications page) --%>
+<.sheet id="notifications" size="sm">
+  <:title>Notifications</:title>
+  <:description>3 unread</:description>
+  <ul class="space-y-4 text-sm">
+    <li :for={
+      {what, at} <- [
+        {"Order #1042 was paid", "2 minutes ago"},
+        {"Riverside Dental replied to your quote", "1 hour ago"},
+        {"Invoice #988 is overdue", "Yesterday"}
+      ]
+    }>
+      <div class="font-medium">{what}</div>
+      <div class="text-muted-foreground">{at}</div>
+    </li>
+  </ul>
+</.sheet>
 
 <%!-- A plain dialog: on an app shell page it closes on a backdrop click --%>
 <dialog id="whats-new" class="modal" aria-labelledby="whats-new-title">

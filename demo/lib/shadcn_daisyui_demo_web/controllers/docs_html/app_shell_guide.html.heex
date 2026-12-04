@@ -69,6 +69,7 @@
             wide={@wide}
             fill={@fill}
             search="search"
+            notifications={%{navigate: ~p"/notifications", unread: @unread_count}}
             environment={Application.get_env(:my_app, :environment_label)}
             person={%{name: @current_scope.user.name, email: @current_scope.user.email}}
           >
@@ -81,7 +82,6 @@
             </:phone_header>
             <:footer_item id="whats-new-open" icon="hero-megaphone" label="What's new" phx-click={show_modal("whats-new")} />
             <:account_item id="account" icon="hero-user-circle" navigate={~p"/account"}>Account</:account_item>
-            <:account_item id="notifications" icon="hero-bell" navigate={~p"/notifications"}>Notifications</:account_item>
             <:account_item id="support" icon="hero-lifebuoy" soon divider>Support</:account_item>
             <:account_item id="feedback" icon="hero-chat-bubble-left-ellipsis" soon>Feedback</:account_item>
             <:account_item id="sign-out" icon="hero-arrow-right-start-on-rectangle"
@@ -123,6 +123,33 @@
               %{id: "customers", label: "Customers", short: "People", path: "/customers", icon: "hero-users"}
             ]}
           ]
+          '''
+        }
+      />
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-semibold tracking-tight">Notifications</h2>
+      <p class="text-sm text-muted-foreground">
+        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">notifications</code>
+        puts a bell button beside Search, where people see it: the open sidebar shows the two
+        in one row (Search fills the rest and drops its <kbd class="kbd kbd-sm">⌘K</kbd>
+        hint; the shortcut still works), the rail stacks them, and phones get a circle beside
+        the search circle.
+        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">unread</code>
+        above 0 shows the count on the button's corner ("99+" above 99) and a ringing bell, and
+        the button's label says it ("Notifications, 3 unread"). Assign a new count and the
+        patch updates it. It's a link (<code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">navigate</code>, <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">patch</code>, <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">href</code>) or a button
+        (<code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">phx-click</code>: the previews above open a sheet).
+      </p>
+      <.code_block
+        language="heex"
+        code={
+          ~S'''
+          <.app_shell nav={@nav} active={@active} person={@person} search="search"
+            notifications={%{navigate: ~p"/notifications", unread: @unread_count}}>
+            …
+          </.app_shell>
           '''
         }
       />
