@@ -83,16 +83,26 @@ defmodule ShadcnDaisyui.Components.Shell do
   "Collapse sidebar" row and Cmd/Ctrl+B toggle it). From the top: the
   `:header` slot (use `app_shell_heading/1`, or the `app-shell-label` class on
   what the rail should hide), the search row when `search` names a command
-  dialog, the groups (small muted labels, the active item `aria-current`;
+  dialog (with the `notifications` button beside it), the groups (small muted labels, the active item `aria-current`;
   they scroll, and keep their position from page to page), then the footer:
   `:footer_item`s, the `environment` badge, "Collapse sidebar" and the account
   menu (opens right of the sidebar, bottom-aligned). The rail hides the badge
   and keeps the rest in that order, the toggle as its Expand button.
 
   **Phones**: a top row pinned while the page scrolls (`:phone_header`, then
-  the search button), a bottom dock with up to four of `bar` plus More, and the
+  the search and notifications buttons), a bottom dock with up to four of `bar` plus More, and the
   More sheet: the `more` groups, the `:footer_item`s, then the account
   section. No hamburger.
+
+  **Notifications** (opt-in): `notifications={%{navigate: ~p"/notifications",
+  unread: @unread}}` puts a square bell button right of Search (which then
+  fills the rest of the row and drops its ⌘K hint; the shortcut still works
+  and the tooltip still names it), stacked under Search in the rail and a
+  circle beside the search circle on phones. `unread` above 0 shows a count
+  pill on the button's corner ("99+" above 99) and the `hero-bell-alert`
+  icon; the button's label says it ("Notifications, 3 unread"). Assign a new
+  count and the patch updates it in place. It's a link (`navigate` / `patch`
+  / `href`) or a button (`phx-click`, e.g. to open a sheet).
 
   **Account menu**: the person's initials, name and email, then the
   `:account_item`s with the theme toggle closing their first section. An item
@@ -123,9 +133,11 @@ defmodule ShadcnDaisyui.Components.Shell do
       </.app_shell>
 
   Ids (one shell per page): `shell`, `sidebar`, `sidebar-rail`,
-  `search-open`, `main-nav`, `nav-<id>`, `sidebar-toggle`,
-  `environment-badge`, `user-menu` (items `user-menu-<id>`), `main`,
-  `phone-header`, `search-open-phone`, `bottom-bar`, `bar-<id>`, `bar-more`,
+  `search-open`, `notifications-open`, `notifications-badge`, `main-nav`,
+  `nav-<id>`, `sidebar-toggle`, `environment-badge`, `user-menu` (items
+  `user-menu-<id>`), `main`, `phone-header`, `search-open-phone`,
+  `notifications-open-phone`, `notifications-badge-phone`, `bottom-bar`,
+  `bar-<id>`, `bar-more`,
   `more-nav` (footer items `<id>-phone`, account items `account-phone-<id>`).
   """
   attr(:nav, :list,
@@ -157,6 +169,12 @@ defmodule ShadcnDaisyui.Components.Shell do
   )
 
   attr(:search_shortcut, :any, default: "k", doc: "the search's Cmd/Ctrl letter (a hint), or nil")
+
+  attr(:notifications, :map,
+    default: nil,
+    doc:
+      "a notifications button beside search: `%{navigate: path, unread: n}` (or `patch` / `href` / `phx-click`; optional `label`, default \"Notifications\"); nil for none"
+  )
 
   attr(:environment, :string,
     default: nil,
@@ -224,7 +242,8 @@ defmodule ShadcnDaisyui.Components.Shell do
         phone_sections: assigns.account_item |> phone_account_items() |> account_sections(),
         kbd:
           assigns.search_shortcut not in [nil, ""] &&
-            "⌘" <> String.upcase(assigns.search_shortcut)
+            "⌘" <> String.upcase(assigns.search_shortcut),
+        bell: notifications(assigns.notifications)
       )
 
     ~H"""
@@ -242,19 +261,22 @@ defmodule ShadcnDaisyui.Components.Shell do
         </button>
         <div class="app-shell-top">
           {render_slot(@header)}
-          <button
-            :if={@search}
-            type="button"
-            id="search-open"
-            class="btn btn-outline btn-sm tooltip tooltip-right app-shell-search"
-            data-tip={if @kbd, do: "Search (#{@kbd})", else: "Search"}
-            aria-label="Search"
-            phx-click={JS.dispatch("shadcn:show-dialog", to: "##{@search}")}
-          >
-            <span class="hero-magnifying-glass size-4 shrink-0" aria-hidden="true"></span>
-            <span class="app-shell-label app-shell-grow">Search</span>
-            <kbd :if={@kbd} class="kbd kbd-sm app-shell-label">{@kbd}</kbd>
-          </button>
+          <.search_button :if={@search && !@bell} search={@search} kbd={@kbd} hint />
+          <div :if={@bell} class="app-shell-search-row">
+            <.search_button :if={@search} search={@search} kbd={@kbd} hint={false} />
+            <.shell_action
+              item={@bell.item}
+              id="notifications-open"
+              data-tip={@bell.tip}
+              aria-label={@bell.aria}
+              class="btn btn-outline btn-sm btn-square tooltip tooltip-right app-shell-notifications"
+            >
+              <span class={[@bell.icon, "size-4 shrink-0"]} aria-hidden="true"></span>
+              <span :if={@bell.count} id="notifications-badge" class="app-shell-count" aria-hidden="true">
+                {@bell.count}
+              </span>
+            </.shell_action>
+          </div>
         </div>
 
         <nav id="main-nav" aria-label="Main" class="app-shell-nav">
@@ -348,6 +370,23 @@ defmodule ShadcnDaisyui.Components.Shell do
             >
               <span class="hero-magnifying-glass size-4" aria-hidden="true"></span>
             </button>
+            <.shell_action
+              :if={@bell}
+              item={@bell.item}
+              id="notifications-open-phone"
+              aria-label={@bell.aria}
+              class="btn btn-outline btn-sm btn-circle app-shell-phone-notifications"
+            >
+              <span class={[@bell.icon, "size-4"]} aria-hidden="true"></span>
+              <span
+                :if={@bell.count}
+                id="notifications-badge-phone"
+                class="app-shell-count"
+                aria-hidden="true"
+              >
+                {@bell.count}
+              </span>
+            </.shell_action>
           </div>
           <div class="app-shell-page" data-wide={@wide} data-fill={@fill}>
             {render_slot(@inner_block)}
@@ -527,6 +566,44 @@ defmodule ShadcnDaisyui.Components.Shell do
       {render_slot(@item)}
     </.shell_action>
     """
+  end
+
+  attr(:search, :string, required: true)
+  attr(:kbd, :any, required: true)
+  attr(:hint, :boolean, required: true, doc: "show the ⌘K hint (no room beside notifications)")
+
+  # The sidebar's search button; the tooltip names the shortcut either way.
+  defp search_button(assigns) do
+    ~H"""
+    <button
+      type="button"
+      id="search-open"
+      class="btn btn-outline btn-sm tooltip tooltip-right app-shell-search"
+      data-tip={if @kbd, do: "Search (#{@kbd})", else: "Search"}
+      aria-label="Search"
+      phx-click={JS.dispatch("shadcn:show-dialog", to: "##{@search}")}
+    >
+      <span class="hero-magnifying-glass size-4 shrink-0" aria-hidden="true"></span>
+      <span class="app-shell-label app-shell-grow">Search</span>
+      <kbd :if={@hint && @kbd} class="kbd kbd-sm app-shell-label">{@kbd}</kbd>
+    </button>
+    """
+  end
+
+  # The notifications button's parts: its action, icon, words and badge text.
+  defp notifications(nil), do: nil
+
+  defp notifications(%{} = n) do
+    unread = if is_integer(n[:unread]) and n[:unread] > 0, do: n[:unread], else: 0
+    label = n[:label] || "Notifications"
+
+    %{
+      item: n,
+      icon: if(unread > 0, do: "hero-bell-alert", else: "hero-bell"),
+      count: unread > 0 && if(unread > 99, do: "99+", else: Integer.to_string(unread)),
+      aria: if(unread > 0, do: "#{label}, #{unread} unread", else: label),
+      tip: if(unread > 0, do: "#{label} (#{unread} unread)", else: label)
+    }
   end
 
   attr(:item, :map, required: true, doc: "a slot entry with navigate/patch/href/method/phx-click")
