@@ -95,22 +95,66 @@ defmodule ShadcnDaisyui.Components.Display do
 
       <.avatar src={@user.photo_url} alt={@user.name} fallback="JD" />
       <.avatar fallback="UI" shape="rounded-lg" />
+      <.avatar fallback="KU" class="w-6" />
+
+  Size it with a width in `class` (default `w-10`). The initials follow the
+  width: 10px at `w-6`, `text-xs` at `w-8`, `text-sm` at `w-10` and
+  `text-base` from `w-12` (`size-*` works too). A text size of your own in
+  `class` (`class="w-6 text-xs"`) wins.
   """
   attr(:src, :string, default: nil)
   attr(:alt, :string, default: nil)
   attr(:fallback, :string, default: nil, doc: "initials shown when there is no image")
   attr(:shape, :string, default: "rounded-full")
-  attr(:class, :any, default: "w-10", doc: "size classes")
+  attr(:class, :any, default: "w-10", doc: "size classes: a width, and a text size if you like")
 
   def avatar(assigns) do
+    assigns = assign(assigns, :text, initials_text(assigns.class))
+
     ~H"""
     <div class={["avatar", !@src && "avatar-placeholder"]}>
-      <div class={[@shape, @class]}>
+      <div class={[@shape, @text, @class]}>
         <img :if={@src} src={@src} alt={@alt} />
-        <span :if={!@src} class="text-sm font-medium">{@fallback}</span>
+        <span :if={!@src} class="font-medium">{@fallback}</span>
       </div>
     </div>
     """
+  end
+
+  # The initials' size for an avatar's classes: none when they hold a text
+  # size of their own (it wins), else one that fits the width (`w-N` /
+  # `size-N`), `text-sm` for a width we can't read. Unprefixed classes only:
+  # `sm:w-12` leaves the phone size alone.
+  defp initials_text(class) do
+    tokens =
+      class
+      |> List.wrap()
+      |> List.flatten()
+      |> Enum.filter(&is_binary/1)
+      |> Enum.flat_map(&String.split/1)
+
+    if Enum.any?(
+         tokens,
+         &Regex.match?(~r/^text-(xs|sm|base|lg|[2-9]?xl|\[[\d.]+(rem|px|em)\])$/, &1)
+       ) do
+      nil
+    else
+      width =
+        Enum.find_value(tokens, fn t ->
+          with [_, n] <- Regex.run(~r/^(?:w|size)-(\d+(?:\.\d+)?)$/, t),
+               {w, ""} <- Float.parse(n),
+               do: w,
+               else: (_ -> nil)
+        end)
+
+      cond do
+        is_nil(width) -> "text-sm"
+        width <= 6 -> "text-[0.625rem]"
+        width <= 8 -> "text-xs"
+        width <= 11 -> "text-sm"
+        true -> "text-base"
+      end
+    end
   end
 
   @doc """

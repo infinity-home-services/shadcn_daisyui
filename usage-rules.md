@@ -141,7 +141,7 @@ Decision order:
 | `<.pagination>` | `page` `total_pages` + `path={fn p -> ... end}` or `event="..."` |
 | `<.sidebar_layout>` / `<.sidebar_group>` | a plain sidebar layout (docs page, admin tool); `<:sidebar>` slot; items with `active`. A signed-in app uses `<.app_shell>` |
 | `<.accordion>` | `id` req., `<:section title="..." open>` slots, `multiple`; opt in to a section card: `<:header>` (content above the rows in the same card: `card_title`, `card_description`, an action) and `flush` (rows edge to edge, 24px inset inside each row, 1px line under the header and between rows) |
-| `<.avatar>` / `<.avatar_group>` | `src` or `fallback="JD"`, `shape`, size via `class` |
+| `<.avatar>` / `<.avatar_group>` | `src` or `fallback="JD"`, `shape`, size via `class` (a width, default `w-10`); the initials follow the width (10px at `w-6`, `text-xs` at `w-8`, `text-sm` at `w-10`, `text-base` from `w-12`) - to size them yourself, put a text class beside the width (`class="w-6 text-xs"`), never on the initials |
 | `<.progress>` / `<.skeleton>` / `<.spinner>` | sized via `class` |
 | `<.toaster>` | Sonner, as shadcn ships it; once in root layout (`position`, `rich_colors`, `close_button`, `expand`, `invert`, `duration`, `offset`, `toast_options`, `<:success_icon>`…`<:close_icon>` slots); toasts via JS `toast()` / `toast.success()` / `toast.loading()` / `toast.promise()` / `toast.custom()` / `toast.dismiss()` or LiveView `push_toast(socket, msg, type: :success)` (`id` to update one in place, `action`/`cancel` (`%{label, event, value}`, or `%{label: "Reload", reload: true}`: reloads the page in the browser, no round trip; JS `{ label, reload: true }`), `icon: "hero-…"`, `rich_colors`, `invert`, `duration: :infinity`); toasts render in the top layer and follow into an open sheet/dialog/drawer/command, so they show above it and stay clickable - never raise them with z-index or restyle them with your own classes |
 | `<.flash>` / `<.flash_group>` | CoreComponents; renders as a Sonner toast (info = success check, clears after 5s, paused on hover/focus, no close button unless the toaster has `close_button`; error stays until closed with its close button), above open modals; `position` same values as `<.toaster>` (default `bottom-right`); keep Phoenix's `Layouts.flash_group`, don't override `flash/1` |
@@ -578,7 +578,7 @@ Always bind form controls to changesets via `Phoenix.HTML.FormField`:
 | Kbd | `<kbd class="kbd kbd-sm">⌘K</kbd>` |
 | Stat blocks | `<div class="stats w-full"><div class="stat"><div class="stat-title">…` |
 | Steps | `<ul class="steps"><li class="step step-primary">…` |
-| Avatar | `<div class="avatar"><div class="w-10 rounded-full"><img …></div></div>` |
+| Avatar | `<div class="avatar"><div class="w-10 rounded-full"><img …></div></div>`; initials: `avatar avatar-placeholder` with the text size beside the width (`<div class="w-8 rounded-full text-xs"><span class="font-medium">JD</span>`) |
 | Breadcrumbs | `<div class="breadcrumbs text-sm"><ul><li>…` |
 | Toggle/switch | `<input type="checkbox" class="toggle">` (forms: use `<.input type="checkbox">`) |
 | Checkbox | `<input type="checkbox" class="checkbox">` |

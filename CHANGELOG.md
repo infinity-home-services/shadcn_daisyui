@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.40.1] - 2026-12-04
+
+An avatar's initials size with the avatar.
+
+### Fixed
+
+- `<.avatar>`: the initials follow the avatar's width instead of a fixed
+  14px. With no text size in `class` the avatar picks one that fits: 10px at
+  `w-6`, `text-xs` at `w-8`, `text-sm` at `w-10` (the default, as before)
+  and `text-base` from `w-12` (`size-*` too). A text size in `class` beside
+  the width wins (`class="w-6 text-xs"`): it lands on the sized element and
+  the initials inherit it - before, the initials' own `text-sm` beat it.
+  Avatars in `<.avatar_group>` and `<.message>`'s `<:avatar>` follow the
+  same rule.
+
+### Upgrading
+
+- Move the pin to `tag: "v0.40.1"`. Avatars at the default `w-10` look the
+  same. Smaller and larger ones get smaller and larger initials; add a text
+  size beside the width to keep the old 14px (`class="w-6 text-sm"`).
+
 ## [0.40.0] - 2026-12-04
 
 The date picker binds to a form, and a date field joins the time field on
