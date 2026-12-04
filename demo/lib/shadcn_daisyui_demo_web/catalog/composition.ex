@@ -157,7 +157,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.Composition do
           <div class="flex w-full max-w-lg flex-col gap-6">
             <div data-slot="item" data-variant="outline" data-size="default">
               <div data-slot="item-media" data-variant="default">
-                <div class="avatar avatar-placeholder"><div class="w-10 rounded-full"><span class="text-sm font-medium">ER</span></div></div>
+                <div class="avatar avatar-placeholder"><div class="rounded-full text-sm w-10"><span class="font-medium">ER</span></div></div>
               </div>
               <div data-slot="item-content">
                 <div data-slot="item-title">Evil Rabbit</div>
@@ -221,19 +221,19 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.Composition do
           code: ~S"""
           <div role="list" data-slot="item-group" class="max-w-sm rounded-xl border border-base-300 bg-card p-2">
             <div role="listitem" data-slot="item" data-variant="default" data-size="default">
-              <div data-slot="item-media" data-variant="default"><div class="avatar avatar-placeholder"><div class="w-10 rounded-full"><span class="text-sm font-medium">SC</span></div></div></div>
+              <div data-slot="item-media" data-variant="default"><div class="avatar avatar-placeholder"><div class="rounded-full text-sm w-10"><span class="font-medium">SC</span></div></div></div>
               <div data-slot="item-content"><div data-slot="item-title">shadcn</div><p data-slot="item-description">shadcn@vercel.com</p></div>
               <div data-slot="item-actions"><button class="btn btn-ghost btn-square btn-sm" aria-label="Add shadcn"><span class="hero-plus size-4" aria-hidden="true"></span></button></div>
             </div>
             <div role="separator" aria-orientation="horizontal" data-slot="item-separator"></div>
             <div role="listitem" data-slot="item" data-variant="default" data-size="default">
-              <div data-slot="item-media" data-variant="default"><div class="avatar avatar-placeholder"><div class="w-10 rounded-full"><span class="text-sm font-medium">ML</span></div></div></div>
+              <div data-slot="item-media" data-variant="default"><div class="avatar avatar-placeholder"><div class="rounded-full text-sm w-10"><span class="font-medium">ML</span></div></div></div>
               <div data-slot="item-content"><div data-slot="item-title">maxleiter</div><p data-slot="item-description">maxleiter@vercel.com</p></div>
               <div data-slot="item-actions"><button class="btn btn-ghost btn-square btn-sm" aria-label="Add maxleiter"><span class="hero-plus size-4" aria-hidden="true"></span></button></div>
             </div>
             <div role="separator" aria-orientation="horizontal" data-slot="item-separator"></div>
             <div role="listitem" data-slot="item" data-variant="default" data-size="default">
-              <div data-slot="item-media" data-variant="default"><div class="avatar avatar-placeholder"><div class="w-10 rounded-full"><span class="text-sm font-medium">ER</span></div></div></div>
+              <div data-slot="item-media" data-variant="default"><div class="avatar avatar-placeholder"><div class="rounded-full text-sm w-10"><span class="font-medium">ER</span></div></div></div>
               <div data-slot="item-content"><div data-slot="item-title">evilrabbit</div><p data-slot="item-description">evilrabbit@vercel.com</p></div>
               <div data-slot="item-actions"><button class="btn btn-ghost btn-square btn-sm" aria-label="Add evilrabbit"><span class="hero-plus size-4" aria-hidden="true"></span></button></div>
             </div>
@@ -569,26 +569,26 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.Composition do
           code: ~S"""
           <div data-slot="message-group" role="log" aria-label="Conversation" class="w-full max-w-sm gap-6">
             <div data-slot="message" data-align="end">
-              <div data-slot="message-avatar"><div class="avatar avatar-placeholder"><div class="w-8 rounded-full"><span class="text-xs font-medium">ME</span></div></div></div>
+              <div data-slot="message-avatar"><div class="avatar avatar-placeholder"><div class="rounded-full text-xs w-8"><span class="font-medium">ME</span></div></div></div>
               <div data-slot="message-content">
                 <div data-slot="bubble" data-variant="default" data-align="start"><div data-slot="bubble-content">Deploying to prod real quick.</div></div>
               </div>
             </div>
             <div data-slot="message" data-align="start">
-              <div data-slot="message-avatar"><div class="avatar avatar-placeholder"><div class="w-8 rounded-full"><span class="text-xs font-medium">R</span></div></div></div>
+              <div data-slot="message-avatar"><div class="avatar avatar-placeholder"><div class="rounded-full text-xs w-8"><span class="font-medium">R</span></div></div></div>
               <div data-slot="message-content">
                 <div data-slot="bubble" data-variant="muted" data-align="start"><div data-slot="bubble-content">It's 4:55 PM. On a Friday.</div></div>
               </div>
             </div>
             <div data-slot="message" data-align="end">
-              <div data-slot="message-avatar"><div class="avatar avatar-placeholder"><div class="w-8 rounded-full"><span class="text-xs font-medium">ME</span></div></div></div>
+              <div data-slot="message-avatar"><div class="avatar avatar-placeholder"><div class="rounded-full text-xs w-8"><span class="font-medium">ME</span></div></div></div>
               <div data-slot="message-content">
                 <div data-slot="bubble" data-variant="default" data-align="start"><div data-slot="bubble-content">It's a one-line change.</div></div>
                 <div data-slot="message-footer">Delivered</div>
               </div>
             </div>
             <div data-slot="message" data-align="start">
-              <div data-slot="message-avatar"><div class="avatar avatar-placeholder"><div class="w-8 rounded-full"><span class="text-xs font-medium">R</span></div></div></div>
+              <div data-slot="message-avatar"><div class="avatar avatar-placeholder"><div class="rounded-full text-xs w-8"><span class="font-medium">R</span></div></div></div>
               <div data-slot="message-content">
                 <div data-slot="bubble-group">
                   <div data-slot="bubble" data-variant="muted" data-align="start"><div data-slot="bubble-content">It's always a one-line change 😭.</div></div>

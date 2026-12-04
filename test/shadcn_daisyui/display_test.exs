@@ -165,7 +165,37 @@ defmodule ShadcnDaisyui.Components.DisplayTest do
       assigns = %{}
       html = render(~H|<.avatar fallback="UI" shape="rounded-lg" class="w-16" />|)
 
-      assert html =~ "rounded-lg w-16"
+      assert html =~ "rounded-lg text-base w-16"
+    end
+
+    test "the initials inherit a size that fits the width" do
+      assigns = %{}
+      size = fn html -> Regex.run(~r/rounded-full ([^"]*)"/, html) |> List.last() end
+
+      assert size.(render(~H|<.avatar fallback="KU" />|)) == "text-sm w-10"
+      assert size.(render(~H|<.avatar fallback="KU" class="w-6" />|)) == "text-[0.625rem] w-6"
+      assert size.(render(~H|<.avatar fallback="KU" class="size-8" />|)) == "text-xs size-8"
+
+      assert size.(render(~H|<.avatar fallback="KU" class="w-12 sm:w-6" />|)) ==
+               "text-base w-12 sm:w-6"
+
+      assert size.(render(~H|<.avatar fallback="KU" class="w-[30px]" />|)) == "text-sm w-[30px]"
+      # the span takes no size of its own, so the wrapper's wins
+      refute render(~H|<.avatar fallback="KU" class="w-6" />|) =~ ~s(<span class="text-)
+    end
+
+    test "a text size in class wins" do
+      assigns = %{}
+
+      assert render(~H|<.avatar fallback="KU" class="w-6 text-xs" />|) =~
+               ~r{<div class="rounded-full w-6 text-xs">\s*<span class="font-medium">KU</span>}
+
+      assert render(~H|<.avatar fallback="KU" class={["w-6", "text-[9px]"]} />|) =~
+               ~s(class="rounded-full w-6 text-[9px]")
+
+      # a colour isn't a size
+      assert render(~H|<.avatar fallback="KU" class="w-6 text-muted-foreground" />|) =~
+               "text-[0.625rem] w-6 text-muted-foreground"
     end
   end
 

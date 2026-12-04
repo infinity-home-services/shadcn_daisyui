@@ -1202,6 +1202,8 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
         slug: "avatar",
         title: "Avatar",
         description: "An image element with a text fallback.",
+        notes:
+          "Size an avatar with a width in class (default w-10). The initials follow it: 10px at w-6, text-xs at w-8, text-sm at w-10, text-base from w-12 (size-* works too). A text size in class beside the width wins: class=\"w-6 text-xs\". In plain HTML, put the text size on the sized div, not the span.",
         examples: [
           %{
             title: "Placeholders & group",
@@ -1217,21 +1219,50 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
             code: ~S"""
             <div class="flex items-center gap-4">
               <div class="avatar avatar-placeholder">
-                <div class="w-10 rounded-full"><span class="text-sm font-medium">JD</span></div>
+                <div class="rounded-full text-sm w-10"><span class="font-medium">JD</span></div>
               </div>
               <div class="avatar avatar-placeholder">
-                <div class="w-10 rounded-lg"><span class="text-sm font-medium">UI</span></div>
+                <div class="rounded-lg text-sm w-10"><span class="font-medium">UI</span></div>
               </div>
               <div class="avatar-group -space-x-3">
                 <div class="avatar avatar-placeholder">
-                  <div class="w-10 rounded-full"><span class="text-xs">AB</span></div>
+                  <div class="rounded-full text-sm w-10"><span class="font-medium">AB</span></div>
                 </div>
                 <div class="avatar avatar-placeholder">
-                  <div class="w-10 rounded-full"><span class="text-xs">CD</span></div>
+                  <div class="rounded-full text-sm w-10"><span class="font-medium">CD</span></div>
                 </div>
                 <div class="avatar avatar-placeholder">
-                  <div class="w-10 rounded-full"><span class="text-xs">+3</span></div>
+                  <div class="rounded-full text-sm w-10"><span class="font-medium">+3</span></div>
                 </div>
+              </div>
+            </div>
+            """
+          },
+          %{
+            title: "Sizes",
+            heex: ~S"""
+            <.avatar fallback="KU" class="w-6" />
+            <.avatar fallback="KU" class="w-8" />
+            <.avatar fallback="KU" />
+            <.avatar fallback="KU" class="w-12" />
+            <.avatar fallback="KU" class="w-6 text-xs" />
+            """,
+            code: ~S"""
+            <div class="flex items-center gap-4">
+              <div class="avatar avatar-placeholder">
+                <div class="rounded-full text-[0.625rem] w-6"><span class="font-medium">KU</span></div>
+              </div>
+              <div class="avatar avatar-placeholder">
+                <div class="rounded-full text-xs w-8"><span class="font-medium">KU</span></div>
+              </div>
+              <div class="avatar avatar-placeholder">
+                <div class="rounded-full text-sm w-10"><span class="font-medium">KU</span></div>
+              </div>
+              <div class="avatar avatar-placeholder">
+                <div class="rounded-full text-base w-12"><span class="font-medium">KU</span></div>
+              </div>
+              <div class="avatar avatar-placeholder">
+                <div class="rounded-full w-6 text-xs"><span class="font-medium">KU</span></div>
               </div>
             </div>
             """
@@ -3554,7 +3585,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
             <ul class="list w-full max-w-md rounded-xl border border-base-300">
               <li class="list-row flex items-center gap-3 p-3">
                 <div class="avatar avatar-placeholder">
-                  <div class="w-8 rounded-full"><span class="text-xs">AB</span></div>
+                  <div class="rounded-full text-xs w-8"><span class="font-medium">AB</span></div>
                 </div>
                 <div class="flex-1">
                   <div class="font-medium">Alex Brown</div>
@@ -3564,7 +3595,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
               </li>
               <li class="list-row flex items-center gap-3 p-3">
                 <div class="avatar avatar-placeholder">
-                  <div class="w-8 rounded-full"><span class="text-xs">CD</span></div>
+                  <div class="rounded-full text-xs w-8"><span class="font-medium">CD</span></div>
                 </div>
                 <div class="flex-1">
                   <div class="font-medium">Casey Day</div>
