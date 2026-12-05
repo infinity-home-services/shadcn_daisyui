@@ -1123,6 +1123,20 @@
     color: var(--popover-foreground);
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), var(--shadow-md);
   }
+  /* A picker's panel (select, combobox, date / range / time picker), and a
+     .dropdown's content inside a <dialog>, open in the top layer
+     (popover="manual"): fixed where shadcn-daisyui.js puts it (left / top /
+     width / max-height inline), so no dialog, sheet body or card clips it.
+     This clears the UA's popover box and the markup's absolute + mt-*,
+     which only apply where the popover API doesn't. */
+  .dropdown > .dropdown-content:popover-open,
+  .popover-panel:is([data-select-panel], [data-combobox-panel], [data-datepicker-panel], [data-daterange-panel], [data-timepicker-panel]):popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: calc(100vw - 1rem);
+    overflow: auto;
+  }
 
   /* ---- Command menu (<.command_menu>) ------------------------------------
      A searchable dropdown in the top layer (popover="manual"), placed by

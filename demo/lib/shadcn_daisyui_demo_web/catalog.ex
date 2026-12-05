@@ -634,7 +634,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                 <span data-select-label class="text-muted-foreground">Select a fruit</span>
                 <span class="hero-chevron-down size-4 opacity-50" aria-hidden="true"></span>
               </button>
-              <div data-select-panel class="popover-panel absolute z-50 mt-1 hidden w-full p-1">
+              <div data-select-panel popover="manual" class="popover-panel absolute z-50 mt-1 hidden w-full p-1">
                 <button type="button" class="combo-item" data-select-item data-value="Apple"><span class="hero-check size-4 opacity-0" aria-hidden="true"></span> Apple</button>
                 <button type="button" class="combo-item" data-select-item data-value="Banana"><span class="hero-check size-4 opacity-0" aria-hidden="true"></span> Banana</button>
                 <button type="button" class="combo-item" data-select-item data-value="Blueberry"><span class="hero-check size-4 opacity-0" aria-hidden="true"></span> Blueberry</button>
@@ -660,7 +660,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                 <span class="flex min-w-0 items-center gap-1 text-muted-foreground" data-select-label>Select fruits</span>
                 <span class="hero-chevron-down size-4 shrink-0 opacity-50" aria-hidden="true"></span>
               </button>
-              <div class="popover-panel absolute z-50 mt-1 hidden w-full p-1" data-select-panel>
+              <div class="popover-panel absolute z-50 mt-1 hidden w-full p-1" popover="manual" data-select-panel>
                 <div role="listbox" aria-multiselectable="true" class="max-h-72 overflow-auto" data-select-list>
                   <button type="button" tabindex="-1" role="option" aria-selected="false" class="combo-item" data-select-item data-value="Apple"><span class="facet-check" aria-hidden="true"><span class="hero-check size-3.5"></span></span><span data-label class="truncate">Apple</span></button>
                   <button type="button" tabindex="-1" role="option" aria-selected="false" class="combo-item" data-select-item data-value="Banana"><span class="facet-check" aria-hidden="true"><span class="hero-check size-3.5"></span></span><span data-label class="truncate">Banana</span></button>
@@ -673,7 +673,8 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
               </div>
             </div>
             """
-          }
+          },
+          select_in_dialog_example()
         ]
       },
       %{
@@ -2848,7 +2849,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                 <span data-combobox-label class="text-muted-foreground">Select framework…</span>
                 <span class="hero-chevron-up-down size-4 opacity-50" aria-hidden="true"></span>
               </button>
-              <div data-combobox-panel class="popover-panel absolute z-50 mt-1 hidden w-full p-1">
+              <div data-combobox-panel popover="manual" class="popover-panel absolute z-50 mt-1 hidden w-full p-1">
                 <input data-combobox-search class="input mb-1 w-full" placeholder="Search framework…" />
                 <ul data-combobox-list class="max-h-52 overflow-auto">
                   <li><button type="button" class="combo-item" data-value="Next.js"><span class="hero-check size-4 opacity-0" aria-hidden="true"></span> Next.js</button></li>
@@ -2887,7 +2888,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                   <span data-combobox-label class="text-muted-foreground">Select insurer…</span>
                   <span class="hero-chevron-up-down size-4 opacity-50" aria-hidden="true"></span>
                 </button>
-                <div data-combobox-panel class="popover-panel absolute z-50 mt-1 hidden w-full p-1">
+                <div data-combobox-panel popover="manual" class="popover-panel absolute z-50 mt-1 hidden w-full p-1">
                   <input data-combobox-search class="input mb-1 w-full" placeholder="Search or add an insurer…" autocomplete="off" maxlength="80" />
                   <ul data-combobox-list class="max-h-60 overflow-auto">
                     <li><button type="button" class="combo-item" data-value="Allstate"><span class="hero-check size-4 opacity-0" aria-hidden="true"></span> <span data-label>Allstate</span></button></li>
@@ -3081,7 +3082,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                     <span class="hero-calendar size-4 opacity-70" aria-hidden="true"></span>
                     <span data-datepicker-label class="truncate text-muted-foreground">Pick a date</span>
                   </button>
-                  <div data-datepicker-panel class="popover-panel absolute z-50 mt-1 hidden p-3">
+                  <div data-datepicker-panel popover="manual" class="popover-panel absolute z-50 mt-1 hidden p-3">
                     <div data-calendar></div>
                   </div>
                 </div>
@@ -3093,7 +3094,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                     <span class="hero-calendar size-4 opacity-70" aria-hidden="true"></span>
                     <span data-daterange-label class="text-muted-foreground">Pick a date range</span>
                   </button>
-                  <div data-daterange-panel class="popover-panel absolute z-50 mt-1 hidden p-3">
+                  <div data-daterange-panel popover="manual" class="popover-panel absolute z-50 mt-1 hidden p-3">
                     <div data-calendar-range></div>
                   </div>
                 </div>
@@ -3118,7 +3119,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                   <span class="hero-calendar size-4 opacity-70" aria-hidden="true"></span>
                   <span data-datepicker-label class="truncate">October 14, 2026</span>
                 </button>
-                <div data-datepicker-panel role="dialog" aria-label="Pick a date" class="popover-panel absolute z-50 mt-1 hidden p-3">
+                <div data-datepicker-panel popover="manual" role="dialog" aria-label="Pick a date" class="popover-panel absolute z-50 mt-1 hidden p-3">
                   <div id="due-on-calendar" data-calendar></div>
                   <div class="datepicker-footer" data-datepicker-footer>
                     <button type="button" class="btn btn-ghost btn-sm" data-datepicker-clear>Clear</button>
@@ -3811,5 +3812,110 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
         ]
       }
     ]
+  end
+
+  # Selects in a dialog: the open list hangs over the dialog's edge (the
+  # top layer) instead of making the dialog scroll.
+  @dialog_scopes [
+    {"read", "Read jobs"},
+    {"write", "Create and edit jobs"},
+    {"invoices", "Read invoices"},
+    {"customers", "Read customers"},
+    {"webhooks", "Receive webhooks"}
+  ]
+  @dialog_boards [
+    {"install", "Installs"},
+    {"service", "Service"},
+    {"sales", "Sales"},
+    {"warranty", "Warranty"},
+    {"inspections", "Inspections"},
+    {"commercial", "Commercial"}
+  ]
+
+  defp select_in_dialog_example do
+    %{
+      title: "In a dialog",
+      about: [
+        "The open list floats above the page in the browser's top layer, so a dialog, a sheet or a scrolling card never cuts it off or scrolls to make room. It opens below the trigger, or above it when there's more room there, and follows the trigger as the dialog scrolls. Esc closes the list and leaves the dialog open."
+      ],
+      heex: ~S"""
+      <.dialog id="new-token">
+        <:trigger><.button variant="outline">New token</.button></:trigger>
+        <:title>New token</:title>
+        <:description>Choose what the token may do and which boards it can reach.</:description>
+        <.form for={@form} id="token-form" phx-submit="create" class="space-y-4 pt-2">
+          <.input field={@form[:name]} label="Name" />
+          <div class="space-y-2">
+            <.label for={@form[:scopes].id}>What it may do</.label>
+            <.select id="token-scopes" field={@form[:scopes]} multiple full_width placeholder="Choose permissions">
+              <:option :for={{value, label} <- @scopes} value={value}>{label}</:option>
+            </.select>
+          </div>
+          <div class="space-y-2">
+            <.label for={@form[:boards].id}>Which boards</.label>
+            <.select id="token-boards" field={@form[:boards]} multiple full_width placeholder="Choose boards">
+              <:option :for={{value, label} <- @boards} value={value}>{label}</:option>
+            </.select>
+          </div>
+        </.form>
+        <:actions>
+          <form method="dialog"><.button variant="outline">Cancel</.button></form>
+          <.button type="submit" form="token-form">Create token</.button>
+        </:actions>
+      </.dialog>
+      """,
+      code: """
+      <button class="btn btn-outline" commandfor="new_token" command="show-modal">New token</button>
+      <dialog id="new_token" class="modal">
+        <div class="modal-box space-y-2">
+          <h3 class="text-lg font-semibold">New token</h3>
+          <p class="text-sm text-muted-foreground">Choose what the token may do and which boards it can reach.</p>
+          <form id="token_form" class="space-y-4 pt-2">
+            <label class="block space-y-2">
+              <span class="text-sm font-medium">Name</span>
+              <input type="text" name="token[name]" class="input w-full" />
+            </label>
+      #{dialog_select("token_scopes", "token[scopes]", "What it may do", "Choose permissions", @dialog_scopes)}
+      #{dialog_select("token_boards", "token[boards]", "Which boards", "Choose boards", @dialog_boards)}
+          </form>
+          <div class="modal-action">
+            <div class="flex gap-3">
+              <form method="dialog"><button class="btn btn-outline">Cancel</button></form>
+              <button type="button" class="btn btn-primary">Create token</button>
+            </div>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+      """
+    }
+  end
+
+  defp dialog_select(id, name, label, placeholder, options) do
+    rows =
+      Enum.map_join(options, "\n", fn {value, text} ->
+        ~s(            <button type="button" tabindex="-1" role="option" aria-selected="false" class="combo-item" data-select-item data-value="#{value}"><span class="facet-check" aria-hidden="true"><span class="hero-check size-3.5"></span></span><span data-label class="truncate">#{text}</span></button>)
+      end)
+
+    """
+        <div class="space-y-2">
+          <label for="#{id}-trigger" class="text-sm font-medium">#{label}</label>
+          <div id="#{id}" data-select data-multiple data-full-width data-placeholder="#{placeholder}" class="relative w-full">
+            <input type="hidden" name="#{name}" value="" data-select-sentinel />
+            <button type="button" id="#{id}-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" class="btn btn-outline w-full justify-between font-normal" data-select-trigger>
+              <span class="flex min-w-0 items-center gap-1 text-muted-foreground" data-select-label>#{placeholder}</span>
+              <span class="hero-chevron-down size-4 shrink-0 opacity-50" aria-hidden="true"></span>
+            </button>
+            <div class="popover-panel absolute z-50 mt-1 hidden w-full p-1" popover="manual" data-select-panel>
+              <div role="listbox" aria-multiselectable="true" class="max-h-72 overflow-auto" data-select-list>
+    #{rows}
+              </div>
+              <div class="-mx-1 mt-1 hidden border-t border-border px-1 pt-1" data-select-clear>
+                <button type="button" class="combo-item justify-center" data-select-clear-btn>Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+    """
   end
 end

@@ -349,6 +349,7 @@ defmodule ShadcnDaisyui.Components do
       </button>
       <div
         data-datepicker-panel
+        popover="manual"
         role="dialog"
         aria-label={@placeholder}
         class="popover-panel absolute z-50 mt-1 hidden p-3"
@@ -444,6 +445,7 @@ defmodule ShadcnDaisyui.Components do
       </button>
       <div
         data-daterange-panel
+        popover="manual"
         role="dialog"
         aria-label={@placeholder}
         class="popover-panel absolute z-50 mt-1 hidden p-3"
@@ -620,6 +622,7 @@ defmodule ShadcnDaisyui.Components do
       </button>
       <div
         data-timepicker-panel
+        popover="manual"
         role="dialog"
         aria-label={@placeholder}
         class="popover-panel absolute z-50 mt-1 hidden p-1"
@@ -1024,7 +1027,7 @@ defmodule ShadcnDaisyui.Components do
         >
         </span>
       </button>
-      <div class="popover-panel absolute z-50 mt-1 hidden w-full p-1" {pd(@kind, "panel")}>
+      <div class="popover-panel absolute z-50 mt-1 hidden w-full p-1" popover="manual" {pd(@kind, "panel")}>
         <%= if @kind == "combobox" do %>
           <input
             data-combobox-search
