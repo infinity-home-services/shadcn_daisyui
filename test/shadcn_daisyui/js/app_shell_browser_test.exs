@@ -288,6 +288,70 @@ defmodule ShadcnDaisyui.JS.AppShellBrowserTest do
     assert r["cmdB"] == "open"
   end
 
+  test "the account menu's rows are 4px apart, as the sidebar's; the More sheet's sit flush" do
+    assigns = %{nav: @nav}
+
+    body =
+      render(~H"""
+      <.app_shell nav={@nav} active="orders" person={%{name: "Pat Lee"}} collapse_row={false}>
+        <:account_item id="account" icon="hero-user-circle" href="target.html#account">Account</:account_item>
+        <:account_item id="sidebar" sidebar_toggle />
+        <:account_item id="support" soon divider>Support</:account_item>
+        <:account_item id="feedback" soon>Feedback</:account_item>
+        <:account_item id="out" href="target.html#out" destructive divider>Sign out</:account_item>
+        <p>Page</p>
+      </.app_shell>
+      """)
+
+    r =
+      run_in_chrome(
+        page(body, ~S"""
+        initShadcnDaisyui()
+        // each child of the list and the space above the next one
+        const gaps = (sel) => {
+          const kids = [...document.querySelector(sel).children]
+          return kids.slice(1).map((el, i) => {
+            const kind = (e) => e.classList.contains("app-shell-sep") ? "sep" : e.classList.contains("app-shell-theme-row") ? "theme" : e.classList.contains("app-shell-menu-row") ? "row" : "heading"
+            const gap = el.getBoundingClientRect().top - kids[i].getBoundingClientRect().bottom
+            return `${kind(kids[i])}-${kind(el)} ${Math.round(gap)}`
+          })
+        }
+        const nav = document.querySelectorAll(".app-shell-nav li")
+        out.nav = Math.round(nav[2].getBoundingClientRect().top - nav[1].getBoundingClientRect().bottom)
+        out.menu = gaps("#user-menu .app-shell-menu")
+        document.getElementById("more-nav").showModal()
+        out.sheet = gaps("#account-phone")
+        window.__result = JSON.stringify(out)
+        """)
+      )
+
+    assert r["nav"] == 4
+
+    assert r["menu"] == [
+             "heading-sep 4",
+             "sep-row 4",
+             "row-row 4",
+             "row-theme 4",
+             "theme-sep 4",
+             "sep-row 4",
+             "row-row 4",
+             "row-sep 4",
+             "sep-row 4"
+           ]
+
+    # the phone's 44px rows sit flush, as the sheet's navigation rows do
+    assert r["sheet"] == [
+             "heading-sep 4",
+             "sep-row 4",
+             "row-theme 0",
+             "theme-sep 4",
+             "sep-row 4",
+             "row-row 0",
+             "row-sep 4",
+             "sep-row 4"
+           ]
+  end
+
   test "the footer's order on screen: items, the environment badge, Collapse sidebar, account" do
     shell = fn collapse_row ->
       assigns = %{nav: @nav, collapse_row: collapse_row}
