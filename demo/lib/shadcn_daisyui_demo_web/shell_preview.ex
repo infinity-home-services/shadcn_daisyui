@@ -68,8 +68,8 @@ defmodule ShadcnDaisyuiDemoWeb.ShellPreview do
     }
   end
 
-  # Home with the sidebar toggle and What's new in the account menu
-  # (`collapse_row={false}` and a `sidebar_toggle` account item).
+  # Home with the sidebar toggle in the account menu (`collapse_row={false}`
+  # and a `sidebar_toggle` account item).
   def page("account-menu"), do: Map.put(page("home"), :menu_toggle, true)
 
   # Home with the sidebar collapsed to its rail whatever the browser remembers

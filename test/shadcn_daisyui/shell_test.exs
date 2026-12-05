@@ -393,6 +393,82 @@ defmodule ShadcnDaisyui.Components.ShellTest do
     end
   end
 
+  describe "app_shell/1 footer items below My requests" do
+    defp below_shell(extra) do
+      assigns =
+        Map.merge(
+          %{nav: @nav, person: @person, requests: nil, help: nil, collapse_row: true},
+          extra
+        )
+
+      render(~H"""
+      <.app_shell
+        nav={@nav}
+        person={@person}
+        environment="Staging"
+        requests={@requests}
+        help={@help}
+        collapse_row={@collapse_row}
+      >
+        <:footer_item id="docs" icon="hero-book-open" label="Docs" href="/docs" />
+        <:footer_item
+          id="whats-new-open"
+          icon="hero-megaphone"
+          label="What's new"
+          position="below_requests"
+          phx-click={JS.dispatch("shadcn:show-dialog", to: "#whats-new")}
+        />
+        <:footer_item id="status" icon="hero-signal" label="Status" href="/status" position="top" />
+        <:account_item id="account" icon="hero-user-circle" navigate="/account">Account</:account_item>
+        <:account_item :if={!@collapse_row} id="sidebar" sidebar_toggle />
+        <:account_item id="out" href="/out" destructive divider>Sign out</:account_item>
+        <p>Page</p>
+      </.app_shell>
+      """)
+    end
+
+    test "a below_requests item goes right under the requests row; the others stay on top" do
+      html =
+        below_shell(%{requests: %{navigate: "/requests"}, help: %{"phx-click": JS.dispatch("x")}})
+
+      side = sidebar(html)
+
+      assert side =~
+               ~r{<div class="app-shell-footer">\s*<a href="/docs" id="docs"[^>]*>.*id="status".*id="environment-badge".*<div class="app-shell-requests-row">.*id="help-open".*</div>\s*<button type="button" id="whats-new-open" class="tooltip tooltip-right app-shell-item"[^>]*data-tip="What&#39;s new"[^>]*>.*</button>\s*<button[^>]*id="sidebar-toggle"}s
+
+      assert count(side, ~s(id="whats-new-open")) == 1
+
+      # the More sheet follows: top items, My requests, then the item under it
+      assert more(html) =~
+               ~r{id="docs-phone".*id="status-phone".*id="requests-open-phone".*id="whats-new-open-phone" class="app-shell-sheet-row".*id="account-phone"}s
+    end
+
+    test "without requests it takes the row's place, above Collapse sidebar" do
+      html = below_shell(%{})
+
+      assert sidebar(html) =~
+               ~r{id="status".*id="environment-badge".*id="whats-new-open".*id="sidebar-toggle"}s
+
+      refute html =~ "app-shell-requests-row"
+      assert more(html) =~ ~r{id="status-phone".*id="whats-new-open-phone".*id="account-phone"}s
+    end
+
+    test "with the sidebar toggle in the account menu it sits right above the account menu" do
+      html =
+        below_shell(%{
+          requests: %{navigate: "/requests"},
+          help: %{"phx-click": JS.dispatch("x")},
+          collapse_row: false
+        })
+
+      assert sidebar(html) =~
+               ~r{id="help-open".*</div>\s*<button type="button" id="whats-new-open".*</button>\s*<button[^>]*id="sidebar-toggle"[^>]*data-rail-only.*id="user-menu"}s
+
+      assert section(html, "user-menu", "main") =~ ~s(id="user-menu-sidebar")
+      refute more(html) =~ "account-phone-sidebar"
+    end
+  end
+
   describe "app_shell/1 footer and account items" do
     test "footer items render in the sidebar and in the More sheet" do
       html = shell()

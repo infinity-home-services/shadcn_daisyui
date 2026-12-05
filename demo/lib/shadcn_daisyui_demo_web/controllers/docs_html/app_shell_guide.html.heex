@@ -15,7 +15,8 @@
         the account menu, an order (Esc goes back), and scroll a page to see its header pin.
         Scroll the sidebar down and pick a page: it keeps its place. The sidebar's footer holds
         the footer items, the environment badge, My requests with Get help beside it,
-        "Collapse sidebar" and the account menu, in that order.
+        What's new under it, "Collapse sidebar" and the account menu, outlined like the
+        heading at the top, in that order.
       </p>
       <div class="overflow-hidden rounded-xl border border-border shadow-sm">
         <iframe
@@ -35,7 +36,7 @@
         The same app below 48rem: the top row (your app's slot, then the search, notifications
         and Get help circles) stays pinned and the page header pins under it; the dock holds
         four destinations and More, which opens the whole navigation, the footer items,
-        My requests and the account. No hamburger.
+        My requests, What's new and the account. No hamburger.
       </p>
       <div class="flex justify-center">
         <div class="overflow-hidden rounded-[2rem] border-8 border-base-300 shadow-sm">
@@ -171,7 +172,12 @@
         above 0 shows the bell's count pill at the row's end (on the icon's corner in the rail,
         "99+" above 99) and the row's label says it ("My requests, 2 unread"); for requests with
         a reply the person hasn't read. Each is a link or a button; Get help opens your app's
-        own dialog. Here My requests opens a sheet and Get help a dialog.
+        own dialog. Here My requests opens a sheet and Get help a dialog. A footer item with
+        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">
+          position="below_requests"
+        </code>
+        goes right under the row (What's new here), in the rail and the More sheet too; other
+        footer items stay at the top of the footer.
       </p>
       <div class="overflow-hidden rounded-xl border border-border shadow-sm">
         <iframe
@@ -190,6 +196,8 @@
           <.app_shell nav={@nav} active={@active} person={@person} search="search"
             requests={%{navigate: ~p"/requests", unread: @unread_replies, active: @active == "requests"}}
             help={%{"phx-click": show_modal("get-help")}}>
+            <:footer_item id="whats-new-open" icon="hero-megaphone" label="What's new"
+              position="below_requests" phx-click={show_modal("whats-new")} />
             …
           </.app_shell>
           <.dialog id="get-help">…</.dialog>
@@ -209,7 +217,7 @@
         hint. The collapsed rail keeps its Expand button, so it can always be opened again, and
         <kbd class="kbd kbd-sm">⌘B</kbd>
         and the grab strip work as before. The phone's More sheet leaves the toggle out (phones
-        have no sidebar). Here What's new moved into the menu too.
+        have no sidebar).
       </p>
       <div class="overflow-hidden rounded-xl border border-border shadow-sm">
         <iframe
@@ -227,9 +235,6 @@
           ~S'''
           <.app_shell nav={@nav} active={@active} person={@person} collapse_row={false}>
             <:account_item id="account" icon="hero-user-circle" navigate={~p"/account"}>Account</:account_item>
-            <:account_item id="whats-new" icon="hero-megaphone" phx-click={show_modal("whats-new")}>
-              What's new
-            </:account_item>
             <:account_item id="sidebar" sidebar_toggle />
             <:account_item id="sign-out" icon="hero-arrow-right-start-on-rectangle"
               href={~p"/sign-out"} method="delete" destructive divider>

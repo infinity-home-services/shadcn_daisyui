@@ -44,6 +44,8 @@ defmodule ShadcnDaisyui.Components.Shell do
         active="orders"
         search="search"
         environment="Staging"
+        requests={%{navigate: ~p"/requests"}}
+        help={%{"phx-click": show_modal("get-help")}}
         person={%{name: @current_user.name, email: @current_user.email}}
       >
         <:header>
@@ -53,7 +55,13 @@ defmodule ShadcnDaisyui.Components.Shell do
           <span class="app-shell-tile"><.icon name="hero-cube" /></span>
           <span class="text-sm font-semibold">Acme</span>
         </:phone_header>
-        <:footer_item id="whats-new-open" icon="hero-megaphone" label="What's new" phx-click={show_modal("whats-new")} />
+        <:footer_item
+          id="whats-new-open"
+          icon="hero-megaphone"
+          label="What's new"
+          position="below_requests"
+          phx-click={show_modal("whats-new")}
+        />
         <:account_item id="account" icon="hero-user-circle" navigate={~p"/account"}>Account</:account_item>
         <:account_item id="support" icon="hero-lifebuoy" soon divider>Support</:account_item>
         <:account_item
@@ -86,14 +94,17 @@ defmodule ShadcnDaisyui.Components.Shell do
   dialog (with the `notifications` button beside it), the groups (small muted labels, the active item `aria-current`;
   they scroll, and keep their position from page to page), then the footer:
   `:footer_item`s, the `environment` badge, the `requests` row with the
-  `help` button beside it, "Collapse sidebar" and the account menu (opens
-  right of the sidebar, bottom-aligned). The rail hides the badge and keeps
-  the rest in that order, the toggle as its Expand button.
+  `help` button beside it, the `:footer_item`s with
+  `position="below_requests"`, "Collapse sidebar" and the account menu
+  (outlined like `app_shell_heading/1`; opens right of the sidebar,
+  bottom-aligned). The rail hides the badge and keeps the rest in that
+  order, the toggle as its Expand button.
 
   **Phones**: a top row pinned while the page scrolls (`:phone_header`, then
   the search, notifications and help buttons), a bottom dock with up to four
   of `bar` plus More, and the More sheet: the `more` groups, the
-  `:footer_item`s, the `requests` row, then the account section. No
+  `:footer_item`s, the `requests` row, the `below_requests` footer items,
+  then the account section. No
   hamburger. The circles keep their size and the `:phone_header` gives way:
   put `min-w-0` and `truncate` on its text so it shortens.
 
@@ -118,7 +129,10 @@ defmodule ShadcnDaisyui.Components.Shell do
   that row, stacked under it in the rail; on phones it's a circle after the
   search and notifications circles, and My requests is a row in the More
   sheet. Both are links (`navigate` / `patch` / `href`) or buttons
-  (`phx-click`); the app builds the dialog Get help opens.
+  (`phx-click`); the app builds the dialog Get help opens. A `:footer_item`
+  with `position="below_requests"` (What's new) goes right under the row, in
+  the sidebar, the rail and the More sheet; without `requests` it takes the
+  row's place, above "Collapse sidebar".
 
   **Account menu**: the person's initials, name and email, then the
   `:account_item`s with the theme toggle closing their first section. An item
@@ -143,7 +157,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   sheet (phones have no sidebar).
 
       <.app_shell nav={@nav} person={@person} collapse_row={false}>
-        <:account_item id="whats-new" icon="hero-megaphone" phx-click={show_modal("whats-new")}>What's new</:account_item>
+        <:account_item id="account" icon="hero-user-circle" navigate={~p"/account"}>Account</:account_item>
         <:account_item id="sidebar" sidebar_toggle />
         …
       </.app_shell>
@@ -196,7 +210,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   attr(:requests, :map,
     default: nil,
     doc:
-      "a \"My requests\" row above \"Collapse sidebar\" and in the More sheet: `%{navigate: path, unread: n}` (or `patch` / `href` / `phx-click`; optional `label`, default \"My requests\", `icon`, default \"hero-inbox\", `active`); nil for none"
+      "a \"My requests\" row in the sidebar footer (above `below_requests` footer items and \"Collapse sidebar\") and in the More sheet: `%{navigate: path, unread: n}` (or `patch` / `href` / `phx-click`; optional `label`, default \"My requests\", `icon`, default \"hero-inbox\", `active`); nil for none"
   )
 
   attr(:help, :map,
@@ -234,6 +248,12 @@ defmodule ShadcnDaisyui.Components.Shell do
     attr(:href, :any)
     attr(:method, :string)
     attr(:"phx-click", :any)
+
+    attr(:position, :string,
+      values: ~w(top below_requests),
+      doc:
+        "where the row goes: \"top\" (the default: the footer's first rows) or \"below_requests\" (right under the My requests row; in the More sheet, after it)"
+    )
   end
 
   slot :account_item, doc: "a row in the account menu and the More sheet's account section" do
@@ -267,6 +287,8 @@ defmodule ShadcnDaisyui.Components.Shell do
       assign(assigns,
         more_groups: more,
         bar_items: bar,
+        top_items: Enum.reject(assigns.footer_item, &below_requests?/1),
+        below_items: Enum.filter(assigns.footer_item, &below_requests?/1),
         sections: account_sections(assigns.account_item),
         phone_sections: assigns.account_item |> phone_account_items() |> account_sections(),
         kbd:
@@ -331,16 +353,7 @@ defmodule ShadcnDaisyui.Components.Shell do
         </nav>
 
         <div class="app-shell-footer">
-          <.shell_action
-            :for={item <- @footer_item}
-            item={item}
-            id={item[:id]}
-            data-tip={item.label}
-            class="tooltip tooltip-right app-shell-item"
-          >
-            <span class={[item.icon, "size-4 shrink-0"]} aria-hidden="true"></span>
-            <span class="app-shell-label">{item.label}</span>
-          </.shell_action>
+          <.footer_row :for={item <- @top_items} item={item} />
           <span
             :if={@environment}
             id="environment-badge"
@@ -375,6 +388,7 @@ defmodule ShadcnDaisyui.Components.Shell do
               <span class="hero-question-mark-circle size-4 shrink-0" aria-hidden="true"></span>
             </.shell_action>
           </div>
+          <.footer_row :for={item <- @below_items} item={item} />
           <button
             type="button"
             id="sidebar-toggle"
@@ -502,14 +516,7 @@ defmodule ShadcnDaisyui.Components.Shell do
               <span class={[item.icon, "size-5"]} aria-hidden="true"></span> {item.label}
             </.link>
           </div>
-          <.shell_action
-            :for={item <- @footer_item}
-            item={item}
-            id={item[:id] && item[:id] <> "-phone"}
-            class="app-shell-sheet-row"
-          >
-            <span class={[item.icon, "size-5"]} aria-hidden="true"></span> {item.label}
-          </.shell_action>
+          <.sheet_footer_row :for={item <- @top_items} item={item} />
           <.shell_action
             :if={@requests}
             item={@requests.item}
@@ -529,6 +536,7 @@ defmodule ShadcnDaisyui.Components.Shell do
               {@requests.count}
             </span>
           </.shell_action>
+          <.sheet_footer_row :for={item <- @below_items} item={item} />
           <div id="account-phone" class="app-shell-more-account">
             <div class="app-shell-person-heading">
               <.initials name={@person[:name]} />
@@ -545,6 +553,40 @@ defmodule ShadcnDaisyui.Components.Shell do
         </div>
       </dialog>
     </div>
+    """
+  end
+
+  defp below_requests?(item), do: item[:position] == "below_requests"
+
+  attr(:item, :map, required: true)
+
+  # A `:footer_item` in the sidebar footer: an icon and label, its tooltip in the rail.
+  defp footer_row(assigns) do
+    ~H"""
+    <.shell_action
+      item={@item}
+      id={@item[:id]}
+      data-tip={@item.label}
+      class="tooltip tooltip-right app-shell-item"
+    >
+      <span class={[@item.icon, "size-4 shrink-0"]} aria-hidden="true"></span>
+      <span class="app-shell-label">{@item.label}</span>
+    </.shell_action>
+    """
+  end
+
+  attr(:item, :map, required: true)
+
+  # The same `:footer_item` as a row in the phone's More sheet.
+  defp sheet_footer_row(assigns) do
+    ~H"""
+    <.shell_action
+      item={@item}
+      id={@item[:id] && @item[:id] <> "-phone"}
+      class="app-shell-sheet-row"
+    >
+      <span class={[@item.icon, "size-5"]} aria-hidden="true"></span> {@item.label}
+    </.shell_action>
     """
   end
 

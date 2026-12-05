@@ -131,7 +131,7 @@ Decision order:
 | `<.tooltip>` | `tip="..."` `position="top\|bottom\|left\|right"` wraps trigger |
 | `<.dropdown_menu>` | `<:trigger>` `<:label>` `<:item>` slots, `align="start\|end"`; icon-only ⋯ trigger: `trigger_class="btn btn-ghost btn-square btn-sm" chevron={false} aria-label="More actions"`; opt-in item attrs (items without them render as before): `variant="destructive"`, `confirm="Remove Acme Marketing from Pat?"` (`data-confirm`, name the object), `values={%{user_id: …}}` (one `phx-value-<key>` each, wins over `phx-value-id` for its own keys), `id`, `disabled` (`aria-disabled`, no click, 50%); opt-in menu attr `close_on_select` closes it after a choice |
 | `<.sign_in_page>` | the sign-in page (see Sign-in page): `app_name` (req.), `org`, `tagline`, `image` (desktop panel + behind the tablet card), `icon`, `href` (`~p"/auth/entra"`), `configured`, `notice` (`Phoenix.Flash.get(@flash, :sign_in)`), `description`; slots `<:logo>`, `<:panel>`, `<:alert title variant>`, `<:development label id>` (dev and test builds only), `<:footer>` |
-| `<.app_shell>` | a signed-in app's whole shell (see App shell): `nav` groups, `active`, `search` (a `<.command>` id), `notifications` (`%{navigate: path, unread: n}`: a bell beside search), `requests` (`%{navigate: path, unread: n}`: a "My requests" footer row above Collapse sidebar), `help` (`%{"phx-click": show_modal("get-help")}`: a Get help button beside that row), `person`, `environment`, `bar`/`more`, `wide`/`fill`, `collapse_row={false}` (no "Collapse sidebar" row in the open sidebar; the rail keeps Expand); slots `<:header>` (`<.app_shell_heading icon title subtitle tip chevron as="button">`), `<:phone_header>`, `<:footer_item id icon label navigate\|href\|phx-click>`, `<:account_item id icon navigate\|href method soon divider destructive>` (`<:account_item id="sidebar" sidebar_toggle />`: the collapse/expand toggle in the account menu) |
+| `<.app_shell>` | a signed-in app's whole shell (see App shell): `nav` groups, `active`, `search` (a `<.command>` id), `notifications` (`%{navigate: path, unread: n}`: a bell beside search), `requests` (`%{navigate: path, unread: n}`: a "My requests" footer row above Collapse sidebar), `help` (`%{"phx-click": show_modal("get-help")}`: a Get help button beside that row), `person`, `environment`, `bar`/`more`, `wide`/`fill`, `collapse_row={false}` (no "Collapse sidebar" row in the open sidebar; the rail keeps Expand); slots `<:header>` (`<.app_shell_heading icon title subtitle tip chevron as="button">`), `<:phone_header>`, `<:footer_item id icon label navigate\|href\|phx-click position="top\|below_requests">` (`below_requests`: right under My requests, e.g. What's new), `<:account_item id icon navigate\|href method soon divider destructive>` (`<:account_item id="sidebar" sidebar_toggle />`: the collapse/expand toggle in the account menu) |
 | `<.command>` | `id` req. (hook), `label` (accessible name), `placeholder`, `<:trigger_label>`, `<:item id group icon shortcut>` that runs `phx-click`, or goes somewhere: `navigate`/`patch`/`href`, or `form` + `name` + `value` (submits that form); `shortcut="k"` (default, ⌘K toggles it; opening closes other dialogs) or `shortcut={nil}` (none - every palette but the search); `icon="hero-user-plus"` (the search row's heroicon, any `<.icon name>` class written out in full; default `hero-magnifying-glass`, `icon={nil}` none); `<:empty>` (default "No results found."); opt-in item attrs (items without them render as before): `description` (muted second line), `confirm` (`data-confirm`, closes only once accepted), `values={%{id: …}}`, `disabled` |
 | `<.command on_search>` | search only the server can run (a directory, a remote API, a big table): `on_search="event"` pushes `%{"id" => id, "query" => text}` (trimmed, `search_debounce={250}`), the hook stops filtering; render the results as `<:item>`s and echo the text they answer as `query={@query}` (required; nil before the first search; assign it with the results, so with `start_async` when the answer lands); `<:hint>` before typing, a spinner while pending, `<:empty>` once answered; opening pushes `""` (drop the last results); `phx-target={@myself}` for a LiveComponent (items' `phx-click` go there too). Never hand-roll a search dialog (a `phx-change` input over a result list) |
 | `<.command_menu>` | a searchable dropdown over a long grouped list (shadcn's Popover + Command): `id` (hook), `label` (req., accessible name), `placeholder`, `<:trigger>` (inside its button, `trigger_class`) or `trigger_id` (an element elsewhere, e.g. `<.app_shell_heading as="button">`), `side="bottom\|right"`, `align="start\|end"`, `class` (panel width, `w-72`), `phx-target`; `<:item id group parent icon description keywords current>` that runs `phx-click` (+ `values`), goes somewhere (`navigate`/`patch`/`href`) or submits (`form` + `name` + `value`), opt-in `confirm`, `disabled`; `parent` nests under another row's `id` (up to 4 levels; build the rows in Elixir, child after parent, one `:for` - a slot entry can't sit in a `for` block); typing filters every level (each word starts a word of the row's or its parents' text; parents show muted for context); `<:empty>`; the top layer below its trigger (flips, follows), a bottom drawer below 48rem; search focused on open (not in the drawer), arrows / Page keys / Enter / Esc |
@@ -243,13 +243,15 @@ menu already has one.
   pages keep a plain centered column). Wide screens (from 48rem): a 16rem sidebar
   that collapses to a 3rem icon rail (`data-sidebar` on `<html>`, Cmd/Ctrl+B, the
   grab strip and the "Collapse sidebar" row; remembered). The sidebar's footer,
-  top to bottom: the `<:footer_item>`s, the `environment` badge, "Collapse
-  sidebar", the account menu (never reorder it). Its navigation keeps
+  top to bottom: the `<:footer_item>`s, the `environment` badge, My requests
+  (+ Get help), the `position="below_requests"` footer items, "Collapse
+  sidebar", the account menu, outlined like the header (never reorder it, or
+  restyle the account trigger). Its navigation keeps
   its scroll position from page to page and shows the active item - never save
   or restore the sidebar's scroll yourself. Phones: a pinned top
   row (`<:phone_header>` + search), a bottom dock of four destinations plus More,
-  and the More sheet (everything, the footer items, the account). Never a
-  hamburger.
+  and the More sheet (everything, the footer items, My requests and the
+  footer items under it, the account). Never a hamburger.
 - Every LiveView runs `ShadcnDaisyui.NewVersion` on mount: `mix
   shadcn_daisyui.install` (and `mix shadcn_daisyui.upgrade`) put `on_mount
   ShadcnDaisyui.NewVersion` in the app's `live_view` macro, which covers
@@ -305,7 +307,8 @@ menu already has one.
 - App-specific things (brand pickers, permission checks, routes, copy) go in
   through the slots and attributes: `<:header>` (`<.app_shell_heading>`, or your
   own markup with `app-shell-label` on what the rail hides), `<:footer_item>`
-  (What's new), `<:account_item>`s (Account, then `divider` +
+  (What's new: `position="below_requests"` puts it under My requests),
+  `<:account_item>`s (Account, then `divider` +
   `soon` Support / Feedback, then `divider destructive` Sign out last; the theme
   row closes the first section).
 - The sidebar toggle in the account menu instead of the footer:

@@ -27,10 +27,10 @@
     <span class="min-w-0 truncate text-sm font-semibold">Acme Operations</span>
   </:phone_header>
   <:footer_item
-    :if={!@preview[:menu_toggle]}
     id="whats-new-open"
     icon="hero-megaphone"
     label="What's new"
+    position="below_requests"
     phx-click={show_modal("whats-new")}
   />
   <:account_item
@@ -39,14 +39,6 @@
     navigate={ShadcnDaisyuiDemoWeb.ShellPreview.path("team")}
   >
     Account
-  </:account_item>
-  <:account_item
-    :if={@preview[:menu_toggle]}
-    id="whats-new"
-    icon="hero-megaphone"
-    phx-click={show_modal("whats-new")}
-  >
-    What's new
   </:account_item>
   <:account_item :if={@preview[:menu_toggle]} id="sidebar" sidebar_toggle />
   <:account_item id="support" icon="hero-lifebuoy" soon divider>Support</:account_item>
