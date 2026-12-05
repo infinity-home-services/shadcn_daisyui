@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.2] - 2026-12-05
+
+The app shell's account menu puts the same 4px between its rows as the
+sidebar does, so a hovered row no longer touches the one below it.
+
+### Fixed
+
+- **Account menu spacing**: the rows of `<.app_shell>`'s account menu (the
+  theme row included) sit 4px apart, as the sidebar's navigation rows do, so
+  a hovered row's highlight (Collapse sidebar, say) no longer touches the
+  Theme row's toggle. Separators keep their own 4px above and below, so no
+  gap doubles up there. Items and their order are unchanged. The phone's
+  More sheet keeps its 44px account rows flush, as its navigation rows are.
+
 ## [0.43.1] - 2026-12-05
 
 A select's list in a dialog hangs over the dialog's edge instead of making

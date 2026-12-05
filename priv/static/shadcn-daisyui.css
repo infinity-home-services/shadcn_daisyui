@@ -3131,6 +3131,10 @@
     text-align: start;
   }
   .app-shell-menu .app-shell-menu-row { height: 2rem; }
+  /* 4px between rows, as in the sidebar (.app-shell-nav ul), the theme row
+     included; a separator keeps its own margin, so no gap doubles up there.
+     The More sheet's 44px rows sit flush, as its navigation rows do. */
+  .app-shell-menu .app-shell-menu-row + .app-shell-menu-row { margin-top: 0.25rem; }
   .app-shell-more .app-shell-menu-row { min-height: 2.75rem; }
   :is(a, button).app-shell-menu-row:hover { background-color: var(--accent); color: var(--accent-foreground); }
   .app-shell-menu-row[data-soon] { color: var(--muted-foreground); }
