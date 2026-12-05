@@ -3062,16 +3062,20 @@
   [data-sidebar="collapsed"] .app-shell-requests-row > * { width: 100%; flex: none; }
   [data-sidebar="collapsed"] .app-shell-requests.app-shell-item { justify-content: center; }
   .app-shell-account { margin-top: 0.25rem; }
+  /* the account menu's trigger, outlined like the heading at the top
+     (.app-shell-heading: the same border, radius, padding, height and
+     hover); in the rail only the initials show, unframed like the tile */
   .app-shell-account-trigger {
     display: flex;
-    min-height: 2.5rem;
+    height: 3rem;
     align-items: center;
     gap: 0.5rem;
+    border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    padding: 0.25rem;
+    padding: 0.5rem;
   }
   .app-shell-account-trigger:hover { background-color: var(--shell-sidebar-accent); }
-  [data-sidebar="collapsed"] .app-shell-account-trigger { justify-content: center; padding: 0; }
+  [data-sidebar="collapsed"] .app-shell-account-trigger { justify-content: center; border-color: transparent; padding: 0; }
   /* collapse_row={false}: the "Collapse sidebar" row shows only in the rail,
      as its Expand button (the account menu's sidebar_toggle row collapses) */
   :root:not([data-sidebar="collapsed"]) .app-shell-sidebar [data-rail-only] { display: none; }

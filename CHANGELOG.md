@@ -8,6 +8,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-04
+
+A footer row under My requests and an outlined account menu in the app shell.
+
+### Added
+
+- **`<:footer_item position="below_requests">`** on `<.app_shell>`: the row
+  goes right under the My requests row (and its Get help button), above
+  "Collapse sidebar"; in the collapsed rail it's the icon under them, and in
+  the phone's More sheet the row after My requests. Without `requests` it
+  takes that row's place. `position="top"` (or no `position`) keeps a row
+  where footer items have always been, at the top of the footer, so apps
+  that don't opt in see no change. Use it for What's new.
+
+### Changed
+
+- **The account menu's trigger is outlined** like the heading at the top of
+  the sidebar (`<.app_shell_heading>`, the location picker): the same 1px
+  border, radius, 8px padding, 48px height and hover, in light and dark. In
+  the collapsed rail only the initials show, unframed like the heading's
+  tile. The footer is 8px taller.
+
+### Notes
+
+- Get help landing on the line under My requests: the shell's markup arrived
+  before its stylesheet. A page open across the deploy that added the row
+  (the LiveView reconnects to the new server and patches in the new markup,
+  or a rolling deploy serves the page from an old server and the socket from
+  a new one) keeps the stylesheet it loaded, which has no rules for the row,
+  so the row lays out as a block and the button wraps. The "new version"
+  toast's Reload (or a refresh) loads the matching stylesheet. With matching
+  CSS the row never wraps, cold or cached; nothing in the package changed for
+  it. 0.43.0's own changes read fine under 0.42.0's stylesheet until the
+  reload: What's new is an ordinary footer row, and the account trigger is
+  just unoutlined.
+
+### Upgrading
+
+- Move the pin to `tag: "v0.43.0"`. Nothing else has to change. To put a
+  footer row under My requests, move it to a `<:footer_item ...
+  position="below_requests" />`.
+
 ## [0.42.0] - 2026-12-04
 
 A My requests row and a Get help button in the app shell.

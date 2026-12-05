@@ -69,18 +69,27 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
       assert html =~ ~r{id="activity-all"[^>]*phx-click="[^"]*activity-log}
     end
 
+    test "What's new sits under My requests, in the sidebar and the More sheet", %{conn: conn} do
+      html = conn |> get(~p"/docs/app-shell/preview/home") |> html_response(200)
+
+      assert html =~
+               ~r{id="environment-badge".*id="requests-open".*id="help-open".*id="whats-new-open".*id="sidebar-toggle"}s
+
+      assert html =~ ~r{id="requests-open-phone".*id="whats-new-open-phone".*id="account-phone"}s
+    end
+
     test "the table page is wide and fills the window", %{conn: conn} do
       html = conn |> get(~p"/docs/app-shell/preview/orders") |> html_response(200)
       assert html =~ ~s(class="app-shell-page" data-wide data-fill)
     end
 
-    test "the account-menu page moves the sidebar toggle and What's new into the menu",
-         %{conn: conn} do
+    test "the account-menu page moves the sidebar toggle into the menu", %{conn: conn} do
       html = conn |> get(~p"/docs/app-shell/preview/account-menu") |> html_response(200)
       assert html =~ ~r{id="sidebar-toggle"[^>]*data-rail-only}
       assert html =~ ~s(id="user-menu-sidebar")
-      assert html =~ ~s(id="user-menu-whats-new")
-      refute html =~ ~s(id="whats-new-open")
+      # What's new stays under My requests, as on the other pages
+      assert html =~ ~r{id="requests-open".*id="whats-new-open".*id="sidebar-toggle"}s
+      refute html =~ ~s(id="user-menu-whats-new")
 
       home = conn |> get(~p"/docs/app-shell/preview/home") |> html_response(200)
       refute home =~ "data-rail-only"
