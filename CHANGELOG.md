@@ -8,6 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.1] - 2026-12-05
+
+A select's list in a dialog hangs over the dialog's edge instead of making
+it scroll.
+
+### Fixed
+
+- **Pickers in a dialog**: `<.select>`, `<.combobox>`, `<.date_picker>`,
+  `<.date_range>` and `<.time_picker>` open their panel in the browser's top
+  layer (`popover="manual"`), so a `<.dialog>`'s box, a sheet's body or an
+  overflow-hidden card no longer clips it or scrolls to make room. The panel
+  is placed from the trigger: below it (as wide as it, for a select or
+  combobox), above it when there's more room there, inside the window, its
+  height capped to the room it has. It follows the trigger as the dialog or
+  page scrolls, closes once the trigger is out of view or its dialog closes,
+  and stays open through a LiveView patch. It stays in the picker's DOM, so
+  keys, focus, a click outside, single and `multiple` work as before. Esc
+  closes the list and leaves the dialog open, also when focus isn't on the
+  trigger (Safari doesn't focus a clicked button).
+- **Dropdown menus in a dialog**: a `<.dropdown_menu>` or `<.popover>` inside
+  a `<dialog>` (dialog, sheet, drawer) floats its content the same way
+  (end-aligned for `align="end"`); Esc closes it and leaves the dialog open.
+  Outside dialogs dropdowns are unchanged. `<.command_menu>` already opened in
+  the top layer.
+- Docs: a "In a dialog" example on the Select page (two `multiple
+  full_width` selects in a `<.dialog>`); the HTML recipes carry
+  `popover="manual"` on their panels. Markup without it still works: the JS
+  adds it.
+
 ## [0.43.0] - 2026-12-04
 
 A footer row under My requests and an outlined account menu in the app shell.

@@ -361,6 +361,42 @@ if (typeof window !== "undefined" && !window.__shadcnDropdownClose) {
   })
 }
 
+// A daisyUI .dropdown (<.dropdown_menu>, <.popover>) inside a <dialog> (a
+// dialog, sheet or drawer): daisyUI shows its content while focus is inside
+// (:focus-within), absolutely positioned, so the dialog's box clips it or
+// scrolls to make room. There the content floats in the top layer instead
+// (floatPanel), from the trigger: start-aligned, end-aligned for
+// .dropdown-end. It closes when focus leaves, the trigger scrolls out of view
+// or Esc is pressed (which leaves the dialog open). Outside dialogs dropdowns
+// stay as daisyUI draws them.
+if (typeof window !== "undefined" && !window.__shadcnDialogDropdowns) {
+  window.__shadcnDialogDropdowns = true
+  const dropdownOf = (n) => (n instanceof Element ? n.closest(".dropdown") : null)
+  document.addEventListener("focusin", (e) => {
+    const dd = dropdownOf(e.target)
+    if (!dd || dd.classList.contains("dropdown-hover") || !dd.closest("dialog[open]")) return
+    if (!dd.querySelector(":scope > .dropdown-content")) return
+    if (!dd.__sdFloat) {
+      dd.__sdFloat = floatPanel(dd, () => dd.querySelector(":scope > .dropdown-content"), () => dd.firstElementChild, {
+        end: () => dd.classList.contains("dropdown-end"),
+        escInside: true,
+        onLost: () => {
+          dd.__sdFloat.sync(false)
+          const a = document.activeElement
+          if (a instanceof HTMLElement && dd.contains(a)) a.blur()
+        },
+      })
+    }
+    dd.__sdFloat.sync(true)
+  })
+  document.addEventListener("focusout", (e) => {
+    const dd = dropdownOf(e.target)
+    if (!dd || !dd.__sdFloat) return
+    if (e.relatedTarget instanceof Node && dd.contains(e.relatedTarget)) return
+    dd.__sdFloat.sync(false)
+  })
+}
+
 // ---- Alert dialog + styled confirmations -----------------------------------
 // <.alert_dialog>: Cancel ([data-alert-dialog-cancel]) and the action
 // ([data-alert-dialog-action], unless data-keep-open) close their dialog, with
@@ -1585,6 +1621,12 @@ function initDock(scope) {
     }
     let selected = ordered(JSON.parse(server.initial))
     let isOpen = false, query = "", activeValue = null
+    // the list floats in the top layer (a dialog or a scrolling card doesn't
+    // clip it), as wide as the trigger; it closes once the trigger is gone
+    const float = floatPanel(root, () => q("panel"), () => q("trigger"), {
+      width: true,
+      onLost: (back) => { open(false); if (back) q("trigger").focus({ preventScroll: true }) },
+    })
 
     const matches = (it) => !query || (text(it) + " " + it.dataset.value).toLowerCase().includes(query.toLowerCase())
     // the text the Add row offers, or "" (off, blank, too long, or an exact match)
@@ -1697,6 +1739,7 @@ function initDock(scope) {
       else owner.removeAttribute("aria-activedescendant")
       renderLabel()
       writeInputs()
+      float.sync(isOpen)
     }
 
     const emit = () => {
@@ -2791,12 +2834,18 @@ function initDock(scope) {
   // A trigger + popover panel whose open state survives LiveView patches: the
   // server always renders the panel `hidden`, so sync() re-applies `isOpen`.
   // Esc and an outside click close it; a keyboard open focuses `onOpenFocus`.
+  // The panel floats in the top layer (see floatPanel), so a dialog or a
+  // scrolling card doesn't clip it.
   function popoverState(root, trigger, panel, hooks) {
     let isOpen = false
+    const float = floatPanel(root, () => panel, () => trigger, {
+      onLost: (back) => { set(false); if (back) trigger.focus({ preventScroll: true }) },
+    })
     const sync = () => {
       panel.classList.toggle("hidden", !isOpen)
       trigger.setAttribute("aria-haspopup", "dialog")
       trigger.setAttribute("aria-expanded", String(isOpen))
+      float.sync(isOpen)
     }
     const set = (o, viaKeyboard) => {
       if (o === isOpen) return
@@ -3346,6 +3395,108 @@ function inView(el) {
   const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2)
   const layer = (n) => n.closest("dialog[open], :popover-open")
   return !hit || el.contains(hit) || layer(hit) !== layer(el)
+}
+
+// A picker's panel (select, combobox, date / range / time picker) floats in
+// the browser's top layer (popover="manual", added here when the markup
+// lacks it), so no ancestor clips it or scrolls to make room for it: a
+// <dialog>'s box, a sheet's body, an overflow-hidden card. It stays where it
+// is in the DOM, so the picker's own listeners (clicks, keys, focus, a click
+// outside) work as before. Placed from the trigger's box on screen: below it,
+// or above it when there's more room there, never past the window's edges
+// (8px in), its height capped to the room it has. While open it follows the
+// trigger as anything scrolls, the window resizes, the panel changes size or
+// an animation (a dialog scaling in) ends, and `onLost` closes it once the trigger is out of view or its dialog
+// closes. Esc with focus outside `root` (Safari doesn't focus a clicked
+// button) still closes the panel - `onLost(true)` - and not the dialog
+// around it; inside `root` the picker's own keys handle it (`escInside`:
+// here too). `width: true` makes the panel as wide as the trigger; `end()`
+// true lines up the ends instead of the starts. Browsers without the popover
+// API keep the old in-flow (absolute) panel.
+function floatPanel(root, panel, trigger, { onLost, width, end, escInside }) {
+  let following = false
+  let ro = null
+  const isTop = (p) => typeof p.showPopover === "function"
+  const place = () => {
+    const p = panel()
+    const t = trigger()
+    if (!p || !t || !p.matches(":popover-open")) return
+    const r = t.getBoundingClientRect()
+    const vw = document.documentElement.clientWidth
+    const vh = document.documentElement.clientHeight
+    const gap = 4
+    const edge = 8
+    // layout width, not the box on screen: a dialog scales in as it opens
+    if (width) p.style.width = Math.min(t.offsetWidth || r.width, vw - 2 * edge) + "px"
+    p.style.maxHeight = ""
+    const below = vh - edge - r.bottom - gap
+    const above = r.top - gap - edge
+    let h = p.offsetHeight
+    const down = h <= below || below >= above
+    const room = Math.max(0, down ? below : above)
+    if (h > room) { p.style.maxHeight = room + "px"; h = p.offsetHeight }
+    const w = p.offsetWidth
+    const right = (getComputedStyle(t).direction === "rtl") !== !!(end && end())
+    let x = right ? r.right - w : r.left
+    if (x < edge || x + w > vw - edge) x = right ? r.left : r.right - w
+    x = Math.max(edge, Math.min(x, vw - edge - w))
+    p.style.left = x + "px"
+    p.style.top = (down ? r.bottom + gap : r.top - gap - h) + "px"
+    p.setAttribute("data-placement", down ? "bottom" : "top")
+  }
+  const lost = (focusBack) => { follow(false); onLost(focusBack) }
+  const onMove = (e) => {
+    const p = panel()
+    const t = trigger()
+    if (!p || !t || !p.matches(":popover-open")) return
+    if (e.type === "scroll" && e.target instanceof Node && p.contains(e.target)) return
+    if (inView(t)) place()
+    else lost(p.contains(document.activeElement))
+  }
+  const onKey = (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented) return
+    const a = document.activeElement
+    if (!escInside && a && a !== document.body && root.contains(a)) return
+    e.preventDefault(); e.stopPropagation()
+    lost(true)
+  }
+  // a <dialog> closing with the panel open inside it (close doesn't bubble)
+  const onClose = (e) => {
+    const p = panel()
+    if (p && e.target instanceof Node && e.target !== p && e.target.contains(p)) lost(false)
+  }
+  const follow = (on) => {
+    if (on === following) return
+    following = on
+    const m = on ? "addEventListener" : "removeEventListener"
+    window[m]("scroll", onMove, { capture: true, passive: true })
+    window[m]("resize", onMove)
+    // a dialog's (or sheet's) open animation moves the trigger without a scroll
+    document[m]("animationend", onMove, true)
+    document[m]("transitionend", onMove, true)
+    document[m]("close", onClose, true)
+    document[m]("keydown", onKey, true)
+    if (ro) { ro.disconnect(); ro = null }
+    const p = panel()
+    if (on && p && typeof ResizeObserver === "function") {
+      ro = new ResizeObserver(() => place())
+      ro.observe(p)
+    }
+  }
+  // after the caller has shown or hidden the panel's content
+  const sync = (open) => {
+    const p = panel()
+    if (!p || !isTop(p)) return
+    if (!p.hasAttribute("popover")) p.setAttribute("popover", "manual")
+    const showing = p.matches(":popover-open")
+    try {
+      if (open && !showing && p.isConnected) p.showPopover()
+      if (!open && showing) p.hidePopover()
+    } catch (_) { /* a detached panel: nothing to show */ }
+    follow(open && p.matches(":popover-open"))
+    if (open) place()
+  }
+  return { sync, place }
 }
 
 // A trigger + panel inside `root` (the More menu, the +N popover). Listeners
