@@ -27,7 +27,7 @@ defmodule ShadcnDaisyui.Components.ChartTest do
 
   # the hidden table: {head, rows}
   defp table(html) do
-    [_, t] = Regex.run(~r{<table data-slot="chart-table" class="sr-only">(.*?)</table>}s, html)
+    [_, t] = Regex.run(~r{<table data-slot="chart-table">(.*?)</table>}s, html)
     [_, caption] = Regex.run(~r{<caption>(.*?)</caption>}s, t)
 
     head =
@@ -64,6 +64,12 @@ defmodule ShadcnDaisyui.Components.ChartTest do
       assert html =~ ~s(phx-update="ignore")
       assert html =~ ~s(role="img" aria-label="Sales by day")
       assert html =~ ~s(<div data-slot="chart-status" class="sr-only" aria-live="polite"></div>)
+      # the table of numbers is hidden by a div around it, never by sr-only on
+      # the table itself (Safari painted its caption over the chart)
+      assert html =~
+               ~r{<div class="sr-only">\s*<table data-slot="chart-table">\s*<caption>Sales by day</caption>}
+
+      refute html =~ ~r{<table[^>]*sr-only}
       refute html =~ "data-on-click"
       refute html =~ "aria-roledescription"
 
