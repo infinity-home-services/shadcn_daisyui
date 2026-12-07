@@ -152,21 +152,26 @@ defmodule ShadcnDaisyui.Components.Chart do
         <canvas></canvas>
         <div data-slot="chart-status" class="sr-only" aria-live="polite"></div>
       </div>
-      <table data-slot="chart-table" class="sr-only">
-        <caption>{@label}</caption>
-        <thead>
-          <tr>
-            <td></td>
-            <th :for={head <- @table.head} scope="col">{head}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr :for={{label, cells} <- @table.rows}>
-            <th scope="row">{label}</th>
-            <td :for={cell <- cells}>{cell}</td>
-          </tr>
-        </tbody>
-      </table>
+      <%!-- hidden by a div, not by sr-only on the table: a table's overflow and
+           clip apply to the table box, which leaves the caption outside, and
+           Safari can paint the caption over the chart --%>
+      <div class="sr-only">
+        <table data-slot="chart-table">
+          <caption>{@label}</caption>
+          <thead>
+            <tr>
+              <td></td>
+              <th :for={head <- @table.head} scope="col">{head}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={{label, cells} <- @table.rows}>
+              <th scope="row">{label}</th>
+              <td :for={cell <- cells}>{cell}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </figure>
     """
   end

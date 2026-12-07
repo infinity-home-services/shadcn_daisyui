@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.3] - 2026-12-07
+
+A chart's hidden title no longer shows over the chart in Safari.
+
+### Fixed
+
+- **Chart table hiding**: `<.chart>`'s table of numbers for screen readers
+  is now hidden by an `sr-only` div around it, not by `sr-only` on the
+  `<table>` itself. A table's `overflow` and `clip-path` apply to the table
+  box, and its `<caption>` sits outside that box, so Safari could paint the
+  caption (the chart's `label`) over the bar. Screen readers still read the
+  table and its caption as before; nothing changes for apps.
+
 ## [0.43.2] - 2026-12-05
 
 The app shell's account menu puts the same 4px between its rows as the
