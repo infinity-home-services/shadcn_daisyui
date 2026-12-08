@@ -79,6 +79,9 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
     <div class="card" style="width: 760px; padding: 24px">
       <.chart id="hm-other" label="Views" config={@other} />
     </div>
+    <div class="card" style="width: 760px; padding: 24px">
+      <.chart id="hm-flex" label="Views" config={@config} class="flex" canvas_class="h-56" />
+    </div>
     <div data-theme="acme" class="card" style="width: 760px; padding: 24px">
       <.chart id="hm-brand" label="Views" config={@config} />
     </div>
@@ -106,6 +109,8 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
     body { font-family: system-ui, sans-serif; background: var(--background); color: var(--foreground); }
     figure { margin: 0; }
+    /* an app's Tailwind utilities, in their layer */
+    @layer utilities { .flex { display: flex; } .h-56 { height: 14rem; } }
     </style>
     </head>
     <body>
@@ -288,6 +293,52 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
       reduced: all.some((rule) => rule.media && rule.media.mediaText.includes("prefers-reduced-motion") && [...rule.cssRules].some((x) => x.selectorText === ".heatmap-cell" && x.style.transition.startsWith("none"))),
     }
 
+    // ---- the active cell's ring: on top of its neighbours, never clipped -----------
+    const ringIn = (id, x, y) => {
+      const c = rect(cell(id, x, y))
+      const b = rect($(`${id}-heatmap`))
+      return c.left - 3 >= b.left - 0.5 && c.right + 3 <= b.right + 0.5 && c.top - 3 >= b.top - 0.5 && c.bottom + 3 <= b.bottom + 0.5
+    }
+    const corners = (id, w) => {
+      w.focus()
+      const out = []
+      key(w, "Home", { ctrlKey: true })
+      out.push(ringIn(id, 0, 0))
+      key(w, "End")
+      out.push(ringIn(id, 15, 0))
+      key(w, "End", { ctrlKey: true })
+      out.push(ringIn(id, 15, 6))
+      key(w, "Home")
+      out.push(ringIn(id, 0, 6))
+      return out
+    }
+    r.ring = { wide: corners("hm", box), phone: corners("hm-phone", phone) }
+    box.focus()
+    key(box, "Home", { ctrlKey: true })
+    const lifted = box.querySelector("[data-cell][data-active]")
+    r.ring.position = getComputedStyle(lifted).position
+    r.ring.z = getComputedStyle(lifted).zIndex
+    r.ring.isolation = getComputedStyle(box).isolation
+    // the cell after it (later in the source) paints under it: its ring wins
+    // where they overlap
+    const next = lifted.nextElementSibling
+    r.ring.over = getComputedStyle(next).position === "static" || getComputedStyle(next).zIndex === "auto"
+    key(box, "Escape")
+
+    // ---- a heatmap fills its chart, and a height can't cut off its rows -----------
+    const flexBox = $("hm-flex-heatmap")
+    const flexCard = $("hm-flex").parentElement
+    const lastCell = rect(cell("hm-flex", 15, 0))
+    r.fill = {
+      figure: getComputedStyle($("hm-flex")).display,
+      width: Math.round(rect(flexBox).width),
+      card: Math.round(flexCard.clientWidth - 48 + 6),
+      cellsReach: Math.round(rect(flexBox).right - 3 - lastCell.right),
+      height: Math.round(rect(flexBox).height),
+      clipped: flexBox.scrollHeight > flexBox.clientHeight,
+      ticks: rect(flexBox.querySelector(".heatmap-ticks .heatmap-tick")).bottom <= rect(flexBox).bottom,
+    }
+
     // ---- destroyed: the tooltip goes ---------------------------------------------------
     ChartHooks.ShadcnChart.destroyed.call(hook)
     r.destroyed = { tip: !!tipOf("hm") }
@@ -453,6 +504,31 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
   test "fills move in 300ms, and not at all under reduced motion", %{r: r} do
     assert r["motion"]["transition"] == "0.3s"
     assert r["motion"]["reduced"]
+  end
+
+  test "the active cell's ring sits over its neighbours and inside the box at every edge",
+       %{r: r} do
+    ring = r["ring"]
+    assert ring["wide"] == [true, true, true, true]
+    # a phone, scrolled to the far end and back
+    assert ring["phone"] == [true, true, true, true]
+    assert ring["position"] == "relative"
+    assert ring["z"] == "1"
+    assert ring["over"]
+    # the lift stays inside the heatmap: it never rises over the page's sticky bars
+    assert ring["isolation"] == "isolate"
+  end
+
+  test "a heatmap fills its chart, in a flex row too; a canvas_class height doesn't apply",
+       %{r: r} do
+    fill = r["fill"]
+    assert fill["figure"] == "flex"
+    assert fill["width"] == fill["card"]
+    assert fill["cellsReach"] == 0
+    # as tall as its rows and ticks, not 14rem
+    refute fill["height"] == 224
+    refute fill["clipped"]
+    assert fill["ticks"]
   end
 
   test "destroyed: the tooltip goes", %{r: r} do

@@ -336,7 +336,8 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.ChartPages do
         },
         %{
           name: "canvas_class",
-          type: "any (on the canvas box, e.g. h-80)",
+          type:
+            "any (on the canvas box, e.g. h-80; a heatmap fills the width and is as tall as its rows, so a height doesn't apply)",
           default: "16rem high"
         },
         %{name: "class", type: "any (on the figure)", default: "nil"},

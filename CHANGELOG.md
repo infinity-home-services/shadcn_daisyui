@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.1] - 2026-12-07
+
+A heatmap's highlighted cell shows its whole outline, and a heatmap fills
+its chart's width without being asked.
+
+### Fixed
+
+- **Heatmap outline**: the cell under the pointer or the arrow keys sits
+  over its neighbours, so the cell after it and the row below no longer
+  cover parts of its ring. The lift stays inside the heatmap (its box is
+  isolated), so it never rises over a page's sticky bars, and the ring stays
+  whole on the first and last row and column, a phone's scrolled grid too
+  (the box keeps 3px of scroll padding).
+- **Heatmap width and height**: the grid fills the chart's width wherever
+  the chart sits, a flex row included, so `canvas_class="w-full"` is no
+  longer needed. A height in `canvas_class` (`h-56`) no longer applies to a
+  heatmap: it cut off the last rows and the ticks, and a heatmap is as tall
+  as its rows. Canvas charts are unchanged.
+
 ## [0.44.0] - 2026-12-07
 
 A heatmap for when in the week: `<.chart>` takes `type: "heatmap"`, a grid
