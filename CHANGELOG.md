@@ -8,6 +8,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-07
+
+A heatmap for when in the week: `<.chart>` takes `type: "heatmap"`, a grid
+of weekday by hour (or any two categories) shaded in one series colour, with
+the chart kit's tooltip, keys and clicks.
+
+### Added
+
+- **Heatmap**: `<.chart config={%{type: "heatmap", …}}>`. `data.labels` are
+  the columns, `data.yLabels` the rows, and the one dataset's `data` a row
+  of numbers per row (`nil` for no value). The component renders the grid
+  and the theme shades it: each cell is the series colour (`chart-1`, or the
+  dataset's `color` token) at 25, 50, 75 or 100% - the quarter of the top
+  value it reaches (`options.max` fixes the top) - zero a muted cell and a
+  missing value an outline, with a scale under it (0, a swatch per level,
+  the top; `plugins.legend.display: false` hides it). `data.yTitles` /
+  `xTitles` give the tooltip and the table long names ("Monday, 9 AM"), and
+  `options.scales.x.ticks.every: 3` puts a tick on every third column.
+  The `ShadcnChart` hook gives it the kit's tooltip (title, then a key in
+  the cell's shade, the dataset's name and the value: "Views 12") in the
+  top layer, the arrow keys (columns and rows, Home / End to a row's ends,
+  Ctrl+Home / Ctrl+End to the first and last cell) with the polite live
+  region, and `on_click` (`key` the column's, from `data.keys`; `series`
+  the row's, from `data.yKeys`; `index` the column). `label` and the hidden
+  table of numbers work as for every chart; `format` writes the tooltip's
+  values too. Cells are 2rem high and never narrower than 1.75rem, so on a
+  phone the grid scrolls sideways (the arrow keys bring a cell into view).
+  New data fades in over 300ms, at once under reduced motion; a theme
+  change is instant. Usage rule: "When in the week" -> heatmap in
+  `usage-rules/styles-charts.md`; the docs' Chart page and `/lab/charts`
+  show one.
+
 ## [0.43.3] - 2026-12-07
 
 A chart's hidden title no longer shows over the chart in Safari.

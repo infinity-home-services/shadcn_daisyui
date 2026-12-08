@@ -1,7 +1,7 @@
 defmodule ShadcnDaisyui.MixProject do
   use Mix.Project
 
-  @version "0.43.3"
+  @version "0.44.0"
   @source_url "https://github.com/infinity-home-services/shadcn_daisyui"
 
   def project do

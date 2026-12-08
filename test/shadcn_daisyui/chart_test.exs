@@ -390,6 +390,215 @@ defmodule ShadcnDaisyui.Components.ChartTest do
     end
   end
 
+  @hours ["6 AM", "7 AM", "8 AM", "9 AM", "10 AM", "11 AM", "12 PM"]
+
+  defp heatmap(overrides \\ %{}) do
+    base = %{
+      type: "heatmap",
+      data: %{
+        labels: @hours,
+        yLabels: ~w(Mon Tue),
+        yTitles: ~w(Monday Tuesday),
+        datasets: [
+          %{label: "Views", data: [[0, 1, 4, 12, 8, nil, 3], [2, 6, 9, 11, 0, 5, 1_200]]}
+        ]
+      },
+      options: %{scales: %{x: %{ticks: %{every: 3}}}}
+    }
+
+    Map.merge(base, overrides, fn
+      _, %{} = a, %{} = b -> Map.merge(a, b)
+      _, _, b -> b
+    end)
+  end
+
+  # every cell as {x, y, level, title, value}
+  defp cells(html) do
+    ~r{<span class="heatmap-cell" data-cell data-x="(\d+)" data-y="(\d+)" data-level="([^"]+)" data-title="([^"]*)" data-value="([^"]*)"}
+    |> Regex.scan(html, capture: :all_but_first)
+    |> Enum.map(fn [x, y, level, title, value] ->
+      {String.to_integer(x), String.to_integer(y), level, title, value}
+    end)
+  end
+
+  describe "chart/1 with type heatmap" do
+    test "a grid the server renders: a focusable box, the hook, no canvas and no JSON" do
+      assigns = %{config: heatmap()}
+      html = render(~H|<.chart id="usage" label="Views by hour" config={@config} class="mt-4" />|)
+
+      assert html =~ ~s(<figure id="usage" class="chart chart-heatmap mt-4" data-slot="chart")
+      assert html =~ ~s(data-type="heatmap")
+      assert html =~ ~s(phx-hook="ShadcnChart")
+      assert html =~ ~r{id="usage-heatmap" data-slot="chart-canvas" class="heatmap\s*"}
+      assert html =~ ~s(role="img" aria-label="Views by hour" tabindex="0")
+      assert html =~ ~s(data-name="Views" data-columns="7" data-rows="2")
+      # the series colour comes from a token, set on the box and the legend
+      assert html =~ ~s(style="--heatmap-color: var\(--chart-1\)")
+      refute html =~ "<canvas"
+      refute html =~ "data-config"
+      # the grid is LiveView's; only the live region (and the tooltip the hook
+      # puts beside it) is left alone
+      assert html =~
+               ~r{<div id="usage-live" phx-update="ignore">\s*<div data-slot="chart-status" class="sr-only" aria-live="polite"></div>\s*</div>}
+
+      refute html =~ ~s(id="usage-heatmap" phx-update)
+      refute html =~ "data-key"
+      refute html =~ "data-series"
+    end
+
+    test "each cell's level: 0 for zero, 1-4 by its share of the largest, none when missing" do
+      assigns = %{config: heatmap()}
+      html = render(~H|<.chart id="usage" label="Views by hour" config={@config} />|)
+      cells = cells(html)
+
+      assert length(cells) == 14
+      levels = for {_, y, level, _, _} <- cells, y == 0, do: level
+      # the largest is 1,200: everything else on Monday is a sliver of it
+      assert levels == ["0", "1", "1", "1", "1", "none", "1"]
+      assert {6, 1, "4", "Tuesday, 12 PM", "1,200"} in cells
+      assert {0, 0, "0", "Monday, 6 AM", "0"} in cells
+      assert {5, 0, "none", "Monday, 11 AM", "-"} in cells
+    end
+
+    test "levels step by quarters of the largest value, or of options.max" do
+      config =
+        heatmap(%{
+          data: %{
+            datasets: [
+              %{
+                label: "Views",
+                data: [[0, 1, 25, 26, 50, 75, 100], [100, 100, 100, 100, 100, 100, 100]]
+              }
+            ]
+          }
+        })
+
+      assigns = %{config: config}
+      html = render(~H|<.chart id="q" label="Q" config={@config} />|)
+      levels = for {_, 0, level, _, _} <- cells(html), do: level
+      assert levels == ["0", "1", "1", "2", "2", "3", "4"]
+
+      # a fixed top: the shades don't move when the data does
+      assigns = %{config: put_in(config, [:options, :max], 200)}
+      html = render(~H|<.chart id="q" label="Q" config={@config} />|)
+      levels = for {_, 0, level, _, _} <- cells(html), do: level
+      assert levels == ["0", "1", "1", "1", "1", "2", "2"]
+      assert html =~ ~r{<span>0</span>\s*<span class="heatmap-legend-scale">}
+      assert html =~ ~r{</span>\s*<span>200</span>\s*</div>}
+    end
+
+    test "row labels and column ticks: every nth tick shown, titles in the tooltip" do
+      assigns = %{config: heatmap()}
+      html = render(~H|<.chart id="usage" label="Views by hour" config={@config} />|)
+
+      assert Regex.scan(~r{<span class="heatmap-label">([^<]*)</span>}, html,
+               capture: :all_but_first
+             ) ==
+               [["Mon"], ["Tue"], [""]]
+
+      assert Regex.scan(~r{<span class="heatmap-tick">([^<]*)</span>}, html,
+               capture: :all_but_first
+             )
+             |> List.flatten() == ["6 AM", "", "", "9 AM", "", "", "12 PM"]
+
+      # without titles, the labels name the cells
+      assigns = %{config: put_in(heatmap(), [:data, :yTitles], nil)}
+      html = render(~H|<.chart id="usage" label="Views by hour" config={@config} />|)
+      assert {3, 1, _, "Tue, 9 AM", "11"} = Enum.find(cells(html), &match?({3, 1, _, _, _}, &1))
+    end
+
+    test "the legend: 0, a swatch per level, the largest; hidden by plugins.legend.display" do
+      assigns = %{config: heatmap()}
+      html = render(~H|<.chart id="usage" label="Views by hour" config={@config} />|)
+
+      assert html =~
+               ~r{<div class="heatmap-legend" style="--heatmap-color: var\(--chart-1\)" aria-hidden="true">\s*<span>0</span>}
+
+      assert html =~ ~r{<span>1,200</span>\s*</div>}
+
+      assert Regex.scan(~r{<span class="heatmap-cell" data-level="(\d)"></span>}, html,
+               capture: :all_but_first
+             )
+             |> List.flatten() == ~w(0 1 2 3 4)
+
+      assigns = %{config: put_in(heatmap(), [:options, :plugins], %{legend: %{display: false}})}
+      html = render(~H|<.chart id="usage" label="Views by hour" config={@config} />|)
+      refute html =~ "heatmap-legend"
+    end
+
+    test "a dataset's color picks another chart token; anything else stays chart-1" do
+      for {color, var} <- [
+            {"chart-3", "--chart-3"},
+            {"#ff0000", "--chart-1"},
+            {"red;x:y", "--chart-1"}
+          ] do
+        config =
+          put_in(heatmap(), [:data, :datasets], [%{label: "Views", color: color, data: [[1]]}])
+
+        assigns = %{config: config}
+        html = render(~H|<.chart id="c" label="C" config={@config} />|)
+        assert html =~ ~s(style="--heatmap-color: var\(#{var}\)")
+      end
+    end
+
+    test "on_click: an application, cells carry their column's key and row's key" do
+      config = put_in(heatmap(), [:data, :keys], ~w(6 7 8 9 10 11 12))
+      config = put_in(config, [:data, :yKeys], ~w(mon tue))
+      assigns = %{config: config}
+
+      html =
+        render(
+          ~H|<.chart id="usage" label="Views by hour" config={@config} on_click="open_hour" target="#panel" />|
+        )
+
+      assert html =~ ~s(data-on-click="open_hour")
+      assert html =~ ~s(phx-target="#panel")
+      assert html =~ ~s(role="application" aria-roledescription="chart")
+
+      assert html =~
+               ~s(data-x="3" data-y="1" data-level="1" data-title="Tuesday, 9 AM" data-value="11" data-key="9" data-series="tue")
+    end
+
+    test "the hidden table: a row per row title, a column per column title, format writes the numbers" do
+      assigns = %{config: heatmap()}
+
+      html =
+        render(~H"""
+        <.chart id="usage" label="Views by hour" config={@config} format={&"#{&1} views"} />
+        """)
+
+      {caption, head, rows} = table(html)
+      assert caption == "Views by hour"
+      assert head == @hours
+
+      assert rows == [
+               {"Monday",
+                ["0 views", "1 views", "4 views", "12 views", "8 views", "-", "3 views"]},
+               {"Tuesday",
+                ["2 views", "6 views", "9 views", "11 views", "0 views", "5 views", "1200 views"]}
+             ]
+
+      # the tooltip says the same
+      assert html =~ ~s(data-title="Tuesday, 12 PM" data-value="1200 views")
+      assert Chart.table(heatmap(), &Chart.format_number/1).head == @hours
+    end
+
+    test "short or missing rows are missing values; floats are numbers" do
+      config =
+        put_in(heatmap(), [:data, :datasets], [
+          %{label: "Hours", data: [[1.5, 3], nil]}
+        ])
+
+      assigns = %{config: config}
+      html = render(~H|<.chart id="h" label="Hours" config={@config} />|)
+      cells = cells(html)
+      assert {0, 0, "2", "Monday, 6 AM", "1.5"} in cells
+      assert {1, 0, "4", "Monday, 7 AM", "3"} in cells
+      assert {2, 0, "none", "Monday, 8 AM", "-"} in cells
+      assert Enum.all?(for({_, 1, level, _, _} <- cells, do: level), &(&1 == "none"))
+    end
+  end
+
   # The text of some markup, tags dropped and spaces squeezed
   defp text(html), do: html |> String.replace(~r/<[^>]+>/, " ") |> String.replace(~r/\s+/, " ")
 

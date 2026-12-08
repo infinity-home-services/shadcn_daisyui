@@ -1,7 +1,7 @@
 defmodule ShadcnDaisyui.Components.Chart do
   @moduledoc """
-  The chart kit: `chart/1` (any stock Chart.js chart) and `number_card/1` (a
-  label, a big number and a faint trend). Opt-in: the charts need the
+  The chart kit: `chart/1` (any stock Chart.js chart, or a heatmap) and
+  `number_card/1` (a label, a big number and a faint trend). Opt-in: the charts need the
   separate `shadcn_daisyui/charts` JS entry, which carries a pinned copy of
   Chart.js, so apps without charts load nothing new.
 
@@ -72,6 +72,50 @@ defmodule ShadcnDaisyui.Components.Chart do
   `%{style: "currency", currency: "USD", maximumFractionDigits: 0}`); the axis
   ticks show the same format, compacted ($25K).
 
+  ## Heatmap
+
+  `type: "heatmap"` crosses two categories (weekday by hour: when in the
+  week). It isn't a Chart.js type: the component renders the grid itself,
+  the theme CSS shades it, and the same hook gives it the kit's tooltip,
+  keys and clicks.
+
+      <.chart
+        id="usage-when"
+        label="Views by weekday and hour, Eastern"
+        config={%{
+          type: "heatmap",
+          data: %{
+            labels: @hours,                       # columns: "6 AM" … "9 PM"
+            yLabels: ~w(Mon Tue Wed Thu Fri Sat Sun),
+            yTitles: ~w(Monday Tuesday Wednesday Thursday Friday Saturday Sunday),
+            datasets: [%{label: "Views", data: @views}]   # a row of numbers per weekday
+          },
+          options: %{scales: %{x: %{ticks: %{every: 3}}}}
+        }}
+      />
+
+    * `data.labels` - the columns; `data.yLabels` - the rows, top to bottom
+    * the one dataset's `data` - a list of rows, each a list of numbers (or
+      `nil`: no value); its `label` names the value in the tooltip
+      ("Views 12") and its `color` picks the series token (`"chart-1"` …
+      `"chart-5"`, default `"chart-1"`)
+    * `data.yTitles` / `data.xTitles` - longer names for the tooltip and the
+      table ("Monday, 9 AM"), the labels by default
+    * `data.keys` / `data.yKeys` - sent with clicks as `key` (the column's)
+      and `series` (the row's), the labels by default; `index` is the column
+    * `options.scales.x.ticks.every` (and `y`) - a tick on every nth label
+    * `options.max` - a fixed top for the shades, so they don't move with the
+      data (default: the largest value)
+    * `options.plugins.legend.display: false` - hides the scale under it
+
+  A cell is the series colour at 25, 50, 75 or 100% - the quarter of the top
+  its value reaches - a muted cell for zero, and an outline for `nil`. Under
+  the grid, a scale gives 0, a swatch per level and the top. Cells are 2rem
+  high and share the row, never narrower than 1.75rem: on a phone the grid
+  scrolls sideways. `format` writes the tooltip's values as well as the
+  table's (`canvas_class` is on the grid's box). New data fades the cells to
+  their new shade in 300ms, at once under reduced motion.
+
   ## Size
 
   The canvas is 16rem high; `canvas_class="h-80"` changes it. Horizontal bar
@@ -95,13 +139,18 @@ defmodule ShadcnDaisyui.Components.Chart do
   visually hidden table (a screen reader can't read a canvas), with `label`
   as its caption and `format` turning each number into text (default: digits
   grouped, `24,500`). The canvas takes focus when it has tooltips: the arrow
-  keys move between labels (or between a single bar's parts), showing the
-  tooltip, and a polite live region reads it. Reduced motion turns animation
-  off.
+  keys move between labels (or between a single bar's parts; a heatmap's
+  cells by column and row, Home and End to a row's ends, Ctrl+Home and
+  Ctrl+End to the first and last cell), showing the tooltip, and a polite
+  live region reads it. Reduced motion turns animation off.
   """
   attr(:id, :string, required: true)
   attr(:label, :string, required: true, doc: "the chart's accessible name and table caption")
-  attr(:config, :map, required: true, doc: "a Chart.js config: type, data, options")
+
+  attr(:config, :map,
+    required: true,
+    doc: ~s(a Chart.js config: type, data, options; or type "heatmap")
+  )
 
   attr(:on_click, :string,
     default: nil,
@@ -121,6 +170,10 @@ defmodule ShadcnDaisyui.Components.Chart do
   attr(:rest, :global)
 
   def chart(assigns) do
+    if heatmap?(assigns.config), do: heatmap_chart(assigns), else: canvas_chart(assigns)
+  end
+
+  defp canvas_chart(assigns) do
     assigns =
       assigns
       |> assign(:json, encode(assigns.config))
@@ -152,27 +205,117 @@ defmodule ShadcnDaisyui.Components.Chart do
         <canvas></canvas>
         <div data-slot="chart-status" class="sr-only" aria-live="polite"></div>
       </div>
-      <%!-- hidden by a div, not by sr-only on the table: a table's overflow and
-           clip apply to the table box, which leaves the caption outside, and
-           Safari can paint the caption over the chart --%>
-      <div class="sr-only">
-        <table data-slot="chart-table">
-          <caption>{@label}</caption>
-          <thead>
-            <tr>
-              <td></td>
-              <th :for={head <- @table.head} scope="col">{head}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr :for={{label, cells} <- @table.rows}>
-              <th scope="row">{label}</th>
-              <td :for={cell <- cells}>{cell}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <.chart_table label={@label} table={@table} />
     </figure>
+    """
+  end
+
+  # A heatmap (type "heatmap"): a grid the server renders, one cell per row and
+  # column, shaded by the theme CSS from its level (data-level 0-4, "none" for
+  # a missing value). The hook adds the tooltip, the keyboard and clicks; the
+  # live region sits outside the grid, in a box LiveView leaves alone.
+  defp heatmap_chart(assigns) do
+    format = assigns.format || (&format_number/1)
+    map = heatmap(assigns.config, format)
+
+    assigns =
+      assigns
+      |> assign(:map, map)
+      |> assign(:table, heatmap_table(map))
+      |> assign(:style, "--heatmap-color: var(#{map.color})")
+
+    ~H"""
+    <figure
+      id={@id}
+      class={["chart chart-heatmap", @class]}
+      data-slot="chart"
+      data-type="heatmap"
+      data-label={@label}
+      data-on-click={@on_click}
+      phx-target={@target}
+      phx-hook="ShadcnChart"
+      {@rest}
+    >
+      <div
+        id={"#{@id}-heatmap"}
+        data-slot="chart-canvas"
+        class={["heatmap", @canvas_class]}
+        role={if(@on_click, do: "application", else: "img")}
+        aria-roledescription={@on_click && "chart"}
+        aria-label={@label}
+        tabindex="0"
+        data-name={@map.name}
+        data-columns={length(@map.columns)}
+        data-rows={length(@map.rows)}
+        style={@style}
+      >
+        <div class="heatmap-grid">
+          <div :for={row <- @map.rows} class="heatmap-row">
+            <span class="heatmap-label">{row.tick}</span>
+            <span class="heatmap-cells">
+              <span
+                :for={cell <- row.cells}
+                class="heatmap-cell"
+                data-cell
+                data-x={cell.x}
+                data-y={row.y}
+                data-level={cell.level}
+                data-title={cell.title}
+                data-value={cell.text}
+                data-key={@on_click && cell.key}
+                data-series={@on_click && row.key}
+              >
+              </span>
+            </span>
+          </div>
+          <div class="heatmap-row heatmap-ticks">
+            <span class="heatmap-label"></span>
+            <span class="heatmap-cells">
+              <span :for={column <- @map.columns} class="heatmap-tick">{column.tick}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div :if={@map.legend} class="heatmap-legend" style={@style} aria-hidden="true">
+        <span>{@map.legend.low}</span>
+        <span class="heatmap-legend-scale">
+          <span :for={level <- 0..@map.steps} class="heatmap-cell" data-level={level}></span>
+        </span>
+        <span>{@map.legend.high}</span>
+      </div>
+      <div id={"#{@id}-live"} phx-update="ignore">
+        <div data-slot="chart-status" class="sr-only" aria-live="polite"></div>
+      </div>
+      <.chart_table label={@label} table={@table} />
+    </figure>
+    """
+  end
+
+  attr(:label, :string, required: true)
+  attr(:table, :map, required: true)
+
+  # The chart's numbers for screen readers. Hidden by a div, not by sr-only on
+  # the table: a table's overflow and clip apply to the table box, which leaves
+  # the caption outside, and Safari can paint the caption over the chart.
+  defp chart_table(assigns) do
+    ~H"""
+    <div class="sr-only">
+      <table data-slot="chart-table">
+        <caption>{@label}</caption>
+        <thead>
+          <tr>
+            <td></td>
+            <th :for={head <- @table.head} scope="col">{head}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={{label, cells} <- @table.rows}>
+            <th scope="row">{label}</th>
+            <td :for={cell <- cells}>{cell}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     """
   end
 
@@ -402,22 +545,156 @@ defmodule ShadcnDaisyui.Components.Chart do
     datasets = get(data, :datasets) || []
     end_labels = config |> get(:options) |> get(:plugins) |> get(:endLabels) |> get(:labels)
 
-    if type in @points_types do
-      points_table(datasets, format, type)
-    else
-      head = Enum.map(datasets, &(get(&1, :label) || "Value"))
+    cond do
+      type == "heatmap" ->
+        config |> heatmap(format) |> heatmap_table()
 
-      rows =
-        labels
-        |> Enum.with_index()
-        |> Enum.map(fn {label, i} ->
-          cells = Enum.map(datasets, fn ds -> cell(Enum.at(get(ds, :data) || [], i), format) end)
-          {to_string(label), cells ++ end_label_cell(end_labels, i)}
-        end)
+      type in @points_types ->
+        points_table(datasets, format, type)
 
-      %{head: head ++ if(is_list(end_labels), do: [""], else: []), rows: rows}
+      true ->
+        series_table(labels, datasets, end_labels, format)
     end
   end
+
+  defp series_table(labels, datasets, end_labels, format) do
+    head = Enum.map(datasets, &(get(&1, :label) || "Value"))
+
+    rows =
+      labels
+      |> Enum.with_index()
+      |> Enum.map(fn {label, i} ->
+        cells = Enum.map(datasets, fn ds -> cell(Enum.at(get(ds, :data) || [], i), format) end)
+        {to_string(label), cells ++ end_label_cell(end_labels, i)}
+      end)
+
+    %{head: head ++ if(is_list(end_labels), do: [""], else: []), rows: rows}
+  end
+
+  # a heatmap's table: one row per row title, one column per column title
+  defp heatmap_table(map) do
+    %{
+      head: Enum.map(map.columns, & &1.title),
+      rows: Enum.map(map.rows, fn row -> {row.title, Enum.map(row.cells, & &1.text)} end)
+    }
+  end
+
+  # ---------------------------------------------------------------------------
+  # Heatmap: the config's grid, worked out on the server. Rows are
+  # data.yLabels, columns data.labels, and the one dataset's data a list of
+  # rows of numbers. Each cell gets a level: 0 for zero (a muted cell), 1-4
+  # for a share of the largest value (chart-1 at 25/50/75/100%), "none" for a
+  # missing value.
+  # ---------------------------------------------------------------------------
+
+  @heatmap_steps 4
+  @heatmap_colors Map.new(1..5, &{"chart-#{&1}", "--chart-#{&1}"})
+
+  defp heatmap?(config), do: to_string(get(config, :type) || "") == "heatmap"
+
+  @doc false
+  def heatmap(config, format) do
+    data = get(config, :data) || %{}
+    options = get(config, :options) || %{}
+    dataset = List.first(get(data, :datasets) || []) || %{}
+    matrix = get(dataset, :data) || []
+
+    xs = Enum.map(get(data, :labels) || [], &to_string/1)
+    ys = Enum.map(get(data, :yLabels) || [], &to_string/1)
+    x_titles = titles(get(data, :xTitles), xs)
+    y_titles = titles(get(data, :yTitles), ys)
+    x_keys = titles(get(data, :keys), xs)
+    y_keys = titles(get(data, :yKeys), ys)
+    x_every = tick_every(options, :x)
+    y_every = tick_every(options, :y)
+
+    values =
+      for row <- matrix, is_list(row), v <- row, n = to_number(v), is_number(n), do: n
+
+    max =
+      case to_number(get(options, :max)) do
+        n when is_number(n) and n > 0 -> n
+        _ -> Enum.max([0 | values])
+      end
+
+    columns =
+      for {label, x} <- Enum.with_index(xs) do
+        %{
+          title: Enum.at(x_titles, x),
+          tick: if(rem(x, x_every) == 0, do: label, else: "")
+        }
+      end
+
+    rows =
+      for {label, y} <- Enum.with_index(ys) do
+        row = Enum.at(matrix, y)
+        row = if is_list(row), do: row, else: []
+
+        cells =
+          for {_, x} <- Enum.with_index(xs) do
+            n = to_number(Enum.at(row, x))
+
+            %{
+              x: x,
+              level: level(n, max),
+              title: "#{Enum.at(y_titles, y)}, #{Enum.at(x_titles, x)}",
+              text: cell(n, format),
+              key: Enum.at(x_keys, x)
+            }
+          end
+
+        %{
+          y: y,
+          tick: if(rem(y, y_every) == 0, do: label, else: ""),
+          title: Enum.at(y_titles, y),
+          key: Enum.at(y_keys, y),
+          cells: cells
+        }
+      end
+
+    legend? = options |> get(:plugins) |> get(:legend) |> get(:display) != false
+
+    %{
+      name: to_string(get(dataset, :label) || "Value"),
+      color: Map.get(@heatmap_colors, to_string(get(dataset, :color)), "--chart-1"),
+      columns: columns,
+      rows: rows,
+      steps: @heatmap_steps,
+      max: max,
+      legend: legend? && %{low: format.(0), high: format.(max)}
+    }
+  end
+
+  # titles or keys beside the labels, falling back to the label where missing
+  defp titles(list, labels) when is_list(list) do
+    labels
+    |> Enum.with_index()
+    |> Enum.map(fn {label, i} ->
+      case Enum.at(list, i) do
+        nil -> label
+        v -> to_string(v)
+      end
+    end)
+  end
+
+  defp titles(_, labels), do: labels
+
+  # options.scales.x.ticks.every: a tick on every nth label (default every one)
+  defp tick_every(options, axis) do
+    case options |> get(:scales) |> get(axis) |> get(:ticks) |> get(:every) do
+      n when is_integer(n) and n > 0 -> n
+      _ -> 1
+    end
+  end
+
+  defp level(nil, _top), do: "none"
+  defp level(n, _top) when n <= 0, do: 0
+  defp level(_n, top) when top <= 0, do: @heatmap_steps
+  defp level(n, top), do: (n * @heatmap_steps / top) |> ceil() |> min(@heatmap_steps) |> max(1)
+
+  defp to_number(n) when is_number(n), do: n
+  defp to_number(%{__struct__: Decimal} = d), do: decimal_to_number(d)
+  defp to_number(_), do: nil
 
   defp end_label_cell(labels, i) when is_list(labels), do: [to_string(Enum.at(labels, i) || "")]
   defp end_label_cell(_, _), do: []

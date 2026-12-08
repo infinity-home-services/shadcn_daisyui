@@ -79,6 +79,47 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.ChartPages do
   @doc false
   def money(n), do: "$" <> ShadcnDaisyui.Components.Chart.format_number(round(n))
 
+  @weekdays ~w(Mon Tue Wed Thu Fri Sat Sun)
+  @weekday_names ~w(Monday Tuesday Wednesday Thursday Friday Saturday Sunday)
+  @hours for h <- 6..21,
+             do:
+               (cond do
+                  h < 12 -> "#{h} AM"
+                  h == 12 -> "12 PM"
+                  true -> "#{h - 12} PM"
+                end)
+
+  # views by weekday (rows) and hour, 6 AM to 9 PM (columns): busy weekday
+  # mornings, a lunch dip, quiet weekends and evenings
+  @views [
+    [2, 6, 14, 22, 19, 15, 8, 11, 13, 9, 5, 3, 1, 0, 1, 0],
+    [3, 8, 17, 24, 21, 16, 9, 12, 14, 10, 6, 2, 2, 1, 0, 0],
+    [2, 7, 15, 20, 18, 14, 7, 10, 12, 8, 4, 3, 1, 0, 0, 1],
+    [1, 6, 13, 19, 17, 13, 8, 9, 11, 7, 5, 2, 1, 1, 0, 0],
+    [2, 5, 11, 15, 12, 9, 5, 6, 7, 4, 2, 1, 0, 0, 0, 0],
+    [0, 0, 1, 2, 3, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0]
+  ]
+
+  @doc false
+  def hours, do: @hours
+  @doc false
+  def views, do: @views
+
+  @doc "When in the week: views by weekday and hour, a heatmap."
+  def heatmap_config(views \\ @views) do
+    %{
+      type: "heatmap",
+      data: %{
+        labels: @hours,
+        yLabels: @weekdays,
+        yTitles: @weekday_names,
+        datasets: [%{label: "Views", data: views}]
+      },
+      options: %{scales: %{x: %{ticks: %{every: 3}}}}
+    }
+  end
+
   @doc "Sales by day: one series of vertical bars."
   def daily_config(days \\ @days, sales \\ @daily_sales) do
     %{
@@ -254,7 +295,8 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.ChartPages do
           "Change over time: a line (one or a few series), or vertical bars for days and weeks",
           "A ranking or leaderboard: horizontal bars, longest first, each bar labelled at its end",
           "Progress through states: one horizontal stacked bar (resulted, needs a result, in progress, still to come)",
-          "Comparing a handful of series: grouped or stacked bars with a legend"
+          "Comparing a handful of series: grouped or stacked bars with a legend",
+          "When in the week: a heatmap of weekday by hour (type \"heatmap\"), each cell shaded by its count"
         ],
         avoid_when: [
           "A single number, with or without a trend - use a number card",
@@ -322,6 +364,12 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.ChartPages do
           default: "\"auto\""
         },
         %{
+          name: "type \"heatmap\"",
+          type:
+            "data.labels (columns), data.yLabels (rows), one dataset whose data is a row of numbers per row; data.yTitles / xTitles (longer names for the tooltip and table), data.yKeys (sent as series), options.scales.x.ticks.every (a tick on every nth label), options.max (a fixed top)",
+          default: "-"
+        },
+        %{
           name: "options.plugins.segmentLabels",
           type:
             "true: on stacked bars, each part's value centred in it where the text and 4px either side fit (the bar 16px thick or more); a one-row stack's legend gives every part's number | \"legend\": the legend's numbers only, nothing drawn on the bar",
@@ -383,6 +431,11 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.ChartPages do
             value: "12px; ticks muted-foreground, legend and end labels foreground"
           },
           %{
+            property: "Heatmap cells",
+            value:
+              "2rem high, at least 1.75rem wide (the grid scrolls sideways below that), 4px radius, 2px apart; the series at 25/50/75/100% of the top value, zero muted, a missing value an outline"
+          },
+          %{
             property: "Tooltip",
             value: "popover surface, rounded-lg, shadow-lg, 12px; values tabular"
           }
@@ -407,7 +460,11 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.ChartPages do
           %{
             keys: "Arrow keys / Home / End",
             action:
-              "Move between labels (or a single bar's parts, or a doughnut's slices), showing the tooltip"
+              "Move between labels (or a single bar's parts, or a doughnut's slices; a heatmap's cells by column and row), showing the tooltip"
+          },
+          %{
+            keys: "Ctrl+Home / Ctrl+End",
+            action: "A heatmap's first and last cell (Home and End: the row's ends)"
           },
           %{keys: "Enter / Space", action: "Sends on_click for the shown label or part"},
           %{keys: "Escape", action: "Hides the tooltip"}
@@ -609,6 +666,31 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.ChartPages do
           code: weeks_code()
         },
         %{
+          title: "Heatmap: when in the week",
+          heex: ~S"""
+          <%!-- Weekday by hour: each cell in chart-1 at the quarter of the top its
+            count reaches, zero muted. Short labels on the axes, the full ones in
+            the tooltip and the table ("Monday, 9 AM"); a tick every 3 hours. On a
+            phone the grid scrolls sideways. --%>
+          <.chart
+            id="usage-when"
+            label="Views by weekday and hour, Eastern"
+            config={%{
+              type: "heatmap",
+              data: %{
+                labels: @hours,
+                yLabels: ~w(Mon Tue Wed Thu Fri Sat Sun),
+                yTitles: ~w(Monday Tuesday Wednesday Thursday Friday Saturday Sunday),
+                datasets: [%{label: "Views", data: @views}]
+              },
+              options: %{scales: %{x: %{ticks: %{every: 3}}}}
+            }}
+          />
+          """,
+          center: false,
+          code: heatmap_code()
+        },
+        %{
           title: "Any Chart.js type",
           heex: ~S"""
           <%!-- The config is Chart.js's own: a doughnut, a radar, a scatter… The slices
@@ -748,6 +830,25 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.ChartPages do
         <.card_title>Sales</.card_title>
         <.card_description>This week against last week</.card_description>
         <.chart id="sales-weeks" label="Sales this week and last week" class="mt-4" config={@config} />
+      </.card_body>
+    </.card>
+    """)
+  end
+
+  defp heatmap_code do
+    assigns = %{config: heatmap_config()}
+
+    code(~H"""
+    <.card class="w-full">
+      <.card_body>
+        <.card_title>When people use it</.card_title>
+        <.card_description>Views by weekday and hour, Eastern · last 4 weeks</.card_description>
+        <.chart
+          id="usage-when"
+          label="Views by weekday and hour, Eastern"
+          class="mt-4"
+          config={@config}
+        />
       </.card_body>
     </.card>
     """)
