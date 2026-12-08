@@ -573,7 +573,9 @@ Elixir (labels formatted, numbers raw):
 
   The tooltip reads "Monday, 9 AM · Views 12"; `format` writes its values and
   the table's. `options.max` fixes the top so the shades don't move with
-  the data; `plugins: %{legend: %{display: false}}` hides the scale.
+  the data; `plugins: %{legend: %{display: false}}` hides the scale. It
+  fills the chart's width and is as tall as its rows: don't pass `w-full`
+  or a height in `canvas_class` (a height doesn't apply).
 - Never colours, fonts or grid styling in `options`: the theme sets them and
   redraws on a theme change. Five series at most (fold the rest into "Other");
   `color: "muted-foreground"` on the others when one series is the point.
