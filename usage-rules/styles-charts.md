@@ -59,6 +59,17 @@ theme, and give every chart its numbers in text.
   states in order and a legend under it. [web] `options.plugins.segmentLabels:
   true` puts each part's count on it and in the legend; `"legend"` puts the
   counts in the legend only, the bar bare.
+- **When in the week** (or any two categories crossed: weekday by hour) is a
+  heatmap: rows and columns of cells, each shaded by its value in one series
+  colour, never a hue per value. Zero is a muted cell, a missing value an
+  outline; the levels are quarters of the largest value (or of a fixed
+  top). Rows Mon to Sun, columns in order with a tick every few (every 3
+  hours); short labels on the axes, full ones in the tooltip and the table
+  ("Monday, 9 AM"). A scale under it gives 0 and the top. On a phone it
+  scrolls sideways, never squashes. [web] `type: "heatmap"`: `data.labels`
+  (columns), `data.yLabels` (rows), one dataset whose `data` is a row of
+  numbers per row; `data.yTitles` for the long names,
+  `options.scales.x.ticks.every: 3`.
 - **Tooltips enhance, never gate:** every value is also in the chart's text
   (end labels, a progress row's legend, or the hidden table). A clickable chart works from the
   keyboard. [web] `on_click` pushes `%{"id", "key", "series", "index"}`
@@ -95,6 +106,7 @@ theme, and give every chart its numbers in text.
 | Progress through states | one stacked bar, a grey track, counts on the parts or in the legend | one label, both axes hidden, `segmentLabels: true` (or `"legend"`) | stacked BarMark + `.annotation(position: .overlay)` |
 | Part to whole, five parts or fewer | doughnut | `type: "doughnut"` | SectorMark |
 | A few series compared | grouped bars or lines, a legend | one dataset per series | `.foregroundStyle(by:)` |
+| When in the week (weekday by hour) | heatmap, one hue at stepped opacities | `type: "heatmap"`, `yLabels`, `ticks.every` | RectangleMark + `.opacity` by level |
 
 | Series | Hue | Light | Dark |
 |---|---|---|---|
@@ -123,5 +135,6 @@ theme overriding them re-checks all five, in order.
 | Segment label | 12px, centred in the part; only where its width + 8px fits inside the part and the bar is ≥ 16px thick; text ≥ 4.5:1 on the fill |
 | Grid | 1px `border-color`, value axis only |
 | Text | 12px; ticks muted-foreground, legend and end labels foreground |
+| Heatmap cell | 2rem high, at least 1.75rem wide, 4px radius, 2px apart; the series at 25/50/75/100%, zero muted, missing an outline; 2px foreground ring on the active cell |
 | Tooltip | popover surface, label then key · name · value per series |
 | Canvas | 16rem high by default |

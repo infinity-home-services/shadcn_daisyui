@@ -3,8 +3,9 @@ defmodule ShadcnDaisyuiDemoWeb.ChartsLive do
   `/lab/charts` (not in the static export): the chart kit in a LiveView, under
   the lab's strict CSP. Number cards over a day's sales, a leaderboard whose
   bars open a sheet of that person's appointments, a progress row inside a
-  LiveComponent (its clicks go to the component through `target`), and sales
-  by day. "Next day" moves every number, so each chart moves to its new data
+  LiveComponent (its clicks go to the component through `target`), sales by
+  day, and a heatmap of views by weekday and hour whose cells say what was
+  clicked. "Next day" moves every number, so each chart moves to its new data
   in place. Everything is made up.
   """
   use ShadcnDaisyuiDemoWeb, :live_view
@@ -85,6 +86,9 @@ defmodule ShadcnDaisyuiDemoWeb.ChartsLive do
     {:noreply, socket |> assign(detail: detail) |> log(params)}
   end
 
+  def handle_event("open_hour", %{"id" => "lab-heatmap"} = params, socket),
+    do: {:noreply, log(socket, params)}
+
   def handle_event("close_detail", _params, socket), do: {:noreply, assign(socket, detail: nil)}
 
   @impl true
@@ -139,9 +143,10 @@ defmodule ShadcnDaisyuiDemoWeb.ChartsLive do
     sales = ChartPages.daily_sales() |> Enum.map(nudge) |> rotate(day)
     days = rotate(ChartPages.days(), day)
     parts = Enum.map(ChartPages.progress(), fn {k, l, n, c} -> {k, l, nudge.(n), c} end)
+    views = Enum.map(ChartPages.views(), fn row -> Enum.map(row, nudge) end)
 
     socket
-    |> assign(people: people, parts: parts, sales: sales, days: days)
+    |> assign(people: people, parts: parts, sales: sales, days: days, views: views)
     |> assign(total_sales: Enum.sum(Enum.map(people, &elem(&1, 2))))
     |> assign(total_margin: Enum.sum(Enum.map(people, &elem(&1, 3))))
   end
@@ -226,6 +231,20 @@ defmodule ShadcnDaisyuiDemoWeb.ChartsLive do
           </.card>
         </div>
       </div>
+
+      <.card>
+        <.card_body>
+          <.card_title>When people use it</.card_title>
+          <.card_description>Views by weekday and hour, Eastern · click a cell</.card_description>
+          <.chart
+            id="lab-heatmap"
+            label="Views by weekday and hour, Eastern"
+            on_click="open_hour"
+            class="mt-4"
+            config={ChartPages.heatmap_config(@views)}
+          />
+        </.card_body>
+      </.card>
 
       <ul id="chart-clicks" class="space-y-1 font-mono text-xs text-muted-foreground">
         <li :for={c <- @clicks}>{c}</li>

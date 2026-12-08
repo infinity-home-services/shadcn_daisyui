@@ -8,7 +8,9 @@
 // Chart.js config (type, data, options) in the figure's data-config; the hook
 // adds the look from the theme tokens (series colours, text, grid lines, the
 // font, a popover-styled tooltip) and updates the same chart in place when
-// LiveView changes the config. See ShadcnDaisyui.Components.Chart.
+// LiveView changes the config. A heatmap (data-type="heatmap") is a grid the
+// server renders; the hook gives it the same tooltip, keys and clicks. See
+// ShadcnDaisyui.Components.Chart.
 //
 // Chart.js 4.6.1 ships beside this file (vendor/, see vendor/README.md): no
 // CDN, nothing fetched at runtime.
@@ -748,7 +750,7 @@ function tipFor(api) {
   tip.className = "chart-tooltip"
   tip.setAttribute("aria-hidden", "true")
   if (typeof tip.showPopover === "function") tip.setAttribute("popover", "manual")
-  api.wrapper.appendChild(tip)
+  ;(api.tipHost || api.wrapper).appendChild(tip)
   api.tip = tip
   return tip
 }
@@ -793,43 +795,53 @@ function externalTooltip({ chart, tooltip }) {
     api.tipKey = null
     return
   }
-  const content = tooltipRows(chart, tooltip.dataPoints)
-  const key = JSON.stringify(content)
-  if (key !== api.tipKey) {
-    api.tipKey = key
-    tip.replaceChildren()
-    if (content.title) {
-      const t = document.createElement("div")
-      t.className = "chart-tooltip-title"
-      t.textContent = content.title
-      tip.appendChild(t)
-    }
-    for (const r of content.rows) {
-      const row = document.createElement("div")
-      row.className = "chart-tooltip-row"
-      const k = document.createElement("span")
-      k.className = "chart-tooltip-key"
-      k.style.setProperty("--chart-key", r.key)
-      const n = document.createElement("span")
-      n.className = "chart-tooltip-name"
-      n.textContent = r.name
-      const v = document.createElement("span")
-      v.className = "chart-tooltip-value"
-      v.textContent = r.value
-      row.append(k, n, v)
-      tip.appendChild(row)
-    }
-    if (api.keyboard) api.status.textContent = tooltipText(content)
-  }
+  fillTip(api, tip, tooltipRows(chart, tooltip.dataPoints))
   showTip(tip)
   // above the point (below it when there's no room), inside the viewport
   const box = chart.canvas.getBoundingClientRect()
+  const y = box.top + tooltip.caretY
+  placeTip(tip, box.left + tooltip.caretX, y - 12, y + 16)
+}
+
+// The tooltip's content, rebuilt only when it changed; while the keyboard
+// drives it, the live region reads it
+function fillTip(api, tip, content) {
+  const key = JSON.stringify(content)
+  if (key === api.tipKey) return
+  api.tipKey = key
+  tip.replaceChildren()
+  if (content.title) {
+    const t = document.createElement("div")
+    t.className = "chart-tooltip-title"
+    t.textContent = content.title
+    tip.appendChild(t)
+  }
+  for (const r of content.rows) {
+    const row = document.createElement("div")
+    row.className = "chart-tooltip-row"
+    const k = document.createElement("span")
+    k.className = "chart-tooltip-key"
+    k.style.setProperty("--chart-key", r.key)
+    const n = document.createElement("span")
+    n.className = "chart-tooltip-name"
+    n.textContent = r.name
+    const v = document.createElement("span")
+    v.className = "chart-tooltip-value"
+    v.textContent = r.value
+    row.append(k, n, v)
+    tip.appendChild(row)
+  }
+  const text = tooltipText(content)
+  if (api.keyboard && api.status.textContent !== text) api.status.textContent = text
+}
+
+// Centred on x, its bottom at `above` - or its top at `below` when there's no
+// room above - and inside the viewport
+function placeTip(tip, x, above, below) {
   const w = tip.offsetWidth
   const h = tip.offsetHeight
-  const x = box.left + tooltip.caretX
-  const y = box.top + tooltip.caretY
   const left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8)
-  const top = y - h - 12 >= 8 ? y - h - 12 : y + 16
+  const top = above - h >= 8 ? above - h : below
   tip.style.left = `${Math.round(left)}px`
   tip.style.top = `${Math.round(top)}px`
 }
@@ -837,12 +849,16 @@ function externalTooltip({ chart, tooltip }) {
 // ---- Clicks and keys -------------------------------------------------------------
 function send(api, index, datasetIndex) {
   const kit = api.chart.$kit
-  const detail = {
+  push(api, {
     id: api.el.id,
     key: kit.keys[index] != null ? kit.keys[index] : null,
     series: datasetIndex != null && kit.seriesKeys[datasetIndex] != null ? kit.seriesKeys[datasetIndex] : null,
     index,
-  }
+  })
+}
+
+// a click's detail: the chart:click DOM event, and on_click to the server
+function push(api, detail) {
   api.el.dispatchEvent(new CustomEvent("chart:click", { bubbles: true, detail }))
   const event = api.el.dataset.onClick
   const h = api.hook
@@ -944,6 +960,7 @@ function initChart(el, hook) {
     if (hook) el.__shadcnChart.hook = hook
     return el.__shadcnChart
   }
+  if (el.dataset.type === "heatmap") return initHeatmap(el, hook)
   const wrapper = el.querySelector('[data-slot="chart-canvas"]')
   const canvas = wrapper && wrapper.querySelector("canvas")
   if (!canvas) return null
@@ -1062,6 +1079,192 @@ function initChart(el, hook) {
   return api
 }
 
+// ---- Heatmap: a grid the server renders --------------------------------------------
+// <.chart> with type "heatmap" renders its cells, and the theme CSS shades
+// them by level, so a theme change needs nothing from here. The hook gives
+// the cells the kit's tooltip (title, a key in the cell's fill, the series
+// name and value), the arrow keys (columns and rows), clicks and the live
+// region. The tooltip and the live region sit in a box LiveView leaves
+// alone; the cells are LiveView's, so an update re-marks the active one.
+const cellAt = (api, x, y) => api.wrapper.querySelector(`[data-cell][data-x="${x}"][data-y="${y}"]`)
+
+function showCell(api, cell) {
+  const prev = api.wrapper.querySelector("[data-cell][data-active]")
+  if (prev && prev !== cell) prev.removeAttribute("data-active")
+  if (!cell) {
+    api.cell = null
+    api.tipKey = null
+    if (api.status.textContent) api.status.textContent = ""
+    hideTip(api.tip)
+    return
+  }
+  cell.setAttribute("data-active", "")
+  api.cell = { x: Number(cell.dataset.x), y: Number(cell.dataset.y) }
+  const tip = tipFor(api)
+  fillTip(api, tip, {
+    title: cell.dataset.title || "",
+    rows: [{ key: getComputedStyle(cell).backgroundColor, name: api.wrapper.dataset.name || "", value: cell.dataset.value || "" }],
+  })
+  showTip(tip)
+  placeCell(api, cell)
+}
+
+// above the cell, or below it when there's no room
+function placeCell(api, cell) {
+  const r = cell.getBoundingClientRect()
+  placeTip(api.tip, r.left + r.width / 2, r.top - 8, r.bottom + 8)
+}
+
+function pushCell(api, cell) {
+  const d = cell.dataset
+  push(api, { id: api.el.id, key: d.key != null ? d.key : null, series: d.series != null ? d.series : null, index: Number(d.x) })
+}
+
+function onHeatKey(api, e) {
+  const cols = Number(api.wrapper.dataset.columns) || 0
+  const rows = Number(api.wrapper.dataset.rows) || 0
+  if (!cols || !rows) return
+  const cur = api.cell
+  let x = cur ? cur.x : null
+  let y = cur ? cur.y : null
+  const clamp = (n, size) => Math.min(size - 1, Math.max(0, n))
+  switch (e.key) {
+    case "ArrowRight":
+      ;[x, y] = cur ? [clamp(x + 1, cols), y] : [0, 0]
+      break
+    case "ArrowLeft":
+      ;[x, y] = cur ? [clamp(x - 1, cols), y] : [cols - 1, rows - 1]
+      break
+    case "ArrowDown":
+      ;[x, y] = cur ? [x, clamp(y + 1, rows)] : [0, 0]
+      break
+    case "ArrowUp":
+      ;[x, y] = cur ? [x, clamp(y - 1, rows)] : [cols - 1, rows - 1]
+      break
+    case "Home":
+      ;[x, y] = e.ctrlKey || e.metaKey || !cur ? [0, 0] : [0, y]
+      break
+    case "End":
+      ;[x, y] = e.ctrlKey || e.metaKey || !cur ? [cols - 1, rows - 1] : [cols - 1, y]
+      break
+    case "Enter":
+    case " ":
+      if (cur && api.el.dataset.onClick) {
+        e.preventDefault()
+        const cell = cellAt(api, x, y)
+        if (cell) pushCell(api, cell)
+      }
+      return
+    case "Escape":
+      if (cur) {
+        e.preventDefault()
+        e.stopPropagation()
+        api.keyboard = false
+        showCell(api, null)
+      }
+      return
+    default:
+      return
+  }
+  e.preventDefault()
+  const cell = cellAt(api, x, y)
+  if (!cell) return
+  api.keyboard = true
+  // inside the scroll box first (a phone), then the tooltip over it
+  if (cell.scrollIntoView) cell.scrollIntoView({ block: "nearest", inline: "nearest" })
+  showCell(api, cell)
+}
+
+function initHeatmap(el, hook) {
+  const api = { el, hook, heatmap: true, wrapper: null, status: null, tipHost: null, tip: null, tipKey: null, cell: null, keyboard: false }
+
+  api.onKey = (e) => onHeatKey(api, e)
+  api.onOver = (e) => {
+    const cell = e.target.closest && e.target.closest("[data-cell]")
+    if (cell && api.wrapper.contains(cell)) {
+      api.keyboard = false
+      showCell(api, cell)
+    } else if (!api.keyboard && !(e.target.closest && e.target.closest(".heatmap-cells"))) {
+      // over a label or a tick; the 2px gaps between cells keep the tooltip
+      showCell(api, null)
+    }
+  }
+  // a touch lifts off and leaves at once: its tooltip stays until a tap elsewhere
+  api.onLeave = (e) => {
+    if (e.pointerType !== "touch" && !api.keyboard) showCell(api, null)
+  }
+  api.onDown = (e) => {
+    if (api.cell && !api.wrapper.contains(e.target)) showCell(api, null)
+  }
+  api.onClick = (e) => {
+    const cell = e.target.closest && e.target.closest("[data-cell]")
+    if (cell && api.el.dataset.onClick) pushCell(api, cell)
+  }
+  api.onBlur = () => {
+    if (!api.keyboard) return
+    api.keyboard = false
+    showCell(api, null)
+  }
+  // the keyboard's cell follows a scroll (its own scrollIntoView); a
+  // pointer's tooltip goes
+  api.onScroll = () => {
+    if (!api.cell) return
+    const cell = cellAt(api, api.cell.x, api.cell.y)
+    if (api.keyboard && cell) placeCell(api, cell)
+    else showCell(api, null)
+  }
+
+  const bind = (w) => {
+    w.addEventListener("keydown", api.onKey)
+    w.addEventListener("pointerover", api.onOver)
+    w.addEventListener("pointerleave", api.onLeave)
+    w.addEventListener("click", api.onClick)
+    w.addEventListener("blur", api.onBlur)
+  }
+  const unbind = (w) => {
+    w.removeEventListener("keydown", api.onKey)
+    w.removeEventListener("pointerover", api.onOver)
+    w.removeEventListener("pointerleave", api.onLeave)
+    w.removeEventListener("click", api.onClick)
+    w.removeEventListener("blur", api.onBlur)
+  }
+
+  // LiveView changed the cells (new data): the same cell keeps the tooltip,
+  // with its new value
+  api.refresh = () => {
+    const wrapper = el.querySelector('[data-slot="chart-canvas"]')
+    if (wrapper !== api.wrapper) {
+      if (api.wrapper) unbind(api.wrapper)
+      api.wrapper = wrapper
+      if (wrapper) bind(wrapper)
+    }
+    const status = el.querySelector('[data-slot="chart-status"]')
+    if (status !== api.status) {
+      api.status = status || document.createElement("div")
+      api.tipHost = (status && status.parentElement) || wrapper
+    }
+    if (!api.wrapper) return
+    api.tipKey = null
+    const cell = api.cell && cellAt(api, api.cell.x, api.cell.y)
+    showCell(api, cell || null)
+  }
+
+  api.destroy = () => {
+    if (api.wrapper) unbind(api.wrapper)
+    document.removeEventListener("pointerdown", api.onDown, true)
+    document.removeEventListener("scroll", api.onScroll, true)
+    hideTip(api.tip)
+    if (api.tip) api.tip.remove()
+    delete el.__shadcnChart
+  }
+
+  document.addEventListener("pointerdown", api.onDown, true)
+  document.addEventListener("scroll", api.onScroll, { capture: true, passive: true })
+  el.__shadcnChart = api
+  api.refresh()
+  return api
+}
+
 // ---- Theme, fonts and motion ------------------------------------------------------
 // The look follows the theme: setTheme / any data-theme change on <html>, the
 // OS scheme (a "system" theme), reduced motion, and web fonts arriving.
@@ -1111,7 +1314,11 @@ export const ChartHooks = {
       this.api = initChart(this.el, this)
     },
     updated() {
-      this.api && this.api.refresh()
+      // a config that became a heatmap, or stopped being one: a new chart
+      if (this.api && !!this.api.heatmap !== (this.el.dataset.type === "heatmap")) {
+        this.api.destroy()
+        this.api = initChart(this.el, this)
+      } else if (this.api) this.api.refresh()
     },
     destroyed() {
       this.api && this.api.destroy()

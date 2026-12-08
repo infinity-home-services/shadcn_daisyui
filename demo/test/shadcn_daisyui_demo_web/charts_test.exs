@@ -21,6 +21,7 @@ defmodule ShadcnDaisyuiDemoWeb.ChartsTest do
           "Progress row",
           "Progress row, counts on the parts",
           "Lines: one series in colour",
+          "Heatmap: when in the week",
           "Any Chart.js type",
           "Light and dark"
         ] do
@@ -34,6 +35,11 @@ defmodule ShadcnDaisyuiDemoWeb.ChartsTest do
     assert html =~ ~s(id="week-progress" class="chart mt-4" data-slot="chart")
     assert html =~ "segmentLabels"
     assert html =~ ~s(data-theme="shadcn-dark")
+    # the heatmap: a grid of cells, a tick every 3 hours, its numbers in a table
+    assert html =~ ~s(id="usage-when" class="chart chart-heatmap mt-4" data-slot="chart")
+    assert html =~ ~s(data-title="Monday, 9 AM" data-value="22")
+    assert html =~ ~s(<span class="heatmap-tick">3 PM</span>)
+    assert html =~ "<caption>Views by weekday and hour, Eastern</caption>"
     # the numbers, for screen readers
     assert html =~ "<caption>Sales by day, last 2 weeks</caption>"
     # no hand-drawn chart left
@@ -81,6 +87,37 @@ defmodule ShadcnDaisyuiDemoWeb.ChartsTest do
       assert has_element?(view, "#lab-leaderboard-canvas[phx-update=ignore]")
       # the table's numbers through format
       assert has_element?(view, "#lab-daily [data-slot=chart-table] td", "$18,400")
+    end
+
+    test "the heatmap: cells LiveView renders, clicks logged, Next day reshades them", %{
+      conn: conn
+    } do
+      {:ok, view, _html} = live(conn, ~p"/lab/charts")
+
+      assert has_element?(view, "#lab-heatmap[phx-hook=ShadcnChart][data-type=heatmap]")
+      assert has_element?(view, "#lab-heatmap-live[phx-update=ignore] [data-slot=chart-status]")
+
+      assert has_element?(
+               view,
+               ~s(#lab-heatmap [data-cell][data-x="3"][data-y="0"][data-level="4"])
+             )
+
+      render_hook(view, "open_hour", %{
+        "id" => "lab-heatmap",
+        "key" => "9 AM",
+        "series" => "Mon",
+        "index" => 3
+      })
+
+      assert has_element?(view, "#chart-clicks", ~s("series" => "Mon"))
+
+      values = fn ->
+        Regex.scan(~r/data-value="([^"]*)"/, view |> element("#lab-heatmap-heatmap") |> render())
+      end
+
+      before = values.()
+      view |> element("#next-day") |> render_click()
+      refute values.() == before
     end
 
     test "a leaderboard click opens the sheet of that person's appointments", %{conn: conn} do
