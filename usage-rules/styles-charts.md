@@ -47,8 +47,15 @@ theme, and give every chart its numbers in text.
   the part, the bar at least 16px thick - and a part too narrow shows none
   (never a number spilling into its neighbour or cut off), so the legend
   carries every part's number ("Completed 61").
-- **One value axis.** Never two y-scales on one chart: two charts, or both
-  series indexed to a common base.
+- **One value axis per measure.** Series of the same measure share one
+  axis. A second measure over the same days (people over views) may take a
+  second axis on the right: bars for the first, a line for the second,
+  each axis in its own `ticks.format`, grid lines from the left axis only.
+  Two at most; never a second axis for the same measure in other units.
+  [web] the line's dataset `type: "line"`, `yAxisID: "y1"`, and any
+  `scales.y1` options (its `ticks.format`); the kit puts it on the right,
+  styles it, draws the line over the bars and keeps the legend and tooltip
+  in dataset order.
 - **Rankings** are horizontal bars, longest first (sort on the server), each
   labelled at its end ("$24,500 · 38% margin · 2 for 3"); hide the value axis
   when every bar is labelled. [web] `indexAxis: "y"` plus
@@ -106,6 +113,7 @@ theme, and give every chart its numbers in text.
 | Progress through states | one stacked bar, a grey track, counts on the parts or in the legend | one label, both axes hidden, `segmentLabels: true` (or `"legend"`) | stacked BarMark + `.annotation(position: .overlay)` |
 | Part to whole, five parts or fewer | doughnut | `type: "doughnut"` | SectorMark |
 | A few series compared | grouped bars or lines, a legend | one dataset per series | `.foregroundStyle(by:)` |
+| Two measures over time | bars for the first, a line for the second on a right axis | the line `type: "line"`, `yAxisID: "y1"` | BarMark + LineMark, a trailing axis |
 | When in the week (weekday by hour) | heatmap, one hue at stepped opacities | `type: "heatmap"`, `yLabels`, `ticks.every` | RectangleMark + `.opacity` by level |
 
 | Series | Hue | Light | Dark |

@@ -72,6 +72,24 @@ defmodule ShadcnDaisyui.Components.Chart do
   `%{style: "currency", currency: "USD", maximumFractionDigits: 0}`); the axis
   ticks show the same format, compacted ($25K).
 
+  A second measure over the same labels (people over views) is a line on a
+  second value axis: give its dataset `type: "line"` and `yAxisID: "y1"`.
+  The kit puts that axis on the right, styled like the first (muted ticks,
+  compacted, no border) with no grid lines of its own, draws the line over
+  the bars, and keeps the legend and tooltip in dataset order; its values
+  follow `options.scales.y1.ticks.format`:
+
+      %{
+        type: "bar",
+        data: %{
+          labels: @days,
+          datasets: [
+            %{label: "Views", data: @views},
+            %{label: "People", type: "line", yAxisID: "y1", data: @people}
+          ]
+        }
+      }
+
   ## Heatmap
 
   `type: "heatmap"` crosses two categories (weekday by hour: when in the

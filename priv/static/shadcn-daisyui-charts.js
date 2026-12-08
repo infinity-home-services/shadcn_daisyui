@@ -277,6 +277,9 @@ function build(api) {
     if (LINE.has(t)) {
       const fillAlpha = trend ? 0.25 : 0.1
       return {
+        // a line over bars draws on top of them (legend and tooltip keep
+        // the datasets' own order)
+        ...(t !== type ? { order: -1 } : {}),
         borderColor: c,
         backgroundColor: token ? theme.color(token, fillAlpha) : pointColors(fillAlpha),
         borderWidth: 2,
@@ -333,6 +336,19 @@ function build(api) {
     }
     if (aboveBars) scales[indexAxis].ticks.display = false
     if (trend) Object.assign(scales[valueAxis], { bounds: "data", ...trendRange(sets) })
+    // a second measure (a dataset's yAxisID: "y1"): its own value axis on the
+    // far side, drawn like the first, with no grid lines of its own (the
+    // first axis's lines are the chart's only ones)
+    for (const id of secondAxes(sets, valueAxis)) {
+      scales[id] = {
+        axis: valueAxis,
+        position: valueAxis === "y" ? "right" : "top",
+        beginAtZero: type === "bar",
+        grid: { display: false, drawTicks: false },
+        border: { display: false },
+        ticks: { color: theme.muted, padding: 8, maxTicksLimit: 6, callback: compactTick },
+      }
+    }
   } else if (radial) {
     scales.r = {
       grid: { color: theme.grid },
@@ -448,6 +464,7 @@ function build(api) {
 function legendLabels(chart) {
   const items = Chart.defaults.plugins.legend.labels.generateLabels(chart)
   const kit = chart.$kit
+  if (items.every((item) => item.datasetIndex != null)) items.sort(byDataset)
   for (const item of items) {
     if (item.datasetIndex == null) continue
     const ds = chart.data.datasets[item.datasetIndex]
@@ -455,9 +472,11 @@ function legendLabels(chart) {
       item.strokeStyle = ds.borderColor
       item.fillStyle = ds.borderColor
       item.lineWidth = 2
+      item.pointStyle = "line"
     } else {
       item.strokeStyle = "rgba(0, 0, 0, 0)"
       item.lineWidth = 0
+      item.pointStyle = "rectRounded"
     }
     // "Completed 61"
     if (kit && kit.legendValues) {
@@ -467,6 +486,17 @@ function legendLabels(chart) {
   }
   return items
 }
+
+// The ids of the value axes after the first: the ones the datasets name
+// (yAxisID, or xAxisID on horizontal bars) other than the value axis itself
+function secondAxes(sets, valueAxis) {
+  const ids = sets.map((ds) => ds[`${valueAxis}AxisID`]).filter((id) => id && id !== valueAxis)
+  return [...new Set(ids)]
+}
+
+// Datasets in their own order: Chart.js sorts the legend and the tooltip by
+// each dataset's draw order, which puts a line drawn over bars first
+const byDataset = (a, b) => (a.datasetIndex ?? 0) - (b.datasetIndex ?? 0)
 
 // A bar's value as its tooltip writes it (the value axis's ticks.format)
 function partValue(chart, j, i) {
@@ -771,7 +801,7 @@ function hideTip(tip) {
 function tooltipRows(chart, points) {
   const kit = chart.$kit
   const title = kit.pieLike ? "" : (points[0] && points[0].label) || ""
-  const rows = points.map((p) => {
+  const rows = (kit.pieLike ? points : [...points].sort(byDataset)).map((p) => {
     const opts = p.element && p.element.options
     const key = opts ? opts.backgroundColor : ""
     return {

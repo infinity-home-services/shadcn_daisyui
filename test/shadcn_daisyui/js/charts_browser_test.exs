@@ -179,6 +179,19 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
     }
   }
 
+  # two measures: views as bars on the left axis, people as a line on a right one
+  @mixed %{
+    type: "bar",
+    data: %{
+      labels: ~w(Mon Tue Wed),
+      datasets: [
+        %{label: "Views", data: [1_200, 2_400, 1_800]},
+        %{label: "People", type: "line", yAxisID: "y1", data: [0.12, 0.3, 0.18]}
+      ]
+    },
+    options: %{scales: %{y1: %{ticks: %{format: %{style: "percent"}}}}}
+  }
+
   @pie %{
     type: "doughnut",
     data: %{labels: ~w(Website Referral Phone), datasets: [%{label: "Leads", data: [46, 28, 17]}]}
@@ -204,6 +217,7 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
       columns_legend: put_in(@columns, [:options, :plugins, :segmentLabels], "legend"),
       bars: @bars,
       lines: @lines,
+      mixed: @mixed,
       pie: @pie
     }
 
@@ -258,6 +272,9 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
     </div>
     <div class="card" style="width: 600px; padding: 24px">
       <.chart id="lines" label="Sales this week and last" config={@lines} />
+    </div>
+    <div class="card" style="width: 600px; padding: 24px">
+      <.chart id="mixed" label="Views and people" config={@mixed} />
     </div>
     <div class="card" style="width: 400px; padding: 24px">
       <.chart id="pie" label="Leads by source" config={@pie} />
@@ -350,6 +367,7 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
     await frames()
 
     const chart = (id) => chartFor($(id))
+    const key = (w, k) => w.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }))
     const el = (id, ds, i) => chart(id).getDatasetMeta(ds).data[i]
     const opts = (id, ds, i) => el(id, ds, i).options
     // what the browser makes of a CSS colour, as rgb bytes
@@ -580,6 +598,28 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
       single: chart("bars").options.plugins.legend.display,
     }
 
+    // ---- a second measure on its own axis, on the right ----------------------------
+    const mixed = chart("mixed")
+    const mBox = $("mixed-canvas")
+    mBox.focus()
+    key(mBox, "ArrowRight")
+    await frames()
+    const mTip = mBox.querySelector(".chart-tooltip")
+    r.second = {
+      left: mixed.scales.y.position,
+      right: mixed.scales.y1.position,
+      outside: mixed.scales.y1.left >= mixed.chartArea.right,
+      grid: [mixed.options.scales.y.grid.display !== false, mixed.options.scales.y1.grid.display],
+      border: mixed.options.scales.y1.border.display,
+      ticks: mixed.options.scales.y1.ticks.color,
+      labels: mixed.scales.y1.ticks.map((t) => t.label),
+      lineOnTop: mixed.getDatasetMeta(1).order < mixed.getDatasetMeta(0).order,
+      lineColor: mixed.data.datasets[1].borderColor,
+      legend: mixed.legend.legendItems.map((i) => ({ text: i.text, style: i.pointStyle, width: i.lineWidth })),
+      rows: [...mTip.querySelectorAll(".chart-tooltip-row")].map((row) => [row.querySelector(".chart-tooltip-name").textContent, row.querySelector(".chart-tooltip-value").textContent]),
+    }
+    key(mBox, "Escape")
+
     // ---- the number card's trend: decoration, no tooltip, no focus -------------------
     const trend = chart("sales-trend")
     r.trend = {
@@ -617,7 +657,6 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
     r.cliffs = trendPixels("cliffs-trend")
 
     // ---- keyboard: arrows show the tooltip and read it; Enter clicks --------------
-    const key = (w, k) => w.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }))
     const lbBox = $("lb-canvas")
     lbBox.focus()
     key(lbBox, "ArrowDown")
@@ -854,6 +893,27 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
              r["legend"]["bars"]
 
     assert r["legend"]["single"] == false
+  end
+
+  test "a second measure: a line on a right axis, styled like the first, no grid of its own",
+       %{r: r} do
+    second = r["second"]
+    assert %{"left" => "left", "right" => "right", "outside" => true} = second
+    assert second["grid"] == [true, false]
+    assert second["border"] == false
+    assert second["ticks"] == r["light"]["ticks"]
+    # its own ticks.format
+    assert "30%" in second["labels"]
+    # the line draws over the bars, in the next series colour
+    assert second["lineOnTop"]
+    assert second["lineColor"] != r["light"]["bar"]
+    # legend and tooltip keep the datasets' order, each value in its axis's format
+    assert [
+             %{"text" => "Views", "style" => "rectRounded", "width" => 0},
+             %{"text" => "People", "style" => "line", "width" => 2}
+           ] = second["legend"]
+
+    assert second["rows"] == [["Views", "1,200"], ["People", "12%"]]
   end
 
   test "the number card's trend: a filled line, nothing else, no tooltip, no focus", %{r: r} do
