@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-08
+
+A chart can show a second measure as a line on a right-hand axis, styled
+like the first.
+
+### Added
+
+- **Second value axis**: a dataset with `yAxisID: "y1"` (a line over bars,
+  say people over views) gets its own axis on the right, drawn like the
+  first: muted, compacted ticks in its own `ticks.format`, no border, and no
+  grid lines of its own. The line draws over the bars, the legend key is a
+  line, and the legend and tooltip keep the datasets' order, each value in
+  its own axis's format. The chart rules now allow a second axis for a
+  second measure (two at most), as bars and a line.
+
 ## [0.44.1] - 2026-12-07
 
 A heatmap's highlighted cell shows its whole outline, and a heatmap fills
