@@ -24,7 +24,7 @@ defmodule ShadcnDaisyui.JS.CheckboxContrastBrowserTest do
   if !(@chrome && @node), do: @moduletag(skip: "needs node and Chrome/Chromium (set CHROME)")
 
   # Wait for a Chrome slot here, outside every test's timeout (see ChromeSlots).
-  setup_all do: ShadcnDaisyui.ChromeSlots.reserve(__MODULE__)
+  setup_all do: ShadcnDaisyui.ChromeSlots.reserve()
 
   @root Path.expand("../../..", __DIR__)
   @external_resource Path.join(@root, "priv/static/shadcn-daisyui.css")

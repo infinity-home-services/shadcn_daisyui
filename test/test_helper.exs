@@ -15,15 +15,15 @@ defmodule ShadcnDaisyui.ChromeSlots do
   # Chrome inside its tests reserves a slot in `setup_all` instead, which has
   # no timeout and whose process lives until the module's tests are done:
   #
-  #     setup_all do: ShadcnDaisyui.ChromeSlots.reserve(__MODULE__)
+  #     setup_all do: ShadcnDaisyui.ChromeSlots.reserve()
   #
-  # The module waits there, then its tests (ExUnit runs one module's tests one
-  # at a time) share that slot without waiting. A slot's lock is held per
-  # owner: the reserving module, or the calling process when nothing reserved.
+  # The module waits there, then its tests share that slot without waiting.
+  # A slot's lock is held per owner, the process running the module: ExUnit
+  # spawns the setup_all process and each test from it, one test at a time.
 
-  def reserve(module) do
-    Process.put({__MODULE__, :owner}, module)
-    :persistent_term.put({__MODULE__, module}, acquire(module))
+  def reserve do
+    owner = owner()
+    :persistent_term.put({__MODULE__, owner}, acquire(owner))
     :ok
   end
 
@@ -38,14 +38,9 @@ defmodule ShadcnDaisyui.ChromeSlots do
     end
   end
 
-  # setup_all after reserve/1: the module; a test: ExUnit labels its process
-  # {module, test name}; anything else: the process itself.
   defp owner do
-    case {Process.get({__MODULE__, :owner}), Process.get_label()} do
-      {nil, {module, _test}} when is_atom(module) -> module
-      {nil, _} -> self()
-      {module, _} -> module
-    end
+    {:parent, parent} = Process.info(self(), :parent)
+    parent
   end
 
   # The owner's reserved slot first: it's always free to the owner.
