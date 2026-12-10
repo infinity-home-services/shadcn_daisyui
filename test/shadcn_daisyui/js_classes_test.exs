@@ -22,6 +22,9 @@ defmodule ShadcnDaisyui.JSClassesTest do
 
   for f <- [@css | @js], do: @external_resource(Path.join(@root, f))
 
+  # one class from each way the JS sets a class
+  @seen ~w(cal-caption is-active dt-facet-separator alert-dialog-header chart-tooltip hidden)
+
   # strings on class lines that are not classes
   @not_classes MapSet.new([])
 
@@ -100,8 +103,6 @@ defmodule ShadcnDaisyui.JSClassesTest do
   test "the check sees the JS's classes" do
     found = @js |> Enum.flat_map(&class_strings/1) |> MapSet.new(&elem(&1, 0))
 
-    # one from each way the JS sets a class
-    for c <- ~w(cal-caption is-active dt-facet-separator alert-dialog-header chart-tooltip hidden),
-        do: assert(MapSet.member?(found, c), "#{c} not found")
+    for c <- @seen, do: assert(MapSet.member?(found, c), "#{c} not found")
   end
 end
