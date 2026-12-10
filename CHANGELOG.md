@@ -22,8 +22,9 @@ on the first click.
   below it (16px on phones, the alert dialog's side margin; 32px from `sm`),
   its title and description stay at the top and `<:actions>` at the bottom,
   and only the body between them scrolls, with a 1px line while content is
-  under the header or footer, as in a sheet. A short dialog lays out exactly
-  as before. `<.alert_dialog>` keeps the same margin, and anything in its
+  under the header or footer, as in a sheet. The buttons have 12px under
+  them, as between the line and them (24px before), so every dialog's footer
+  is 12px shorter; everything else in a short dialog lays out as before. `<.alert_dialog>` keeps the same margin, and anything in its
   inner block scrolls between the header and the buttons. The raw recipe is
   `.modal-box.dialog-box` with `.dialog-header`, `.dialog-body` and
   `.modal-action.dialog-footer`; a plain centred `.modal-box` keeps the

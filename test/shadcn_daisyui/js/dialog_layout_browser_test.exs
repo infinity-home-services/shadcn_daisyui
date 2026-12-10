@@ -155,6 +155,9 @@ defmodule ShadcnDaisyui.JS.DialogLayoutBrowserTest do
       boxScrolls: box.scrollHeight > box.clientHeight,
       headerTop: Math.round(rect(header).top - b.top),
       footerBottom: Math.round(b.bottom - rect(footer).bottom),
+      // the bottom line to the button, and the button to the box's edge
+      aboveButton: Math.round(rect(footer.querySelector("button")).top - rect(body).bottom),
+      belowButton: Math.round(b.bottom - rect(footer.querySelector("button")).bottom),
       atTop: [edges(tall), lines(body)],
     }
     body.scrollTop = 300
@@ -235,6 +238,8 @@ defmodule ShadcnDaisyui.JS.DialogLayoutBrowserTest do
     assert t["bodyScrolls"] and not t["boxScrolls"], inspect(t)
     # the header at the box's top edge, the footer at its bottom edge, scrolled or not
     assert t["headerTop"] == 0 and t["footerBottom"] == 0, inspect(t)
+    # as much space under the buttons as between the line and them
+    assert t["aboveButton"] == 12 and t["belowButton"] == 12, inspect(t)
     assert t["headerStill"] == 0 and t["footerStill"] == 0, inspect(t)
   end
 
@@ -246,10 +251,15 @@ defmodule ShadcnDaisyui.JS.DialogLayoutBrowserTest do
     assert t["atEnd"] == [[true, false], [true, false]]
   end
 
-  test "a short dialog lays out exactly as the old single box did", %{r: r} do
-    assert r["short"]["new"] |> Map.delete("edges") == r["short"]["old"] |> Map.delete("edges")
+  test "a short dialog lays out as the old single box did, 12px shorter under the buttons",
+       %{r: r} do
+    for {name, d} <- [{"short", r["short"]}, {"bare", r["bare"]}] do
+      assert d["new"]["pieces"] == d["old"]["pieces"], name
+      assert d["new"]["width"] == d["old"]["width"], name
+      assert d["new"]["height"] == d["old"]["height"] - 12, name
+    end
+
     assert r["short"]["new"]["edges"] == [false, false]
-    assert r["bare"]["new"] |> Map.delete("edges") == r["bare"]["old"] |> Map.delete("edges")
   end
 
   test "a tall alert dialog keeps the margin; title and buttons stay on screen", %{r: r} do

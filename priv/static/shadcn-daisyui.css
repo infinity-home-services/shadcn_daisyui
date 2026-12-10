@@ -753,7 +753,9 @@
      under the header / footer (data-scroll-top / data-scroll-bottom on the
      <dialog>, set by shadcn-daisyui.js). Spacing matches the old single box:
      24px padding, 8px under the description, 24px above the buttons (each
-     transparent border's 1px taken off a padding).
+     transparent border's 1px taken off a padding). The footer has 12px above
+     and below the buttons: the line over it sits midway between the body's
+     content and the buttons.
 
        <div class="modal-box dialog-box">
          <div class="dialog-header">title, description</div>
@@ -776,7 +778,7 @@
   }
   .dialog-body:first-child { padding-top: calc(1.5rem - 1px); }
   .dialog-body:last-child { padding-bottom: calc(1.5rem - 1px); }
-  .modal-action.dialog-footer { flex: none; margin: 0; padding: 0.75rem 1.5rem 1.5rem; }
+  .modal-action.dialog-footer { flex: none; margin: 0; padding: 0.75rem 1.5rem; }
   .dialog-header + .dialog-footer { padding-top: calc(1rem + 1px); }
   .dialog-footer:first-child { padding-top: 1.5rem; }
   dialog[data-scroll-top] > .modal-box > :is(.dialog-body, .alert-dialog-body):not(:first-child) {
