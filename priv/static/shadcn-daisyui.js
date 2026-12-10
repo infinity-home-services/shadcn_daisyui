@@ -1990,11 +1990,13 @@ function initDock(scope) {
     const setActive = (i) => {
       const vis = visible()
       const input = search()
-      items().forEach((it) => { it.classList.remove("bg-accent", "text-accent-foreground"); it.setAttribute("aria-selected", "false") })
+      // .is-active is the theme's highlight (.command-item.is-active), not a
+      // Tailwind utility: apps don't generate utilities found only in this file
+      items().forEach((it) => { it.classList.remove("is-active"); it.setAttribute("aria-selected", "false") })
       if (!vis.length || i === null) { active = -1; input && input.removeAttribute("aria-activedescendant"); return }
       active = (i + vis.length) % vis.length
       const el = vis[active]
-      el.classList.add("bg-accent", "text-accent-foreground")
+      el.classList.add("is-active")
       el.setAttribute("aria-selected", "true")
       el.scrollIntoView({ block: "nearest" })
       input && input.setAttribute("aria-activedescendant", el.id)
@@ -2742,7 +2744,6 @@ function initDock(scope) {
 
     const renderMonth = (base) => {
       const wrap = document.createElement("div")
-      wrap.className = "cal-month"
       const cap = document.createElement("div")
       cap.className = "cal-caption"
       cap.textContent = months[base.getMonth()] + " " + base.getFullYear()
@@ -3189,6 +3190,8 @@ function initDock(scope) {
     return api
   }
 
+  // The look of what this builds is the theme's .dt-* rules: apps don't
+  // generate Tailwind utilities found only in this file.
   // SHOWCASE ONLY: renders a fixed demo dataset for the docs gallery. In a real
   // app use ShadcnDaisyui.CoreComponents.table/1 with LiveView-driven sorting,
   // filtering, and pagination (phx-click events) instead of this hook.
@@ -3251,7 +3254,7 @@ function initDock(scope) {
         const tr = document.createElement("tr")
         const td1 = document.createElement("td")
         td1.appendChild(el("span", "badge " + badgeClass(r.status), r.status))
-        tr.append(td1, el("td", "truncate", r.email), el("td", "text-right tabular-nums", "$" + r.amount.toFixed(2)))
+        tr.append(td1, el("td", "truncate", r.email), el("td", "dt-amount", "$" + r.amount.toFixed(2)))
         body.appendChild(tr)
       })
       info.textContent = rows.length + " row(s) · page " + (page + 1) + " of " + pages
@@ -3264,11 +3267,11 @@ function initDock(scope) {
       facetBadges.replaceChildren()
       if (facet.size === 0) { facetBadges.className = "hidden"; return }
       facetBadges.className = "flex items-center gap-1"
-      facetBadges.appendChild(el("span", "mx-1 h-4 w-px bg-border"))
+      facetBadges.appendChild(el("span", "dt-facet-separator"))
       if (facet.size > 2) {
-        facetBadges.appendChild(el("span", "badge badge-secondary rounded-sm px-1 font-normal", facet.size + " selected"))
+        facetBadges.appendChild(el("span", "badge badge-secondary", facet.size + " selected"))
       } else {
-        facet.forEach((v) => facetBadges.appendChild(el("span", "badge badge-secondary rounded-sm px-1 font-normal", v)))
+        facet.forEach((v) => facetBadges.appendChild(el("span", "badge badge-secondary", v)))
       }
     }
     const updateReset = () => { resetBtn.classList.toggle("hidden", q === "" && facet.size === 0) }
@@ -3294,7 +3297,6 @@ function initDock(scope) {
     root.querySelectorAll("th[data-dt-sort]").forEach((th) => {
       th.setAttribute("tabindex", "0")
       th.setAttribute("aria-sort", "none")
-      th.classList.add("cursor-pointer")
       const sort = () => {
         const k = th.dataset.dtSort
         if (sortKey === k) sortDir = -sortDir

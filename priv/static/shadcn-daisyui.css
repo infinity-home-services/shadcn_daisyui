@@ -1497,6 +1497,11 @@
   /* ---- Data table sort caret --------------------------------------------- */
   th[data-dt-sort] { cursor: pointer; user-select: none; }
   th[data-dt-sort]:hover { color: var(--foreground); }
+  /* the old [data-datatable] docs showcase's pieces, built by the JS (kept for
+     markup copied from the docs before 0.22.0): the line before the filter's
+     chips, the amount column */
+  .dt-facet-separator { display: block; margin-inline: 0.25rem; height: 1rem; width: 1px; background-color: var(--border-color); }
+  .dt-amount { text-align: right; font-variant-numeric: tabular-nums; }
 
   /* ---- Faceted filter checkbox (data-table toolbar) ---------------------- */
   .facet-check {

@@ -60,6 +60,12 @@ A Hex package that makes daisyUI v5 look and behave like shadcn/ui in Phoenix:
 - **The demo never copies package assets.** `demo/assets` imports
   `../../../priv/static/shadcn-daisyui.{css,js}` (and `shadcn-daisyui-charts.js`)
   directly - copies drift. `/lab/charts` is the chart kit in a LiveView.
+- **The JS sets only theme classes.** Apps run Tailwind over the package's
+  `lib`, never `priv/static`, so a Tailwind utility written only in
+  `shadcn-daisyui.js` doesn't exist in an app (the demo scans the JS and hides
+  it). An element the JS builds or highlights gets a `.thing` rule in
+  `shadcn-daisyui.css`; `test/shadcn_daisyui/js_classes_test.exs` fails on a
+  class that is neither a theme rule nor mentioned in `lib`.
 - **Every interactive component needs `id`** and renders the exact markup its JS
   hook expects (`data-*` attributes). Keep component HEEx and JS in sync.
 - **Public API**: `ShadcnDaisyui.Components`, `ShadcnDaisyui.FormComponents`,
