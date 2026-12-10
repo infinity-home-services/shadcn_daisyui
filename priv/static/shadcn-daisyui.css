@@ -248,6 +248,15 @@
   --chip-background: var(--secondary);                                        /* a brand's *-dark theme doesn't inherit :root's light fill */
   --tab-list-background: var(--muted);                                        /* the same for the tab row */
 }
+/* The border of an empty checkbox or radio: foreground mixed into the
+   background, so it keeps 3:1 against the page, cards and muted / hovered rows
+   in light (about 4.8:1 on muted) and dark (about 3.9:1 on muted). --input is
+   a text field's border (about 1.2:1 on white), too faint for a control that
+   is nothing but its border. Restated on every theme scope so each resolves
+   against its own colours. No specificity: a brand's own value wins. */
+:where(:root, [data-theme], .dark) {
+  --control-border: color-mix(in oklab, var(--foreground) 55%, var(--background));
+}
 /* A light theme inside a dark page. No specificity: a brand's own value wins. */
 :where([data-theme]:not([data-theme*="dark"])) {
   --chip-background: oklch(0.922 0 0);
@@ -517,7 +526,7 @@
     width: 1rem; height: 1rem;            /* size-4 */
     padding: 2px;                          /* daisyUI's 4px default left the ✓ tiny at this size */
     border-radius: var(--radius-sm);
-    border: 1px solid var(--input);
+    border: 1px solid var(--control-border);
     color: var(--primary-foreground);     /* ✓ colour (drawn as currentColor) */
   }
   .checkbox:checked,
@@ -533,7 +542,7 @@
   .radio:focus-visible { outline: none; box-shadow: var(--ring-shadow); }
   .radio {
     width: 1rem; height: 1rem;
-    border: 1px solid var(--input);
+    border: 1px solid var(--control-border);
   }
   .radio:checked { border-color: var(--primary); color: var(--primary); }
   /* <.radio_group>: each label row is the target, 44px tall on touch */
