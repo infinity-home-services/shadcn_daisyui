@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.2] - 2026-12-10
+
+A calendar's month arrows sit beside the month again in apps, not above it
+and under the last week.
+
+### Fixed
+
+- **Calendar header**: the previous and next arrows of `<.calendar>`,
+  `<.date_picker>`, `<.date_field>`, `<.date_range>` and `<.range_calendar>`
+  were placed with Tailwind utilities written in `shadcn-daisyui.js`
+  (`absolute`, `left-1`, `sm:flex-row`, …). An app only scans the package's
+  `lib` for classes, so where it didn't use them itself they didn't exist: the
+  previous arrow sat above the month and the next one under the last week. The
+  header is now the theme's own `.cal-*` rules: the previous arrow on the left,
+  the month and year centred, the next arrow on the right, on one line (2rem
+  arrows over the Su and Sa columns; over the first and last month when two
+  show). A browser test checks every calendar, one in a dialog included, with
+  no Tailwind utilities on the page.
+
 ## [0.45.1] - 2026-12-09
 
 An empty checkbox or radio has a border people can see, in light and dark.

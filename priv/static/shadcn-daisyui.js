@@ -2721,10 +2721,13 @@ function initDock(scope) {
       moveFocus(nd)
     })
 
-    const navBtn = (glyph, step, pos) => {
+    // The header's layout (arrows each side of the month, on its line) is the
+    // theme's .cal-* rules, never Tailwind utilities written here: apps only
+    // scan the package's lib for classes, so utilities in this file may not exist.
+    const navBtn = (glyph, step, side) => {
       const b = document.createElement("button")
       b.type = "button"
-      b.className = "btn btn-ghost btn-square btn-sm absolute top-0 z-10 " + pos
+      b.className = "btn btn-ghost btn-square btn-sm cal-nav " + side
       b.setAttribute("aria-label", step < 0 ? "Previous month" : "Next month")
       b.textContent = glyph
       b.addEventListener("click", (e) => {
@@ -2739,8 +2742,9 @@ function initDock(scope) {
 
     const renderMonth = (base) => {
       const wrap = document.createElement("div")
+      wrap.className = "cal-month"
       const cap = document.createElement("div")
-      cap.className = "mb-2 text-center text-sm font-medium"
+      cap.className = "cal-caption"
       cap.textContent = months[base.getMonth()] + " " + base.getFullYear()
       wrap.appendChild(cap)
       const grid = document.createElement("div")
@@ -2793,11 +2797,11 @@ function initDock(scope) {
       container.replaceChildren()
       cells = []
       const outer = document.createElement("div")
-      outer.className = "relative"
+      outer.className = "cal"
       const row = document.createElement("div")
-      row.className = "flex flex-col gap-4 sm:flex-row"
+      row.className = "cal-months"
       for (let i = 0; i < monthCount; i++) row.appendChild(renderMonth(addMonths(view, i)))
-      outer.append(navBtn("‹", -1, "left-1"), row, navBtn("›", 1, "right-1"))
+      outer.append(navBtn("‹", -1, "cal-prev"), row, navBtn("›", 1, "cal-next"))
       container.appendChild(outer)
       paint()
     }
