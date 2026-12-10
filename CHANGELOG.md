@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.2] - 2026-12-10
+
+A chip's × takes its filter off: it sends only what `on_remove` says,
+without the button's own empty value.
+
 ### Fixed
 
 - **A chip's × sends only what `on_remove` says**: LiveView adds a clicked
