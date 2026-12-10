@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A chip's × sends only what `on_remove` says**: LiveView adds a clicked
+  button's own `value` (`""`) to every push it sends, so the × on a
+  `<.table_toolbar>` chip sent `dt:unfilter` with `%{"key" => key, "value" => ""}`
+  instead of `%{"key" => key}`. A handler with the documented "one value's ×"
+  clause first took it for a value of a stack, removed nothing, and the
+  filter stayed on. Every `<.chip_row>` × (a chip's, a stack's and each
+  value's) now runs its `on_remove` from the chip's label (`JS.exec`), so the
+  push carries exactly its own payload. An event name still works: it runs as
+  `JS.push(name)`.
+
+### Upgrading
+
+- Nothing to change in handlers. `Phoenix.LiveViewTest` doesn't run `JS.exec`,
+  so a test that clicks a chip's × (`element("… [data-chip-remove]") |>
+  render_click()`) now pushes nothing: send the event instead
+  (`render_click(view, "dt:unfilter", %{"key" => "status"})`).
+
 ## [0.46.1] - 2026-12-10
 
 A dialog keeps a margin above and below it, its header and buttons stay on

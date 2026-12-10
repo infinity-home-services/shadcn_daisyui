@@ -12,6 +12,18 @@ defmodule ShadcnDaisyui.Components.DisplayTest do
     html |> String.split(substring) |> length() |> Kernel.-(1)
   end
 
+  # A chip's × runs on_remove (here an event name) from its label: the button
+  # execs the label's data-chip-on-remove, which pushes the event
+  defp removes?(html, button_id, label_id, event) do
+    button =
+      ~r/id="#{button_id}"[^>]*phx-click="\[\[&quot;exec&quot;,\{&quot;to&quot;:&quot;##{label_id}&quot;,&quot;attr&quot;:&quot;data-chip-on-remove&quot;\}\]\]"/s
+
+    label =
+      ~r/id="#{label_id}"[^>]*data-chip-on-remove="\[\[&quot;push&quot;,\{&quot;event&quot;:&quot;#{event}&quot;\}\]\]"/s
+
+    html =~ button and html =~ label
+  end
+
   describe "accordion/1" do
     test "single mode renders radios named after the id" do
       assigns = %{}
@@ -646,13 +658,71 @@ defmodule ShadcnDaisyui.Components.DisplayTest do
       assert count(html, "data-chip-copy") == 2
       assert count(html, "badge chip badge-secondary") == 4
       assert html =~ ~s(data-value="status:todo")
-      assert html =~ ~s(phx-click="remove")
+      # the × runs on_remove from the chip's label (see the test below)
+      assert html =~
+               ~r/data-chip-on-remove="\[\[&quot;push&quot;,\{&quot;event&quot;:&quot;remove&quot;\}\]\]"/
+
       assert count(html, "data-chip-remove") == 4
       # the remove button is named "Remove" + the chip label
       assert html =~ ~r/aria-labelledby="(filters-chip-v-status-todo-\w+)-remove \1-label"/
       assert html =~ ~r/id="filters-chip-v-status-todo-\w+-label"/
       assert html =~ ~s(aria-controls="filters-overflow")
       assert html =~ ~s(data-more-label="Show {count} more")
+    end
+
+    # A <button>'s click sends LiveView its own `value` ("") along with the
+    # push, so a toolbar chip's `%{"key" => key}` arrived with "value" => ""
+    # and read as one value of a stack. Every × runs on_remove from its label
+    # (a span, which has no value), so the push carries only what it says.
+    test "every × runs its on_remove from a span, never from the button" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.chip_row id="x" aria_label="Active filters">
+          <:chip value="owner" on_remove={Phoenix.LiveView.JS.push("dt:unfilter", value: %{key: "owner"})}>
+            Pat Lee
+          </:chip>
+          <:chip
+            value="brands"
+            on_remove="clear_brands"
+            items={[
+              %{value: "a", label: "Acme", on_remove: Phoenix.LiveView.JS.push("dt:unfilter", value: %{key: "brands", value: "a"})},
+              %{value: "b", label: "Bolt", on_remove: Phoenix.LiveView.JS.push("dt:unfilter", value: %{key: "brands", value: "b"})}
+            ]}
+          >
+            Brands
+          </:chip>
+        </.chip_row>
+        """)
+
+      doc = LazyHTML.from_fragment(html)
+      buttons = LazyHTML.query(doc, "[data-chip-remove]")
+      # the owner chip and its +N copy, the stack's ×, its two values and their flat +N copies
+      assert Enum.count(buttons) == 7
+
+      pushes =
+        for button <- buttons do
+          [phx_click] = LazyHTML.attribute(button, "phx-click")
+
+          assert [["exec", %{"attr" => "data-chip-on-remove", "to" => "#" <> label_id}]] =
+                   JSON.decode!(phx_click)
+
+          label = LazyHTML.query(doc, "#" <> label_id)
+          assert LazyHTML.tag(label) == ["span"]
+          [command] = LazyHTML.attribute(label, "data-chip-on-remove")
+          assert [["push", %{"event" => event} = args]] = JSON.decode!(command)
+          {event, args["value"]}
+        end
+
+      assert Enum.count(pushes, &(&1 == {"dt:unfilter", %{"key" => "owner"}})) == 2
+      assert Enum.count(pushes, &(&1 == {"clear_brands", nil})) == 1
+
+      assert Enum.count(pushes, &(&1 == {"dt:unfilter", %{"key" => "brands", "value" => "a"}})) ==
+               2
+
+      assert Enum.count(pushes, &(&1 == {"dt:unfilter", %{"key" => "brands", "value" => "b"}})) ==
+               2
     end
 
     test "remove_label, removable and variant" do
@@ -761,7 +831,7 @@ defmodule ShadcnDaisyui.Components.DisplayTest do
                ~r/<button[^>]*type="button"[^>]*id="f-chip-v-brands-open"[^>]*aria-expanded="false"[^>]*aria-controls="f-chip-v-brands-values"/s
 
       assert html =~
-               ~r/id="f-chip-v-brands-name">Brands<\/span>: <span data-chip-stack-values>Acme sandbox, Northwind, Northwind sandbox</
+               ~r/id="f-chip-v-brands-name"[^>]*>Brands<\/span>: <span data-chip-stack-values>Acme sandbox, Northwind, Northwind sandbox</
 
       # the values are in the row, hidden, and keep what the hook sets; the
       # row's one popover is +N's panel
@@ -776,13 +846,22 @@ defmodule ShadcnDaisyui.Components.DisplayTest do
       html = stack_row()
 
       assert html =~
-               ~r/id="f-chip-v-brands-remove"[^>]*aria-labelledby="f-chip-v-brands-remove f-chip-v-brands-name"[^>]*phx-click="clear_brands"/s
+               ~r/id="f-chip-v-brands-remove"[^>]*aria-labelledby="f-chip-v-brands-remove f-chip-v-brands-name"/s
+
+      assert removes?(html, "f-chip-v-brands-remove", "f-chip-v-brands-name", "clear_brands")
 
       assert html =~
-               ~r/id="f-chip-v-brands-value-v-acme-remove"[^>]*aria-labelledby="f-chip-v-brands-value-v-acme-remove f-chip-v-brands-value-v-acme-label"[^>]*phx-click="rm_acme"/s
+               ~r/id="f-chip-v-brands-value-v-acme-remove"[^>]*aria-labelledby="f-chip-v-brands-value-v-acme-remove f-chip-v-brands-value-v-acme-label"/s
+
+      assert removes?(
+               html,
+               "f-chip-v-brands-value-v-acme-remove",
+               "f-chip-v-brands-value-v-acme-label",
+               "rm_acme"
+             )
 
       assert html =~
-               ~s(id="f-chip-v-brands-value-v-acme-label" class="chip-label">Acme sandbox<)
+               ~r/id="f-chip-v-brands-value-v-acme-label" class="chip-label"[^>]*>Acme sandbox</
     end
 
     test "removable={false} hides only the stack's ×; an item's removable: false hides its own" do
@@ -796,10 +875,10 @@ defmodule ShadcnDaisyui.Components.DisplayTest do
     test "one item is a normal chip showing that item; no items is as before" do
       html = stack_row()
 
-      assert html =~ ~s(id="f-chip-v-one-label" class="chip-label">Only one<)
+      assert html =~ ~r/id="f-chip-v-one-label"\s+class="chip-label"[^>]*>\s*Only one\s*</
       refute html =~ "Ignored"
-      assert html =~ ~r/id="f-chip-v-one-remove"[^>]*phx-click="clear_one"/s
-      assert html =~ ~s(id="f-chip-v-plain-label" class="chip-label">Plain<)
+      assert removes?(html, "f-chip-v-one-remove", "f-chip-v-one-label", "clear_one")
+      assert html =~ ~r/id="f-chip-v-plain-label"\s+class="chip-label"[^>]*>\s*Plain\s*</
       refute html =~ "f-chip-v-one-open"
       refute html =~ "f-chip-v-plain-open"
     end
@@ -815,7 +894,14 @@ defmodule ShadcnDaisyui.Components.DisplayTest do
         |> Enum.at(1)
 
       assert overflow =~ ~r/id="f-copy-v-brands-v-acme"[^>]*data-chip-value[^>]*data-chip-copy/s
-      assert overflow =~ ~r/id="f-copy-v-brands-v-ps-remove"[^>]*phx-click="rm_ps"/s
+
+      assert removes?(
+               overflow,
+               "f-copy-v-brands-v-ps-remove",
+               "f-copy-v-brands-v-ps-label",
+               "rm_ps"
+             )
+
       assert overflow =~ ~s(id="f-copy-v-one")
       refute overflow =~ "data-chip-stack"
       refute overflow =~ "popover="

@@ -365,12 +365,18 @@ defmodule ShadcnDaisyui.Components.DataTableTest do
       """
     end
 
-    # what a button's phx-click pushes (JS.push's JSON)
+    # what a chip's × pushes: its phx-click execs the push on the chip's label
+    # (a span: a button would add its own "value" => "" to the payload)
     defp stack_push(html, id) do
       [_, json] = Regex.run(~r/id="#{id}"[^>]*?phx-click="([^"]*)"/s, html)
-      [["push", %{"value" => value}]] = json |> String.replace("&quot;", "\"") |> JSON.decode!()
+
+      [["exec", %{"attr" => attr, "to" => "#" <> label_id}]] = decode(json)
+      [_, json] = Regex.run(~r/id="#{label_id}"[^>]*?#{attr}="([^"]*)"/s, html)
+      [["push", %{"value" => value}]] = decode(json)
       value
     end
+
+    defp decode(json), do: json |> String.replace("&quot;", "\"") |> JSON.decode!()
 
     defp tb(overrides \\ %{}) do
       %{search: "", shown: 40, views: [], chips: [], sort: ""}

@@ -7,6 +7,7 @@ defmodule ShadcnDaisyuiDemoWeb.ChipStacksLiveTest do
   use ShadcnDaisyuiDemoWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
+  import ShadcnDaisyuiDemoWeb.ChipRemove
 
   @stack "#stacks-chips-chip-v-brand"
   @start "/lab/chip-stacks?brand=acme,northwind,northwind-sandbox&status=open,paid&owner=pat"
@@ -30,19 +31,19 @@ defmodule ShadcnDaisyuiDemoWeb.ChipStacksLiveTest do
   test "a value's × takes off that value, then the stack is a chip, then it's gone", %{conn: conn} do
     {:ok, view, _html} = live(conn, @start)
 
-    view |> element("#{@stack}-value-v-acme-remove") |> render_click()
+    click_chip_remove(view, "#{@stack}-value-v-acme-remove")
     path = assert_patch(view)
     assert path =~ "brand=northwind%2Cnorthwind-sandbox"
     assert has_element?(view, "#{@stack}[data-edges='1']")
     assert has_element?(view, "#{@stack} [data-chip-stack-count]", "+1")
     refute has_element?(view, "#{@stack}-value-v-acme")
 
-    view |> element("#{@stack}-value-v-northwind-remove") |> render_click()
+    click_chip_remove(view, "#{@stack}-value-v-northwind-remove")
     assert_patch(view) =~ "brand=northwind-sandbox"
     refute has_element?(view, "#{@stack}[data-chip-stack]")
     assert has_element?(view, @stack, "Northwind sandbox")
 
-    view |> element("#{@stack}-remove") |> render_click()
+    click_chip_remove(view, "#{@stack}-remove")
     refute assert_patch(view) =~ "brand="
     refute has_element?(view, @stack)
   end
@@ -50,7 +51,7 @@ defmodule ShadcnDaisyuiDemoWeb.ChipStacksLiveTest do
   test "the stack's × clears the whole filter, in one click", %{conn: conn} do
     {:ok, view, _html} = live(conn, @start)
 
-    view |> element("#{@stack}-remove") |> render_click()
+    click_chip_remove(view, "#{@stack}-remove")
     refute assert_patch(view) =~ "brand="
     refute has_element?(view, @stack)
     assert has_element?(view, "#stacks-chips-chip-v-status[data-chip-stack]")

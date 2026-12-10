@@ -363,7 +363,9 @@ def handle_event("dt:select", %{"id" => id} = p, socket),  # ticks: on the page,
   `more` while there is one), `dt:filter` (the toolbar form: `q`, each filter,
   `sort`), `dt:unfilter` `%{"key"}` (a chip's ×) or `%{"key", "value"}` (one value's
   × in a stack: `State.remove_value/4`, back to the filter's default with the last
-  value), `dt:reset`.
+  value), `dt:reset`. A chip's × runs its push with `JS.exec`, which
+  `Phoenix.LiveViewTest` skips: in a test, send the event
+  (`render_click(view, "dt:unfilter", %{"key" => "status"})`), not a click on the ×.
 - `State.run(rows, state, spec)` searches, filters and sorts in memory (small
   tables); a database-backed table does the same in its query. `State.chips/3`
   gives the toolbar's chips (`{key, label}` for one value, `{key, [{value, label}, …]}`
