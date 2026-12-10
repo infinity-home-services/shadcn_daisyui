@@ -76,6 +76,7 @@ How to *use* the semantic color tokens. The palette itself lives in the theme
 | Border | `border-border` (alias `border-base-300`) | `sdBorder` |
 | Chip | automatic: `--chip-background` (`badge-secondary` on `.chip` only) | - |
 | Form field fill | automatic: `--input-background` (light = transparent, dark = `input/30`) | - |
+| Empty checkbox / radio border | automatic: `--control-border` (foreground 55% into background, 3:1 on page, card and muted; fields keep `--input`) | - |
 | Outline button, active tab | automatic: `--outline-*`, `--tab-*` (light = `bg-background`, dark = `input/30` + `border-input`, same family as fields) | - |
 | Body text | inherits foreground | `sdForeground` |
 | Secondary text | `text-muted-foreground` | `sdMutedForeground` |

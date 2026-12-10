@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.1] - 2026-12-09
+
+An empty checkbox or radio has a border people can see, in light and dark.
+
+### Fixed
+
+- **Checkbox and radio border**: an empty `.checkbox` (an `<input>` or a drawn
+  `<span class="checkbox">`) and `.radio` drew their border in `--input`, a
+  text field's border, about 1.2:1 on white and as faint on a dark card. They
+  now draw it in a new token, `--control-border` (the foreground mixed 55% into
+  the background, restated per theme scope so a brand inherits it): at least
+  3:1 on the page, cards and muted or hovered rows (light about 5.3:1 on white
+  and 4.8:1 on muted, dark about 5.2:1 on the page and 3.9:1 on muted).
+  Ticked, mixed and checked boxes keep `--primary`, focus and disabled are
+  unchanged, and text fields keep `--input`. A brand can override
+  `--control-border`. A browser test measures it.
+
 ## [0.45.0] - 2026-12-08
 
 A chart can show a second measure as a line on a right-hand axis, styled

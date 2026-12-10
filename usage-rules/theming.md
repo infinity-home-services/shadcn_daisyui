@@ -45,6 +45,12 @@ Rules:
   out; a `*-dark` theme to its `--muted`, where the active tab has a border); it
   fills `.tabs-box` only (`<.tabs>`, `<.tab_nav>`, a list page's views). Keep the
   inactive tab text (`--tab-foreground`, foreground at 60%) at 4.5:1 on it.
+- An empty checkbox or radio draws its border in `--control-border` (foreground
+  55% into the background, in both modes), not the text field's `--input`: the
+  box is nothing but its border, so it keeps 3:1 on the page, cards and muted
+  rows. A brand theme inherits it; to tint it, override `--control-border` and
+  keep 3:1 against `--background`, `--card` and `--muted`. Ticked boxes stay
+  `--primary`.
 - Outline buttons and tab triggers derive their light/dark fills (`--outline-*`,
   `--tab-*`) from the bridge vars and the theme name (`*-dark`); a brand theme
   doesn't restate them.
