@@ -2116,6 +2116,81 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
   # ---------------------------------------------------------------------------
 
   @doc "The dialog page's \"Open from the server\" example."
+  @labels ~w(Bug Feature Design Docs Billing Urgent Blocked Follow-up Question Duplicate
+             Install Service Warranty Inspection Commercial Residential Parts Callback
+             Estimate Permit Training Safety Fleet Payroll)
+
+  @doc false
+  def dialog_scroll_example do
+    assigns = %{labels: Enum.with_index(@labels, 1)}
+
+    %{
+      title: "Scrollable content",
+      heex: ~S"""
+      <%!-- a long body scrolls between the header and the buttons, which stay put --%>
+      <.dialog id="manage-labels">
+        <:trigger><.button variant="outline">Manage labels</.button></:trigger>
+        <:title>Manage labels</:title>
+        <:description>Rename or remove the labels people pick on a task.</:description>
+        <.table_card id="labels" rows={@labels} grid="grid-cols-[minmax(0,1fr)_2rem]">
+          <:col :let={l} label="Label">{l.name}</:col>
+          <:col :let={l}>
+            <.dropdown_menu
+              id={"label-#{l.id}-menu"}
+              trigger_class="btn btn-ghost btn-square btn-sm"
+              chevron={false}
+              aria-label={"Actions for #{l.name}"}
+              align="end"
+              close_on_select
+            >
+              <:trigger><.icon name="hero-ellipsis-horizontal" class="size-4" /></:trigger>
+              <:item phx-click="rename_label" phx-value-id={l.id}>Rename</:item>
+              <:item phx-click="remove_label" phx-value-id={l.id} variant="destructive"
+                confirm={"Remove the #{l.name} label?"}>Remove</:item>
+            </.dropdown_menu>
+          </:col>
+        </.table_card>
+        <:actions>
+          <.button phx-click={hide_modal("manage-labels")}>Done</.button>
+        </:actions>
+      </.dialog>
+      """,
+      code:
+        code(~H"""
+        <.dialog id="manage-labels">
+          <:trigger><.button variant="outline">Manage labels</.button></:trigger>
+          <:title>Manage labels</:title>
+          <:description>Rename or remove the labels people pick on a task.</:description>
+          <.table_card
+            id="labels"
+            rows={@labels}
+            row_id={fn {_name, i} -> "label-#{i}" end}
+            grid="grid-cols-[minmax(0,1fr)_2rem]"
+          >
+            <:col :let={{name, _i}} label="Label">{name}</:col>
+            <:col :let={{name, i}}>
+              <.dropdown_menu
+                id={"label-#{i}-menu"}
+                trigger_class="btn btn-ghost btn-square btn-sm"
+                chevron={false}
+                aria-label={"Actions for #{name}"}
+                align="end"
+                close_on_select
+              >
+                <:trigger><.icon name="hero-ellipsis-horizontal" class="size-4" /></:trigger>
+                <:item>Rename</:item>
+                <:item variant="destructive" confirm={"Remove the #{name} label?"}>Remove</:item>
+              </.dropdown_menu>
+            </:col>
+          </.table_card>
+          <:actions>
+            <.button phx-click={hide_modal("manage-labels")}>Done</.button>
+          </:actions>
+        </.dialog>
+        """)
+    }
+  end
+
   def dialog_from_server_example do
     assigns = %{}
 

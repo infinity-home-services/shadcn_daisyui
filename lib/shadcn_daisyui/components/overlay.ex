@@ -109,6 +109,13 @@ defmodule ShadcnDaisyui.Components.Overlay do
         </:actions>
       </.dialog>
 
+  Like shadcn's dialog it keeps a margin above and below it (16px on phones,
+  32px from `sm`), and a tall one keeps its title and description at the top
+  and `:actions` at the bottom while only the body between them scrolls: a
+  1px line shows only while content is under the header or footer, as in a
+  sheet. Menus and pickers in the body float above the dialog and follow
+  their trigger as it scrolls.
+
   Clicking the backdrop closes it. Open from LiveView with
   `phx-click={show_modal("confirm")}`, or from the server with
   `push_show_modal/2` or `show` (see "Opening from the server"). A
@@ -139,15 +146,25 @@ defmodule ShadcnDaisyui.Components.Overlay do
     <span :if={@trigger != []} phx-click={show_modal(@id)}>
       {render_slot(@trigger)}
     </span>
-    <dialog id={@id} class={["modal", @class]} data-show={@show} phx-mounted={keep_open(@show)} {@rest}>
+    <dialog
+      id={@id}
+      class={["modal", @class]}
+      data-show={@show}
+      phx-mounted={keep_open_scrolled(@show)}
+      {@rest}
+    >
       <.close_action :if={@on_close} on_close={@on_close} />
-      <div class="modal-box space-y-2">
-        <h3 :if={@title != []} class="text-lg font-semibold">{render_slot(@title)}</h3>
-        <p :if={@description != []} class="text-sm text-muted-foreground">
-          {render_slot(@description)}
-        </p>
-        {render_slot(@inner_block)}
-        <div :if={@actions != []} class="modal-action">
+      <div class="modal-box dialog-box">
+        <div :if={@title != [] or @description != []} class="dialog-header space-y-2">
+          <h3 :if={@title != []} class="text-lg font-semibold">{render_slot(@title)}</h3>
+          <p :if={@description != []} class="text-sm text-muted-foreground">
+            {render_slot(@description)}
+          </p>
+        </div>
+        <div :if={!blank_slot?(@inner_block)} class="dialog-body">
+          <div class="space-y-2">{render_slot(@inner_block)}</div>
+        </div>
+        <div :if={@actions != []} class="modal-action dialog-footer">
           <div class="flex gap-3">{render_slot(@actions)}</div>
         </div>
       </div>
@@ -174,6 +191,9 @@ defmodule ShadcnDaisyui.Components.Overlay do
   described by `:description`, and a backdrop click doesn't close it: only
   Cancel, Esc (which cancels) or the action do. Focus lands on Cancel when it
   opens (the safe choice) and goes back to what opened it when it closes.
+  It keeps the dialog's margin above and below it, and anything in the inner
+  block that doesn't fit scrolls between the header and the buttons, which
+  stay on screen.
 
   The action renders as a button, or a link when it has `navigate`, `patch`
   or `href` (with `method` too), and takes whatever attributes you give it:
@@ -246,7 +266,7 @@ defmodule ShadcnDaisyui.Components.Overlay do
       aria-labelledby={"#{@id}-title"}
       aria-describedby={@description != [] && "#{@id}-description"}
       data-show={@show}
-      phx-mounted={keep_open(@show)}
+      phx-mounted={keep_open_scrolled(@show)}
       {@rest}
     >
       <.close_action :if={@on_close} on_close={@on_close} />
@@ -258,7 +278,9 @@ defmodule ShadcnDaisyui.Components.Overlay do
             {render_slot(@description)}
           </p>
         </div>
-        {render_slot(@inner_block)}
+        <div :if={!blank_slot?(@inner_block)} class="alert-dialog-body">
+          <div>{render_slot(@inner_block)}</div>
+        </div>
         <div class="alert-dialog-footer">
           <button type="button" class="btn btn-outline" data-alert-dialog-cancel autofocus>
             {@cancel}
@@ -1081,10 +1103,26 @@ defmodule ShadcnDaisyui.Components.Overlay do
   # The browser owns a <dialog>'s `open` attribute (showModal/close); without
   # this a LiveView patch would strip it and close an open dialog. `show`
   # opens it as it mounts; later flips of `data-show` are the package JS's.
+  # An inner block that is only the whitespace between named slots (a dialog
+  # of a title and buttons) renders no body, so it adds no spacing. Checked
+  # from the block's static text without rendering it; any expression in it
+  # counts as content.
+  defp blank_slot?(slot) do
+    Enum.all?(slot, fn
+      %{inner_block: fun} when is_function(fun, 2) -> blank_rendered?(fun.(nil, nil))
+      %{inner_block: rendered} -> blank_rendered?(rendered)
+    end)
+  end
+
+  defp blank_rendered?(%Phoenix.LiveView.Rendered{static: [text]}) when is_binary(text),
+    do: String.trim(text) == ""
+
+  defp blank_rendered?(_rendered), do: false
+
   defp keep_open(show), do: JS.ignore_attributes(["open"]) |> open_on_mount(show)
 
-  # Sheet / drawer: also keep the scroll-edge state the package JS sets on the
-  # dialog (`data-scroll-top` / `data-scroll-bottom`, see shadcn-daisyui.js).
+  # Sheet / drawer / dialog / alert dialog: also keep the scroll-edge state the
+  # package JS sets on the dialog (`data-scroll-top` / `data-scroll-bottom`, see shadcn-daisyui.js).
   defp keep_open_scrolled(show),
     do:
       JS.ignore_attributes(["open", "data-scroll-top", "data-scroll-bottom"])

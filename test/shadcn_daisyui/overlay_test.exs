@@ -78,7 +78,54 @@ defmodule ShadcnDaisyui.Components.OverlayTest do
       html = render(~H|<.dialog id="d">content</.dialog>|)
 
       refute html =~ "<h3"
+      refute html =~ "dialog-header"
       refute html =~ "modal-action"
+    end
+
+    test "header, scrolling body and footer, in that order; scroll edges survive patches" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.dialog id="labels">
+          <:title>Manage labels</:title>
+          <:description>Rename or remove labels.</:description>
+          <p id="rows">rows</p>
+          <:actions><button>Done</button></:actions>
+        </.dialog>
+        """)
+
+      assert html =~ ~s(<div class="modal-box dialog-box">)
+      assert html =~ ~s(<div class="dialog-header space-y-2">)
+
+      assert html =~
+               ~r{<div class="dialog-body">\s*<div class="space-y-2">\s*<p id="rows">rows</p>\s*</div>}
+
+      assert html =~ ~s(<div class="modal-action dialog-footer">)
+      assert :binary.match(html, "dialog-header") < :binary.match(html, "dialog-body")
+      assert :binary.match(html, "dialog-body") < :binary.match(html, "dialog-footer")
+      assert html =~ "data-scroll-top"
+      assert html =~ "data-scroll-bottom"
+    end
+
+    test "only whitespace between the slots: no body, so no extra space" do
+      assigns = %{text: "from an assign"}
+
+      html =
+        render(~H"""
+        <.dialog id="confirm">
+          <:title>Delete?</:title>
+          <:actions><button>Delete</button></:actions>
+        </.dialog>
+        """)
+
+      refute html =~ "dialog-body"
+      assert html =~ "dialog-footer"
+
+      # plain text or an expression is content
+      assert render(~H|<.dialog id="a"><:title>T</:title>one line</.dialog>|) =~ "dialog-body"
+      assert render(~H|<.dialog id="b"><:title>T</:title>{@text}</.dialog>|) =~ "from an assign"
+      assert render(~H|<.dialog id="b"><:title>T</:title>{@text}</.dialog>|) =~ "dialog-body"
     end
   end
 

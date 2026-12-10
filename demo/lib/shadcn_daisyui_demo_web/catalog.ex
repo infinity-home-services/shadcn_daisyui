@@ -1467,9 +1467,18 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
             },
             %{
               part: "Title / Description",
-              description: "Heading and supporting text at the top of the box."
+              description: "Heading and supporting text at the top of the box; stays put."
             },
-            %{part: "Actions", description: "Trailing button row; cancel uses method=\"dialog\"."}
+            %{
+              part: "Body",
+              description:
+                "Everything between the header and the buttons; the only part that scrolls. A 1px line shows while content is under the header or the buttons."
+            },
+            %{
+              part: "Actions",
+              description:
+                "Trailing button row at the bottom of the box; stays put. Cancel uses method=\"dialog\"."
+            }
           ],
           measurements: [
             %{property: "Box radius", value: "var(--radius-lg)"},
@@ -1477,6 +1486,11 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
             %{
               property: "Max width",
               value: "near-full-width on compact; the component caps it otherwise"
+            },
+            %{
+              property: "Max height",
+              value:
+                "100dvh - 2rem on phones, 100dvh - 4rem from sm: never touches the window's top or bottom"
             },
             %{property: "Backdrop", value: "dimmed scrim; enter/exit animation is preserved"}
           ],
@@ -1550,7 +1564,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
         },
         ios_status: :partial,
         notes:
-          "Open it from the browser when a button opens it (the :trigger slot or phx-click={show_modal(id)}, no round trip), and from the server when the server makes the decision (unsaved changes, a step that needs the server first): push_show_modal(socket, id) / push_hide_modal(socket, id) in an event handler, or show={@assign} with on_close (an event run when the person closes it, so the assign turns false again). Closing from the server doesn't run on_close.",
+          "It keeps a margin above and below it (16px on phones, 32px from sm). A tall one keeps its title, description and buttons on screen and scrolls only the body between them, like a sheet; menus and pickers in the body float above the dialog and follow their trigger as it scrolls. Open it from the browser when a button opens it (the :trigger slot or phx-click={show_modal(id)}, no round trip), and from the server when the server makes the decision (unsaved changes, a step that needs the server first): push_show_modal(socket, id) / push_hide_modal(socket, id) in an event handler, or show={@assign} with on_close (an event run when the person closes it, so the assign turns false again). Closing from the server doesn't run on_close.",
         examples: [
           %{
             title: "Default",
@@ -1570,12 +1584,14 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
             code: ~S"""
             <button class="btn btn-primary" commandfor="dialog_demo" command="show-modal">Open dialog</button>
             <dialog id="dialog_demo" class="modal">
-              <div class="modal-box space-y-2">
-                <h3 class="text-lg font-semibold">Are you absolutely sure?</h3>
-                <p class="text-sm text-muted-foreground">
-                  This action cannot be undone. This will permanently delete your account.
-                </p>
-                <div class="modal-action">
+              <div class="modal-box dialog-box">
+                <div class="dialog-header space-y-2">
+                  <h3 class="text-lg font-semibold">Are you absolutely sure?</h3>
+                  <p class="text-sm text-muted-foreground">
+                    This action cannot be undone. This will permanently delete your account.
+                  </p>
+                </div>
+                <div class="modal-action dialog-footer">
                   <form method="dialog" class="flex gap-3">
                     <button class="btn btn-outline">Cancel</button>
                     <button class="btn btn-error">Delete</button>
@@ -1586,6 +1602,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
             </dialog>
             """
           },
+          DataPages.dialog_scroll_example(),
           DataPages.dialog_from_server_example()
         ]
       },

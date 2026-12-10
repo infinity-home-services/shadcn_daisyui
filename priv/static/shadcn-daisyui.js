@@ -280,16 +280,17 @@ function initPageBack(el) {
   return el.__sdPageBack
 }
 
-// Sheet / drawer scroll edges: while content is scrolled under the header or
-// footer, the dialog gets data-scroll-top / data-scroll-bottom and the theme
-// draws a 1px line there. Bodies are found when their dialog opens (focus moves
+// Sheet / drawer / dialog / alert dialog scroll edges: while content is
+// scrolled under the header or footer, the <dialog> gets data-scroll-top /
+// data-scroll-bottom and the theme draws a 1px line there. Bodies are found when their dialog opens (focus moves
 // into it on showModal, whichever way it was opened) and then watched with a
 // ResizeObserver - on the body (open, viewport) and its content wrapper (a
 // LiveView patch that grows or shrinks it) - plus one capturing scroll listener.
 // The components keep both attributes across patches (JS.ignore_attributes).
-const OVERLAY_BODY = ":scope > .sheet-body, :scope > .drawer-body"
+const OVERLAY_BODY = ":scope > .sheet-body, :scope > .drawer-body, :scope > .modal-box > .dialog-body, :scope > .modal-box > .alert-dialog-body"
+const SCROLL_BODY = ".sheet-body, .drawer-body, .dialog-body, .alert-dialog-body"
 function syncScrollEdges(body) {
-  const d = body.parentElement
+  const d = body.closest("dialog")
   if (!d) return
   const top = body.scrollTop > 0.5
   const bottom = body.scrollHeight - body.clientHeight - body.scrollTop > 1
@@ -302,7 +303,7 @@ if (typeof window !== "undefined" && !window.__shadcnScrollEdges) {
   const ro = typeof ResizeObserver !== "undefined"
     ? new ResizeObserver((entries) => {
         for (const e of entries) {
-          const body = e.target.matches(".sheet-body, .drawer-body") ? e.target : e.target.parentElement
+          const body = e.target.matches(SCROLL_BODY) ? e.target : e.target.parentElement
           if (body) syncScrollEdges(body)
         }
       })
@@ -316,14 +317,14 @@ if (typeof window !== "undefined" && !window.__shadcnScrollEdges) {
     const content = body.firstElementChild
     if (content && !watched.has(content)) { watched.add(content); ro.observe(content) }
   }
-  const dialogOf = (el) => el instanceof Element && el.closest("dialog.sheet, dialog.drawer-bottom")
+  const dialogOf = (el) => el instanceof Element && el.closest("dialog.sheet, dialog.drawer-bottom, dialog.modal")
   document.addEventListener("focusin", (e) => watch(dialogOf(e.target)))
   document.addEventListener("toggle", (e) => watch(dialogOf(e.target)), true)
   window.addEventListener("shadcn:show-modal", (e) => watch(dialogOf(e.target)))
   window.addEventListener("shadcn:show-dialog", (e) => watch(dialogOf(e.target)))
   document.addEventListener("scroll", (e) => {
     const t = e.target
-    if (t instanceof Element && t.matches(".sheet-body, .drawer-body")) syncScrollEdges(t)
+    if (t instanceof Element && t.matches(SCROLL_BODY)) syncScrollEdges(t)
   }, { capture: true, passive: true })
 }
 
@@ -3411,7 +3412,10 @@ function fitRow({ widths, avail, gap, moreW, moreAlways, pinned }) {
 
 // Is any of `el` on screen: inside the window and every ancestor that clips it
 // (a scrolling table body), and not under something else in its own layer (a
-// sticky table header; a toast or a modal above it doesn't count)?
+// sticky table header; a toast or a modal above it doesn't count)? A hit on
+// one of its own ancestors counts as on screen: hit-testing skips an element
+// with pointer-events: none, and daisyUI gives an open dropdown's trigger
+// that, so the hit lands on the .dropdown around it.
 function inView(el) {
   const r = el.getBoundingClientRect()
   let top = Math.max(r.top, 0)
@@ -3430,7 +3434,7 @@ function inView(el) {
   if (bottom <= top || right <= left) return false
   const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2)
   const layer = (n) => n.closest("dialog[open], :popover-open")
-  return !hit || el.contains(hit) || layer(hit) !== layer(el)
+  return !hit || el.contains(hit) || hit.contains(el) || layer(hit) !== layer(el)
 }
 
 // A picker's panel (select, combobox, date / range / time picker) floats in

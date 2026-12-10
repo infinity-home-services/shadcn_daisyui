@@ -733,6 +733,58 @@
     color: var(--popover-foreground);
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), var(--shadow-lg);   /* ring-1 ring-foreground/10 shadow-lg */
   }
+  /* A centred modal never touches the window's top or bottom: 16px above and
+     below on phones (the alert dialog's side margin), 32px from sm. daisyUI's
+     .modal-box keeps max-height: 100vh; its placed modals (top / bottom /
+     start / end) keep their own. */
+  .modal:not(.modal-top, .modal-bottom, .modal-start, .modal-end) > .modal-box {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+  }
+  @media (width >= 40rem) {
+    .modal:not(.modal-top, .modal-bottom, .modal-start, .modal-end) > .modal-box {
+      max-height: calc(100vh - 4rem);
+      max-height: calc(100dvh - 4rem);
+    }
+  }
+  /* <.dialog>: the header (title, description) stays at the top and the
+     footer (.modal-action) at the bottom; only the body between them scrolls,
+     like a sheet's. The 1px lines between them show only while content is
+     under the header / footer (data-scroll-top / data-scroll-bottom on the
+     <dialog>, set by shadcn-daisyui.js). Spacing matches the old single box:
+     24px padding, 8px under the description, 24px above the buttons (each
+     transparent border's 1px taken off a padding).
+
+       <div class="modal-box dialog-box">
+         <div class="dialog-header">title, description</div>
+         <div class="dialog-body"><div>…scrolls…</div></div>
+         <div class="modal-action dialog-footer">…buttons…</div>
+       </div>
+
+     If even the header and footer don't fit (a phone on its side), the box
+     itself scrolls, as before. */
+  .dialog-box { display: flex; flex-direction: column; padding: 0; }
+  .dialog-header { flex: none; padding: 1.5rem 1.5rem calc(0.5rem - 1px); }
+  .dialog-header:last-child { padding-bottom: 1.5rem; }
+  .dialog-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 1.5rem calc(0.75rem - 1px);
+    border-block: 1px solid transparent;
+  }
+  .dialog-body:first-child { padding-top: calc(1.5rem - 1px); }
+  .dialog-body:last-child { padding-bottom: calc(1.5rem - 1px); }
+  .modal-action.dialog-footer { flex: none; margin: 0; padding: 0.75rem 1.5rem 1.5rem; }
+  .dialog-header + .dialog-footer { padding-top: calc(1rem + 1px); }
+  .dialog-footer:first-child { padding-top: 1.5rem; }
+  dialog[data-scroll-top] > .modal-box > :is(.dialog-body, .alert-dialog-body):not(:first-child) {
+    border-top-color: var(--border-color);
+  }
+  dialog[data-scroll-bottom] > .modal-box > :is(.dialog-body, .alert-dialog-body):not(:last-child) {
+    border-bottom-color: var(--border-color);
+  }
   /* one backdrop for every modal surface: shadcn/ui's bg-black/50 (daisyUI
      ships 0.4 on .modal; the <dialog> ::backdrop rules below use the same value) */
   .modal:is([open], .modal-open, :target),
@@ -755,6 +807,18 @@
     padding: 1.5rem;
   }
   .alert-dialog-sm > .modal-box { max-width: 20rem; }
+  /* anything in the inner block scrolls between the header and the buttons
+     (a 1px line while content is under either, as in <.dialog>); the
+     negative margin keeps the transparent borders out of the 16px gaps */
+  .alert-dialog > .modal-box:has(> .alert-dialog-body) { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .alert-dialog-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-block: -1px;
+    border-block: 1px solid transparent;
+  }
+  .alert-dialog-body > div { display: grid; gap: 1rem; }
   .alert-dialog-header {
     display: grid;
     grid-template-rows: auto 1fr;
