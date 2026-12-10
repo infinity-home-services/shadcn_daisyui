@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 A dialog keeps a margin above and below it, its header and buttons stay on
 screen while only its body scrolls, and a ⋯ menu inside a dialog stays open
-on the first click.
+on the first click and runs the item you choose.
 
 ### Fixed
 
@@ -35,6 +35,13 @@ on the first click.
   ignore the pointer while the menu is open. The menu now stays open, follows
   its trigger as the dialog's body scrolls and still closes once the trigger
   scrolls out of view.
+- **Choosing an item in a dialog's ⋯ menu**: pressing an item moved focus
+  from the trigger to the menu, and for that moment daisyUI's rule hid the
+  menu (it shows only while focus is inside), so focus went to the page, the
+  menu vanished and the click landed on what was behind it: the item's
+  `phx-click` never ran. A dropdown's content open above a dialog now shows
+  until the package closes it, so the click runs, and `close_on_select`
+  closes the menu after.
 
 ## [0.46.0] - 2026-12-10
 
