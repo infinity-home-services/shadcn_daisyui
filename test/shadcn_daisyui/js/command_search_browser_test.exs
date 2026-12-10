@@ -248,6 +248,27 @@ defmodule ShadcnDaisyui.JS.CommandSearchBrowserTest do
     key("people", "ArrowUp")
     const a3 = activeId("people")
     r.arrows = [a1, a2, a3]
+    // the active row is highlighted by the theme alone (no Tailwind utility):
+    // the accent fill and text, every other row unfilled
+    const accent = (() => {
+      const probe = document.createElement("div")
+      probe.style.cssText = "background-color: var(--accent); color: var(--accent-foreground)"
+      $("people").appendChild(probe)
+      const c = getComputedStyle(probe)
+      const out = { bg: c.backgroundColor, fg: c.color }
+      probe.remove()
+      return out
+    })()
+    const rowsOf = (id) => [...$(id).querySelectorAll("[data-command-item]")]
+    r.highlight = rowsOf("people").map((it) => {
+      const c = getComputedStyle(it)
+      return {
+        id: it.id,
+        selected: it.getAttribute("aria-selected"),
+        accent_bg: c.backgroundColor === accent.bg,
+        accent_fg: c.color === accent.fg,
+      }
+    })
 
     // the same answer re-rendered keeps the active row
     patch("people", "ans-pat")
@@ -459,6 +480,15 @@ defmodule ShadcnDaisyui.JS.CommandSearchBrowserTest do
 
   test "arrow keys skip a disabled row and wrap", %{r: r} do
     assert r["arrows"] == ["person-3", "person-1", "person-3"]
+  end
+
+  test "the active row has the accent highlight from the theme alone", %{r: r} do
+    active = Enum.filter(r["highlight"], & &1["accent_bg"])
+    assert [%{"id" => "person-3", "selected" => "true", "accent_fg" => true}] = active
+
+    assert Enum.all?(r["highlight"], fn row ->
+             row["accent_bg"] == (row["selected"] == "true")
+           end)
   end
 
   test "re-rendering the same answer keeps the active row", %{r: r} do

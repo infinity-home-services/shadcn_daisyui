@@ -8,6 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.3] - 2026-12-10
+
+The command palette highlights the row the arrow keys are on, in apps as in
+the docs, and a test keeps the JS from using classes apps don't have.
+
+### Fixed
+
+- **Command palette highlight**: `<.command>` (the search included) marked
+  the row the arrow keys are on with `bg-accent text-accent-foreground`,
+  Tailwind utilities written only in `shadcn-daisyui.js`. Apps only generate
+  utilities found in the package's `lib`, which never uses `bg-accent`, so in
+  an app that didn't use it itself the active row had no fill: only the row
+  under the mouse showed. The row now gets `.is-active`, the theme's own
+  highlight (as `<.command_menu>` already did), with `aria-selected` as
+  before. A browser test checks the fill with the theme alone.
+- **Old data table showcase**: the `[data-datatable]` markup the docs showed
+  before 0.22.0 got its filter's separator line and its right-aligned,
+  tabular amounts from utilities in the JS; they're the theme's
+  `.dt-facet-separator` and `.dt-amount` now. It looks exactly as it did in
+  the docs.
+
+### Changed
+
+- The calendar no longer puts the unused `cal-month` class on each month
+  (added in 0.45.2, never styled).
+- A test (`js_classes_test.exs`) fails when the JS sets a class that is
+  neither a theme rule nor mentioned in `lib`, the cause of this fix and of
+  0.45.2's.
+
 ## [0.45.2] - 2026-12-10
 
 A calendar's month arrows sit beside the month again in apps, not above it
