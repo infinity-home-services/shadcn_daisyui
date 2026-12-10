@@ -945,7 +945,12 @@ defmodule ShadcnDaisyui.Components.Display do
 
   slot :chip, required: true do
     attr(:value, :any, doc: "identifies the chip in the chip-remove event")
-    attr(:on_remove, :any, doc: "phx-click for the remove button: an event name or a JS command")
+
+    attr(:on_remove, :any,
+      doc:
+        "what the remove button runs: an event name or a JS command (run from the chip's label, so a push carries only its own value)"
+    )
+
     attr(:remove_label, :string, doc: "accessible name of the remove button")
     attr(:removable, :boolean, doc: "false hides the remove button")
 
@@ -1080,7 +1085,11 @@ defmodule ShadcnDaisyui.Components.Display do
       phx-remove={chip_exit()}
       {@rest}
     >
-      <span id={"#{@id}-label"} class="chip-label">{if @only, do: @only.label, else: render_slot(@chip)}</span>
+      <span
+        id={"#{@id}-label"}
+        class="chip-label"
+        data-chip-on-remove={remove_command(@chip[:on_remove] || (@only && @only[:on_remove]))}
+      >{if @only, do: @only.label, else: render_slot(@chip)}</span>
       <button
         :if={@chip[:removable] != false && (@only || %{})[:removable] != false}
         type="button"
@@ -1088,7 +1097,7 @@ defmodule ShadcnDaisyui.Components.Display do
         class="chip-remove"
         aria-label={@chip[:remove_label] || "Remove"}
         aria-labelledby={!@chip[:remove_label] && "#{@id}-remove #{@id}-label"}
-        phx-click={@chip[:on_remove] || (@only && @only[:on_remove])}
+        phx-click={remove_click(@chip[:on_remove] || (@only && @only[:on_remove]), "#{@id}-label")}
         data-chip-remove
       >
         <span class="hero-x-mark size-3" aria-hidden="true"></span>
@@ -1131,7 +1140,7 @@ defmodule ShadcnDaisyui.Components.Display do
         >
           <span class="chip-label chip-stack-name" aria-hidden="true" data-chip-stack-name>{hd(@chip.items).label}</span>
           <span class="chip-stack-count" aria-hidden="true" data-chip-stack-count>+{@count - 1}</span>
-          <span class="sr-only"><span id={"#{@id}-name"}>{slot_text(render_slot(@chip))}</span>: <span data-chip-stack-values>{Enum.map_join(@chip.items, ", ", & &1.label)}</span></span>
+          <span class="sr-only"><span id={"#{@id}-name"} data-chip-on-remove={remove_command(@chip[:on_remove])}>{slot_text(render_slot(@chip))}</span>: <span data-chip-stack-values>{Enum.map_join(@chip.items, ", ", & &1.label)}</span></span>
         </button>
         <button
           :if={@chip[:removable] != false}
@@ -1140,7 +1149,7 @@ defmodule ShadcnDaisyui.Components.Display do
           class="chip-remove"
           aria-label={@chip[:remove_label] || "Remove"}
           aria-labelledby={!@chip[:remove_label] && "#{@id}-remove #{@id}-name"}
-          phx-click={@chip[:on_remove]}
+          phx-click={remove_click(@chip[:on_remove], "#{@id}-name")}
           data-chip-remove
         >
           <span class="hero-x-mark size-3" aria-hidden="true"></span>
@@ -1191,7 +1200,7 @@ defmodule ShadcnDaisyui.Components.Display do
       data-chip-value
       {@rest}
     >
-      <span id={"#{@id}-label"} class="chip-label">{@item.label}</span>
+      <span id={"#{@id}-label"} class="chip-label" data-chip-on-remove={remove_command(@item[:on_remove])}>{@item.label}</span>
       <button
         :if={@item[:removable] != false}
         type="button"
@@ -1199,7 +1208,7 @@ defmodule ShadcnDaisyui.Components.Display do
         class="chip-remove"
         aria-label={@item[:remove_label] || "Remove"}
         aria-labelledby={!@item[:remove_label] && "#{@id}-remove #{@id}-label"}
-        phx-click={@item[:on_remove]}
+        phx-click={remove_click(@item[:on_remove], "#{@id}-label")}
         data-chip-remove
       >
         <span class="hero-x-mark size-3" aria-hidden="true"></span>
@@ -1207,6 +1216,18 @@ defmodule ShadcnDaisyui.Components.Display do
     </li>
     """
   end
+
+  # A × runs its on_remove from the chip's label, not from the button itself:
+  # LiveView adds a clicked button's own `value` ("") to every push it sends,
+  # so on_remove's payload reached the server with a stray "value" => "" (a
+  # toolbar chip's `%{"key" => key}` read as one value of a stack). A span has
+  # no value, so the push carries exactly what on_remove says. An event name
+  # becomes JS.push(name), as phx-click would have sent it.
+  defp remove_click(nil, _label_id), do: nil
+  defp remove_click(_on_remove, label_id), do: JS.exec("data-chip-on-remove", to: "#" <> label_id)
+
+  defp remove_command(name) when is_binary(name), do: JS.push(name)
+  defp remove_command(js), do: js
 
   # ----------------------------------------------------------------------------
   # Reveal

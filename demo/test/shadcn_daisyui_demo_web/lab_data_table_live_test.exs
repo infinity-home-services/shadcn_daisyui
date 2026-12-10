@@ -8,6 +8,7 @@ defmodule ShadcnDaisyuiDemoWeb.LabDataTableLiveTest do
   use ShadcnDaisyuiDemoWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
+  import ShadcnDaisyuiDemoWeb.ChipRemove
 
   defp rows(view),
     do:
@@ -33,9 +34,7 @@ defmodule ShadcnDaisyuiDemoWeb.LabDataTableLiveTest do
       # +N's panel opens in the top layer, so the cell doesn't clip it
       assert has_element?(view, ~s(#order-239-tags-overflow[popover="manual"]))
 
-      view
-      |> element(~s(#order-239-tags-overflow [aria-label="Remove Rush"]))
-      |> render_click()
+      click_chip_remove(view, ~s(#order-239-tags-overflow [aria-label="Remove Rush"]))
 
       refute has_element?(view, ~s(#order-239-tags [aria-label="Remove Rush"]))
       assert has_element?(view, ~s(#order-239-tags [aria-label="Remove Fragile"]))
