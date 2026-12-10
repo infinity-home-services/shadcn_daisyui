@@ -255,12 +255,16 @@ defmodule ShadcnDaisyui.Components.AlertDialogTest do
       assert :binary.match(html, "alert-dialog-media") < :binary.match(html, ~s(id="share-title"))
       assert :binary.match(html, ~s(id="share-description")) < :binary.match(html, ~s(id="more"))
       assert :binary.match(html, ~s(id="more")) < :binary.match(html, "alert-dialog-footer")
+      # extra content scrolls between the header and the buttons
+      assert html =~ ~r{<div class="alert-dialog-body">\s*<div>\s*<p id="more">}
       assert html =~ ~s(<div id="share-toasts" data-toast-host phx-update="ignore"></div>)
 
-      refute render(
-               ~H|<.alert_dialog id="x"><:title>T</:title><:action>Go</:action></.alert_dialog>|
-             ) =~
-               "alert-dialog-sm"
+      bare =
+        render(~H|<.alert_dialog id="x"><:title>T</:title><:action>Go</:action></.alert_dialog>|)
+
+      refute bare =~ "alert-dialog-sm"
+      # nothing between the header and the buttons: no body (no extra 16px gap)
+      refute bare =~ "alert-dialog-body"
     end
 
     test "global attributes go on the dialog" do

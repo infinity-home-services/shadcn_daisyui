@@ -8,6 +8,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.1] - 2026-12-10
+
+A dialog keeps a margin above and below it, its header and buttons stay on
+screen while only its body scrolls, and a ⋯ menu inside a dialog stays open
+on the first click and runs the item you choose.
+
+### Fixed
+
+- **Dialogs keep a margin and their header and footer**: a tall `<.dialog>`
+  ran from the window's top edge to its bottom edge, and the whole box
+  scrolled, title and buttons included. A dialog now keeps a margin above and
+  below it (16px on phones, the alert dialog's side margin; 32px from `sm`),
+  its title and description stay at the top and `<:actions>` at the bottom,
+  and only the body between them scrolls, with a 1px line while content is
+  under the header or footer, as in a sheet. The buttons have 12px under
+  them, as between the line and them (24px before), so every dialog's footer
+  is 12px shorter; everything else in a short dialog lays out as before. `<.alert_dialog>` keeps the same margin, and anything in its
+  inner block scrolls between the header and the buttons. The raw recipe is
+  `.modal-box.dialog-box` with `.dialog-header`, `.dialog-body` and
+  `.modal-action.dialog-footer`; a plain centred `.modal-box` keeps the
+  margin too.
+- **A ⋯ menu in a dialog stays open**: a `<.dropdown_menu>` inside a dialog
+  closed the moment it opened on a first click, because the check for its
+  trigger scrolling out of view hit-tested the trigger, which daisyUI makes
+  ignore the pointer while the menu is open. The menu now stays open, follows
+  its trigger as the dialog's body scrolls and still closes once the trigger
+  scrolls out of view.
+- **Choosing an item in a dialog's ⋯ menu**: pressing an item moved focus
+  from the trigger to the menu, and for that moment daisyUI's rule hid the
+  menu (it shows only while focus is inside), so focus went to the page, the
+  menu vanished and the click landed on what was behind it: the item's
+  `phx-click` never ran. A dropdown's content open above a dialog now shows
+  until the package closes it, so the click runs, and `close_on_select`
+  closes the menu after.
+
 ## [0.46.0] - 2026-12-10
 
 A combobox or select can end its list with an action row, such as Manage

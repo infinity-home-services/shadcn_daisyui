@@ -56,6 +56,8 @@ defmodule ShadcnDaisyui.JS.PickerInDialogBrowserTest do
     .dropdown { position: relative; display: inline-block; }
     .dropdown-content { position: absolute; }
     .dropdown:not(:focus-within) .dropdown-content { display: none; }
+    /* daisyUI: an open dropdown's trigger takes no pointer events */
+    .dropdown:focus-within > [tabindex]:first-child { pointer-events: none; }
   }
   @layer utilities {
     .absolute { position: absolute; } .relative { position: relative; } .hidden { display: none; }
@@ -113,6 +115,11 @@ defmodule ShadcnDaisyui.JS.PickerInDialogBrowserTest do
       <.select id="mid" name="mid" full_width placeholder="Pick">
         <:option :for={b <- @boards} value={b}>{b}</:option>
       </.select>
+      <.dropdown_menu id="row-menu" align="end" class="w-56" trigger_class="btn">
+        <:trigger>⋯</:trigger>
+        <:item>Rename</:item>
+        <:item>Delete</:item>
+      </.dropdown_menu>
       <div style="height: 900px"></div>
     </.dialog>
     <div style="position: fixed; bottom: 16px; left: 24px; width: 240px">
@@ -264,6 +271,10 @@ defmodule ShadcnDaisyui.JS.PickerInDialogBrowserTest do
     const content = dd.querySelector(".dropdown-content")
     ddTrigger.focus()
     await frames()
+    // the trigger's hover transition ends after it opened (a first click
+    // with the pointer coming from elsewhere): the menu stays open
+    ddTrigger.dispatchEvent(new Event("transitionend", { bubbles: true }))
+    await frames()
     r.dropdown = {
       open: content.matches(":popover-open"),
       boxScrolls: b.scrollHeight > b.clientHeight,
@@ -290,7 +301,7 @@ defmodule ShadcnDaisyui.JS.PickerInDialogBrowserTest do
     // a tall dialog: the list follows its trigger as the box scrolls
     $("tall").showModal()
     await frames()
-    const tb = mbox("tall")
+    const tb = $("tall").querySelector(".dialog-body")
     click(trig("mid"))
     await frames()
     const pm = panel("mid")
@@ -308,6 +319,26 @@ defmodule ShadcnDaisyui.JS.PickerInDialogBrowserTest do
     tb.dispatchEvent(new Event("scroll"))
     await frames()
     r.scrolledAway = { open: isOpen(pm) }
+    // a ⋯ menu in the scrolling body: open through a transition and a small
+    // scroll, closed once its trigger scrolls out of the body
+    tb.scrollTop = 0
+    tb.dispatchEvent(new Event("scroll"))
+    await frames()
+    const rm = $("row-menu"), rmTrigger = rm.firstElementChild, rmContent = rm.querySelector(".dropdown-content")
+    rmTrigger.focus()
+    await frames()
+    rmTrigger.dispatchEvent(new Event("transitionend", { bubbles: true }))
+    await frames()
+    const rmOpen = rmContent.matches(":popover-open")
+    const rmBefore = box(rmContent).top
+    tb.scrollTop = 40
+    tb.dispatchEvent(new Event("scroll"))
+    await frames()
+    r.rowMenu = { open: rmOpen, still: rmContent.matches(":popover-open"), moved: Math.round(rmBefore - box(rmContent).top) }
+    tb.scrollTop = 1200
+    tb.dispatchEvent(new Event("scroll"))
+    await frames()
+    r.rowMenu.scrolledAway = rmContent.matches(":popover-open")
     $("tall").close()
     await frames()
 
@@ -407,6 +438,16 @@ defmodule ShadcnDaisyui.JS.PickerInDialogBrowserTest do
        %{r: r} do
     assert r["follow"] == %{"open" => true, "moved" => 40, "gap" => 4}
     assert r["scrolledAway"] == %{"open" => false}
+  end
+
+  test "a dropdown menu in a scrolling dialog body stays open, follows, and closes once gone",
+       %{r: r} do
+    assert r["rowMenu"] == %{
+             "open" => true,
+             "still" => true,
+             "moved" => 40,
+             "scrolledAway" => false
+           }
   end
 
   test "near the window's bottom it opens above; near its right edge it stays inside", %{r: r} do

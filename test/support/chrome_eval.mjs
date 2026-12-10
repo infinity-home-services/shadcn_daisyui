@@ -6,6 +6,11 @@
 //
 // --allow-file-access-from-files lets a page import ES modules from file://
 // (the chart kit's entry imports its vendored Chart.js by relative path).
+//
+// A page can ask for a real mouse click (pointer, focus and click events as a
+// person's, which dispatchEvent can't give):
+//
+//   await new Promise((r) => { window.__cdpClicked = r; __cdpClick(JSON.stringify({ x, y })) })
 import { spawn } from "node:child_process"
 import { pathToFileURL } from "node:url"
 
@@ -31,6 +36,10 @@ fromChrome.on("data", (chunk) => {
   while ((i = buf.indexOf("\0")) >= 0) {
     const msg = JSON.parse(buf.slice(0, i))
     buf = buf.slice(i + 1)
+    if (msg.method === "Runtime.bindingCalled" && msg.params.name === "__cdpClick") {
+      realClick(msg.sessionId, JSON.parse(msg.params.payload))
+      continue
+    }
     const p = msg.id && pending.get(msg.id)
     if (!p) continue
     pending.delete(msg.id)
@@ -38,10 +47,24 @@ fromChrome.on("data", (chunk) => {
   }
 })
 
+async function realClick(sessionId, { x, y }) {
+  const mouse = (type, extra = {}) =>
+    send("Input.dispatchMouseEvent", { type, x, y, button: "left", ...extra }, sessionId)
+  try {
+    await mouse("mouseMoved", { button: "none" })
+    await mouse("mousePressed", { clickCount: 1, buttons: 1 })
+    await mouse("mouseReleased", { clickCount: 1 })
+  } finally {
+    await send("Runtime.evaluate", { expression: "window.__cdpClicked && window.__cdpClicked()" }, sessionId).catch(() => {})
+  }
+}
+
 const timer = setTimeout(() => { console.error("timed out"); proc.kill("SIGKILL"); process.exit(2) }, 60000)
 try {
   const { targetId } = await send("Target.createTarget", { url: "about:blank" })
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true })
+  await send("Runtime.enable", {}, sessionId)
+  await send("Runtime.addBinding", { name: "__cdpClick" }, sessionId)
   await send("Page.navigate", { url: pathToFileURL(page).href }, sessionId)
   const evaluate = () => send("Runtime.evaluate", {
     expression: `new Promise((r) => { const t = () => window.__result ? r(window.__result) : setTimeout(t, 20); t() })`,
