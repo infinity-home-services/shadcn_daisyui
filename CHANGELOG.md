@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-10
+
+A combobox or select can end its list with an action row, such as Manage
+labels opening a dialog: pinned below the options, reached by the arrow keys,
+a button to screen readers, and it never changes the value.
+
+### Added
+
+- **Action row on a combobox or select**: `<:action>` ends the list with a
+  row that runs an action instead of choosing a value, such as Manage labels
+  opening a dialog (`<:action icon="hero-cog-6-tooth"
+  phx-click={show_modal("manage-labels")}>Manage labels</:action>`). It sits
+  under a line below the options and the Clear row, like shadcn's command
+  footer, and stays while the person searches or scrolls the list. The arrow
+  keys reach it after the last option and Enter runs it; screen readers hear
+  a button, not an option; on touch it's 44px like the other rows. Choosing
+  it closes the list, returns focus to the trigger and runs its `phx-click`
+  (an event or a `JS`, with `values` and `phx-target`); the value never
+  changes. `disabled` switches it off, and a dead view opens a dialog with
+  `commandfor` + `command="show-modal"`. Pickers without it render as before.
+
 ## [0.45.3] - 2026-12-10
 
 The command palette highlights the row the arrow keys are on, in apps as in

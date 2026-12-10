@@ -2829,7 +2829,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
         },
         hook: true,
         notes:
-          "Form-bind with field={@form[:x]} (or name + value); phx-change fires on each pick, and the search box never triggers it. Add multiple for checkbox rows with counts and Clear (the faceted filter) - see Multi Select. Add create to let people add a value the list lacks: text no option label matches exactly (case and spaces ignored) shows a last Add \"…\" row (create_label, create_max default 80). Choosing it selects and posts the trimmed text; on_create also pushes %{\"id\" => id, \"value\" => text} so the app can save the option and re-render the slots.",
+          "Form-bind with field={@form[:x]} (or name + value); phx-change fires on each pick, and the search box never triggers it. Add multiple for checkbox rows with counts and Clear (the faceted filter) - see Multi Select. Add create to let people add a value the list lacks: text no option label matches exactly (case and spaces ignored) shows a last Add \"…\" row (create_label, create_max default 80). Choosing it selects and posts the trimmed text; on_create also pushes %{\"id\" => id, \"value\" => text} so the app can save the option and re-render the slots. <:action icon phx-click> ends the list with a pinned row that runs an action instead of choosing a value (Manage labels opening a dialog) - see Multi Select.",
         examples: [
           %{
             title: "Default",

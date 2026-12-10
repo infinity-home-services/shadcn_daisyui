@@ -1555,6 +1555,12 @@ function initDock(scope) {
   // surrounding spaces ignored. Values added that way get a row of their own
   // (`data-created`), re-inserted after each patch until the server renders a
   // real option for them. `hook` (LiveView) pushes `data-on-create`.
+  //
+  // Action rows (`<:action>`, `[data-<p>-action]`): buttons pinned below the
+  // list, outside the listbox (a screen reader hears a button). The arrow keys
+  // reach them after the last option, whatever the search; choosing one
+  // closes the list, focuses the trigger and lets the click run on (its
+  // phx-click / invoker command). Enter clicks it. The value never changes.
   function initPicker(root, p, hook) {
     // a page that runs initShadcnDaisyui() before LiveView mounts the hook
     // already has a picker here: hand it the hook so on_create still pushes
@@ -1575,8 +1581,14 @@ function initDock(scope) {
     const createLabel = root.dataset.createLabel || 'Add "%{value}"'
     const CREATE = "\u0000create" // activeValue of the Add row
     const createRow = () => (createOn ? root.querySelector("[data-combobox-create]") : null)
-    const rowSel = itemSel + (createOn ? ", [data-combobox-create]" : "")
-    const key = (it) => (it.hasAttribute("data-combobox-create") ? CREATE : it.dataset.value)
+    const actionSel = "[data-" + p + "-action]"
+    const ACTION = "\u0000action:" // activeValue of an action row, + its index
+    const actions = () => [...root.querySelectorAll(actionSel)]
+    const rowSel = itemSel + (createOn ? ", [data-combobox-create]" : "") + ", " + actionSel
+    const key = (it) =>
+      it.hasAttribute("data-combobox-create") ? CREATE
+        : it.matches(actionSel) ? ACTION + actions().indexOf(it)
+        : it.dataset.value
     let created = []
 
     // the server's value: options it marked data-selected, else the hidden inputs
@@ -1642,7 +1654,7 @@ function initDock(scope) {
       const vis = items().filter(matches)
       const cr = createRow()
       if (cr && createText()) vis.push(cr)
-      return vis
+      return vis.concat(actions().filter((a) => !a.disabled))
     }
     const activeEl = () => visible().find((it) => key(it) === activeValue)
 
@@ -1693,10 +1705,8 @@ function initDock(scope) {
       if (p === "select") trigger.setAttribute("role", "combobox")
       trigger.setAttribute("aria-haspopup", "listbox")
       trigger.setAttribute("aria-expanded", String(isOpen))
-      trigger.setAttribute("aria-controls", listId)
       if (search) {
         search.setAttribute("role", "combobox")
-        search.setAttribute("aria-controls", listId)
         search.setAttribute("aria-expanded", String(isOpen))
         search.setAttribute("aria-autocomplete", "list")
         if (!search.getAttribute("aria-label")) search.setAttribute("aria-label", "Search options")
@@ -1734,6 +1744,16 @@ function initDock(scope) {
       if (isOpen && !act) { act = visible()[0] || null; activeValue = act ? key(act) : null }
       items().forEach((it) => it.classList.toggle("is-active", it === act))
       if (cr) cr.classList.toggle("is-active", cr === act)
+      const acts = actions()
+      acts.forEach((a, i) => {
+        if (!a.id) a.id = listId + "-action-" + i
+        a.tabIndex = -1
+        a.classList.toggle("is-active", a === act)
+      })
+      const box = q("actions")
+      const controls = box ? listId + " " + (box.id || (box.id = root.id + "-actions")) : listId
+      trigger.setAttribute("aria-controls", controls)
+      if (search) search.setAttribute("aria-controls", controls)
       const owner = search || trigger
       if (act) owner.setAttribute("aria-activedescendant", act.id)
       else owner.removeAttribute("aria-activedescendant")
@@ -1793,8 +1813,16 @@ function initDock(scope) {
       }
     }
 
+    // an action row was clicked: close, hand focus back, let the click run on
+    const runAction = () => {
+      open(false)
+      q("trigger").focus({ preventScroll: true })
+    }
+
     const toggle = (it) => {
       if (key(it) === CREATE) { create(); return }
+      // Enter on an action row: a real click, so its phx-click / command runs
+      if (it.matches(actionSel)) { it.click(); return }
       const v = it.dataset.value
       activeValue = v
       if (multiple) {
@@ -1851,13 +1879,15 @@ function initDock(scope) {
     })
     root.addEventListener("click", (e) => {
       if (e.target.closest("[data-" + p + "-trigger]")) { open(!isOpen); return }
+      const a = e.target.closest(actionSel)
+      if (a) { if (!a.disabled) runAction(); return }
       const it = e.target.closest(rowSel)
       if (it) { toggle(it); return }
       if (e.target.closest("[data-" + p + "-clear-btn]")) clear()
     })
     root.addEventListener("mouseover", (e) => {
       const it = e.target.closest(rowSel)
-      if (it && isOpen && key(it) !== activeValue) { activeValue = key(it); sync() }
+      if (it && !it.disabled && isOpen && key(it) !== activeValue) { activeValue = key(it); sync() }
     })
     // the search box is not a form field: keep its keystrokes away from phx-change
     root.addEventListener("input", (e) => {

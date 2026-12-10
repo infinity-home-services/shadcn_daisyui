@@ -57,6 +57,18 @@ JS-hook components. In LiveView forms:
     {:noreply, assign(socket, insurers: Insurers.names())}
   end
   ```
+- A list whose options people also keep up (labels, tags, categories) ends with an
+  action row that opens the place to manage them: `<:action>`, never a button of
+  your own beside the picker or an option that means "open something". It sits
+  under a line below the options (and Clear), stays while searching, and never
+  changes the value; choosing it closes the list and runs its `phx-click`:
+
+  ```heex
+  <.combobox id="task-labels" field={@form[:labels]} multiple placeholder="Labels">
+    <:option :for={l <- @labels} value={l.id}>{l.name}</:option>
+    <:action icon="hero-cog-6-tooth" phx-click={show_modal("manage-labels")}>Manage labels</:action>
+  </.combobox>
+  ```
 - `multiple` posts a list: `name=""` plus one `name[]` per value. Use an
   `{:array, :string}` field with `default: []` - a cleared picker posts `""`, which
   Ecto casts to the default:

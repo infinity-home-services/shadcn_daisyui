@@ -348,6 +348,97 @@ defmodule ShadcnDaisyui.ComponentsTest do
     end
   end
 
+  describe "combobox/1 and select/1 with an action row" do
+    test "no action: no actions block, aria-controls names the list only" do
+      assigns = %{}
+      html = render(~H|<.combobox id="c"><:option value="a">A</:option></.combobox>|)
+
+      refute html =~ "data-combobox-actions"
+      assert html =~ ~s(aria-controls="c-list")
+    end
+
+    test "renders a button below the listbox with icon, label and phx-click" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.combobox id="labels" multiple>
+          <:option value="bug">Bug</:option>
+          <:action icon="hero-cog-6-tooth" phx-click="manage" values={%{board: "erp"}}>
+            Manage labels
+          </:action>
+        </.combobox>
+        """)
+
+      assert html =~ ~s(aria-controls="labels-list labels-actions")
+
+      assert html =~
+               ~s(<div id="labels-actions" class="-mx-1 mt-1 border-t border-border px-1 pt-1" data-combobox-actions>)
+
+      assert html =~
+               ~s(<button type="button" tabindex="-1" id="labels-action-0" class="combo-item" data-combobox-action phx-click="manage" phx-value-board="erp">)
+
+      assert html =~ ~s(class="hero-cog-6-tooth size-4 shrink-0" aria-hidden="true")
+      assert html =~ "Manage labels"
+
+      [_, list_end] = String.split(html, "</ul>", parts: 2)
+      assert list_end =~ "data-combobox-action"
+      [_, action] = String.split(html, "data-combobox-action ", parts: 2)
+      refute action |> String.split(">", parts: 2) |> hd() =~ "role="
+    end
+
+    test "a JS command, phx-target and the invoker attributes pass through" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.combobox id="c">
+          <:option value="a">A</:option>
+          <:action phx-click={Phoenix.LiveView.JS.dispatch("x:open")} phx-target="#box">Open</:action>
+          <:action commandfor="dlg" command="show-modal">Dialog</:action>
+        </.combobox>
+        """)
+
+      assert html =~
+               ~s(phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;x:open&quot;}]]")
+
+      assert html =~ ~s(phx-target="#box")
+      assert html =~ ~s(id="c-action-1")
+      assert html =~ ~s(commandfor="dlg" command="show-modal")
+    end
+
+    test "a disabled action renders disabled, without its click" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.select id="s">
+          <:option value="a">A</:option>
+          <:action phx-click="manage" disabled>Manage</:action>
+        </.select>
+        """)
+
+      assert html =~ ~s(data-select-action disabled)
+      refute html =~ ~s(phx-click="manage")
+    end
+
+    test "select renders the same block, after the listbox" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.select id="s">
+          <:option value="a">A</:option>
+          <:action id="edit-statuses">Edit statuses</:action>
+        </.select>
+        """)
+
+      assert html =~ ~s(aria-controls="s-list s-actions")
+      assert html =~ "data-select-actions"
+      assert html =~ ~s(id="edit-statuses" class="combo-item" data-select-action>)
+    end
+  end
+
   describe "select/1" do
     test "a value=\"\" option is the choice for a blank value, and posts empty" do
       assigns = %{}
