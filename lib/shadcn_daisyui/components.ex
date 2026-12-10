@@ -790,6 +790,28 @@ defmodule ShadcnDaisyui.Components do
 
   A value not among the options (one the person added, or a saved value the
   list no longer has) still shows as the selection and as a checked row.
+
+  ## Action row
+
+  `<:action>` ends the list with a row that runs an action instead of
+  choosing a value, such as opening a dialog to manage the options. It sits
+  below the options (and the Clear row) under a line, like shadcn's command
+  footer, and stays there while the person searches or scrolls. The arrow
+  keys reach it after the last option and Enter runs it; screen readers hear
+  a button, not an option. Choosing it closes the list, returns focus to the
+  trigger and runs its `phx-click` (an event or a `JS` command); the value
+  never changes:
+
+      <.combobox id="labels" field={@form[:labels]} multiple placeholder="Labels">
+        <:option :for={l <- @labels} value={l.id}>{l.name}</:option>
+        <:action icon="hero-cog-6-tooth" phx-click={show_modal("manage-labels")}>
+          Manage labels
+        </:action>
+      </.combobox>
+
+  `values` adds `phx-value-*`, `phx-target` sends it to a LiveComponent, and
+  in a dead view `commandfor="manage-labels" command="show-modal"` opens a
+  dialog. Several `<:action>`s make several rows. `<.select>` takes them too.
   """
   attr(:id, :string, required: true)
   attr(:placeholder, :string, default: "Select…")
@@ -837,6 +859,18 @@ defmodule ShadcnDaisyui.Components do
   slot :option, doc: "each option; set `value`, optionally `count`" do
     attr(:value, :any, required: true)
     attr(:count, :any, doc: "right-aligned muted number (facet count)")
+  end
+
+  slot :action,
+    doc: "a row pinned below the options that runs an action (opens a dialog); never a value" do
+    attr(:icon, :string, doc: "heroicon class, e.g. \"hero-cog-6-tooth\"")
+    attr(:"phx-click", :any, doc: "a LiveView event or a `JS` command")
+    attr(:"phx-target", :any)
+    attr(:values, :map, doc: "one phx-value-<key> per entry")
+    attr(:commandfor, :string, doc: "dead views: the id of a dialog to open, with `command`")
+    attr(:command, :string, doc: "dead views: an invoker command, e.g. \"show-modal\"")
+    attr(:id, :string)
+    attr(:disabled, :boolean, doc: "skipped by the arrow keys, no click, 50% opacity")
   end
 
   def combobox(assigns), do: assigns |> assign(:kind, "combobox") |> picker()
@@ -911,6 +945,18 @@ defmodule ShadcnDaisyui.Components do
   slot :option, doc: "each option; set `value`, optionally `count`" do
     attr(:value, :any, required: true)
     attr(:count, :any, doc: "right-aligned muted number (facet count)")
+  end
+
+  slot :action,
+    doc: "a row pinned below the options that runs an action (opens a dialog); never a value" do
+    attr(:icon, :string, doc: "heroicon class, e.g. \"hero-cog-6-tooth\"")
+    attr(:"phx-click", :any, doc: "a LiveView event or a `JS` command")
+    attr(:"phx-target", :any)
+    attr(:values, :map, doc: "one phx-value-<key> per entry")
+    attr(:commandfor, :string, doc: "dead views: the id of a dialog to open, with `command`")
+    attr(:command, :string, doc: "dead views: an invoker command, e.g. \"show-modal\"")
+    attr(:id, :string)
+    attr(:disabled, :boolean, doc: "skipped by the arrow keys, no click, 50% opacity")
   end
 
   def select(assigns), do: assigns |> assign(:kind, "select") |> picker()
@@ -1005,7 +1051,7 @@ defmodule ShadcnDaisyui.Components do
         role={@kind == "select" && "combobox"}
         aria-haspopup="listbox"
         aria-expanded="false"
-        aria-controls={@list_id}
+        aria-controls={if @action != [], do: "#{@list_id} #{@id}-actions", else: @list_id}
         aria-label={assigns[:"aria-label"]}
         aria-labelledby={assigns[:"aria-labelledby"]}
         aria-invalid={@invalid && "true"}
@@ -1071,6 +1117,20 @@ defmodule ShadcnDaisyui.Components do
         <div :if={@multiple} class={["-mx-1 mt-1 border-t border-border px-1 pt-1", @values == [] && "hidden"]} {pd(@kind, "clear")}>
           <button type="button" class="combo-item justify-center" {pd(@kind, "clear-btn")}>{@clear_label}</button>
         </div>
+        <div :if={@action != []} id={"#{@id}-actions"} class="-mx-1 mt-1 border-t border-border px-1 pt-1" {pd(@kind, "actions")}>
+          <button
+            :for={{action, i} <- Enum.with_index(@action)}
+            type="button"
+            tabindex="-1"
+            id={action[:id] || "#{@id}-action-#{i}"}
+            class="combo-item"
+            {pd(@kind, "action")}
+            {picker_action_attrs(action)}
+          >
+            <span :if={action[:icon]} class={[action.icon, "size-4 shrink-0"]} aria-hidden="true"></span>
+            <span class="truncate">{render_slot(action)}</span>
+          </button>
+        </div>
       </div>
     </div>
     """
@@ -1113,6 +1173,21 @@ defmodule ShadcnDaisyui.Components do
   end
 
   defp picker_values(value, _multiple), do: [to_string(value)]
+
+  defp picker_action_attrs(action) do
+    if action[:disabled] do
+      [disabled: true]
+    else
+      [
+        "phx-click": action[:"phx-click"],
+        "phx-target": action[:"phx-click"] && action[:"phx-target"],
+        commandfor: action[:commandfor],
+        command: action[:command]
+      ]
+      |> Enum.reject(fn {_, v} -> v in [nil, false] end)
+      |> Kernel.++(for {key, value} <- action[:values] || %{}, do: {:"phx-value-#{key}", value})
+    end
+  end
 
   # `data-<kind>-<part>` as a dynamic attribute (select and combobox share markup)
   defp pd(kind, part), do: %{"data-#{kind}-#{part}" => true}

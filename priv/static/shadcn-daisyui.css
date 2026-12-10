@@ -1110,6 +1110,8 @@
     white-space: nowrap;
   }
   .command-item[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+  /* a combobox / select action row that's switched off (`<:action disabled>`) */
+  .combo-item:disabled { opacity: 0.5; pointer-events: none; }
   [data-command-list][aria-busy="true"] .command-item {
     opacity: 0.5;
     pointer-events: none;

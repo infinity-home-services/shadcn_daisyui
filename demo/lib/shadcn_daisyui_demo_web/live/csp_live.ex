@@ -12,6 +12,9 @@ defmodule ShadcnDaisyuiDemoWeb.CspLive do
   Add posts the typed text and pushes `add_insurer`, which appends it to the
   options, so the added value must survive the patches and then become a
   server-rendered option.
+  The labels combobox ends with a Manage labels action row: choosing it
+  (click, or the arrow keys and Enter) closes the list and opens the
+  `manage-labels` dialog through its `JS` command, and the value stays.
 
   The width-aware rows ride the same patches: a `<.tab_nav>` whose counts
   change width on every tick (it must re-fit without a visible jump, keep the
@@ -165,6 +168,15 @@ defmodule ShadcnDaisyuiDemoWeb.CspLive do
           </:actions>
         </.dialog>
 
+        <.dialog id="manage-labels">
+          <:title>Manage labels</:title>
+          <:description>Opened from the labels combobox's action row.</:description>
+          <p class="text-sm">Patches while open: {@ticks}</p>
+          <:actions>
+            <form method="dialog"><button class="btn btn-outline">Done</button></form>
+          </:actions>
+        </.dialog>
+
         <.sheet id="live-sheet">
           <:trigger><button type="button" class="btn btn-outline">Open sheet</button></:trigger>
           <:title>Sheet</:title>
@@ -261,6 +273,9 @@ defmodule ShadcnDaisyuiDemoWeb.CspLive do
             <:option :for={{l, i} <- Enum.with_index(@labels)} value={l} count={rem(@ticks + i, 10)}>
               {String.capitalize(l)}
             </:option>
+            <:action icon="hero-cog-6-tooth" phx-click={show_modal("manage-labels")}>
+              Manage labels
+            </:action>
           </.combobox>
           <.combobox
             id="insurer"
