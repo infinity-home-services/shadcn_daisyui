@@ -44,6 +44,31 @@ defmodule ShadcnDaisyui.Components.RecordTest do
       assert html =~ "&quot;target&quot;:&quot;#owner&quot;"
     end
 
+    test "trailing: the tablist and the trailing part on one bar, outside the tablist" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.record_tabs id="t" tabs={[{"details", "Details"}, {"activity", "Activity"}]} class="mt-2">
+          <:trailing><button id="switch">All</button></:trailing>
+        </.record_tabs>
+        """)
+
+      assert html =~ ~s(<div id="t-bar" class="record-tabs-bar mt-2">)
+      assert html =~ ~r/id="t" role="tablist" class="record-tabs ?"/
+
+      assert html =~
+               ~r{</div>\s*<div class="record-tabs-trailing"><button id="switch">All</button></div>}
+    end
+
+    test "without trailing: the tablist alone, as before" do
+      assigns = %{}
+      html = render(~H|<.record_tabs id="t" tabs={[{"a", "A"}]} class="mt-2" />|)
+
+      refute html =~ "record-tabs-bar"
+      assert html =~ ~s(id="t" role="tablist" class="record-tabs mt-2")
+    end
+
     test "no active (or an unknown one): the first tab is the tab stop" do
       assigns = %{}
       html = render(~H|<.record_tabs id="t" tabs={[{"a", "A"}, {"b", "B"}]} active="zz" />|)
