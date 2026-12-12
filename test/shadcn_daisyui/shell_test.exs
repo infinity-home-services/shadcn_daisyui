@@ -199,6 +199,25 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ "pat@example.com"
       assert html =~ "hero-chevron-up-down"
     end
+
+    test "with an avatar, the account button, the menu and the More sheet show the photo" do
+      html = shell(%{person: Map.put(@person, :avatar, "/people/me/photo")})
+
+      assert count(sidebar(html), ~s(<img src="/people/me/photo" alt="">)) == 2
+      assert count(more(html), ~s(<img src="/people/me/photo" alt="">)) == 1
+      assert count(html, ~s(<div class="rounded-full text-xs size-8">)) == 3
+      refute html =~ "app-shell-avatar"
+      assert html =~ "Pat Lee"
+    end
+
+    test "a nil or blank avatar keeps the initials" do
+      for avatar <- [nil, ""] do
+        html = shell(%{person: Map.put(@person, :avatar, avatar)})
+
+        assert count(html, ~s(<span class="app-shell-avatar">PL</span>)) == 3
+        refute html =~ "<img"
+      end
+    end
   end
 
   describe "app_shell/1 notifications" do
