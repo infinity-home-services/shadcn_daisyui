@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-12
+
+The app shell's account button and menu can show the person's photo.
+
+### Added
+
+- **`avatar` in `<.app_shell>`'s `person`**: a photo's URL. With one, the
+  account button (in the sidebar and the collapsed rail), the account menu's
+  heading and the More sheet's heading draw `<.avatar>` with the photo, at
+  the size the initials have (32px). Without one (`nil` or left out), the
+  initials stay as before.
+
 ## [0.47.0] - 2026-12-11
 
 Record tabs sit on the pinned header's bottom edge, and can carry a switch

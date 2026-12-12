@@ -134,12 +134,20 @@ defmodule ShadcnDaisyui.Components.Shell do
   the sidebar, the rail and the More sheet; without `requests` it takes the
   row's place, above "Collapse sidebar".
 
-  **Account menu**: the person's initials, name and email, then the
+  **Account menu**: the person's photo or initials, name and email, then the
   `:account_item`s with the theme toggle closing their first section. An item
   is a link (`navigate` / `patch` / `href` + `method`) or a button
   (`phx-click`); `soon` marks one not built yet (muted, "Soon", no action),
   `divider` puts a line above it, `destructive` styles it destructive (sign
   out goes last). Rows are 32px in the menu, 44px in the More sheet.
+
+  The person's picture: with `avatar` (an image URL) in `person`, the account
+  button (in the sidebar and the rail), the menu's heading and the More
+  sheet's heading draw an `avatar/1` of that photo at the initials' size
+  (32px); without one (`nil`), the initials, as before. Pass `nil` when the
+  person has no photo, rather than a URL that answers 404.
+
+      person={%{name: @person.name, email: @person.email, avatar: ~p"/people/me/photo"}}
 
   **Main**: `#main` is the one scroll region. Narrow pages keep their
   content to a reading width (48rem) and the page header still spans the
@@ -230,7 +238,11 @@ defmodule ShadcnDaisyui.Components.Shell do
       "false leaves the \"Collapse sidebar\" row out of the open sidebar; the collapsed rail keeps its Expand button"
   )
 
-  attr(:person, :map, required: true, doc: "the signed-in person: %{name, email}")
+  attr(:person, :map,
+    required: true,
+    doc: "the signed-in person: %{name, email}, and optionally avatar (a photo's URL)"
+  )
+
   attr(:light_theme, :string, default: "shadcn", doc: "the theme toggle's light theme")
   attr(:dark_theme, :string, default: "shadcn-dark", doc: "the theme toggle's dark theme")
   attr(:class, :any, default: nil)
@@ -403,7 +415,7 @@ defmodule ShadcnDaisyui.Components.Shell do
           </button>
           <div id="user-menu" class="dropdown dropdown-right dropdown-end app-shell-account">
             <div tabindex="0" role="button" aria-label="Account menu" class="app-shell-account-trigger">
-              <.initials name={@person[:name]} />
+              <.initials name={@person[:name]} avatar={@person[:avatar]} />
               <.person name={@person[:name]} email={@person[:email]} class="app-shell-label" />
               <span
                 class="hero-chevron-up-down size-4 shrink-0 app-shell-label app-shell-muted"
@@ -413,7 +425,7 @@ defmodule ShadcnDaisyui.Components.Shell do
             </div>
             <div tabindex="0" class="dropdown-content app-shell-menu">
               <div class="app-shell-person-heading">
-                <.initials name={@person[:name]} />
+                <.initials name={@person[:name]} avatar={@person[:avatar]} />
                 <.person name={@person[:name]} email={@person[:email]} />
               </div>
               <div class="app-shell-sep"></div>
@@ -539,7 +551,7 @@ defmodule ShadcnDaisyui.Components.Shell do
           <.sheet_footer_row :for={item <- @below_items} item={item} />
           <div id="account-phone" class="app-shell-more-account">
             <div class="app-shell-person-heading">
-              <.initials name={@person[:name]} />
+              <.initials name={@person[:name]} avatar={@person[:avatar]} />
               <.person name={@person[:name]} email={@person[:email]} />
             </div>
             <div class="app-shell-sep"></div>
@@ -795,6 +807,20 @@ defmodule ShadcnDaisyui.Components.Shell do
   end
 
   attr(:name, :string, default: nil)
+  attr(:avatar, :string, default: nil)
+
+  # The person's photo at the initials' size (32px); the initials without one. The name is beside it (or the
+  # button's label is), so the picture has no text of its own.
+  defp initials(%{avatar: avatar} = assigns) when is_binary(avatar) and avatar != "" do
+    ~H"""
+    <ShadcnDaisyui.Components.Display.avatar
+      src={@avatar}
+      alt=""
+      fallback={initials_of(@name)}
+      class="size-8"
+    />
+    """
+  end
 
   defp initials(assigns) do
     ~H"""
