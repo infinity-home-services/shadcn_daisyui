@@ -8,6 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-11
+
+Record tabs sit on the pinned header's bottom edge, and can carry a switch
+for the open tab at the right end of their line.
+
+### Added
+
+- **`<:trailing>` on `<.record_tabs>`**: something on the tabs' line, at its
+  right end and outside the tablist, such as a `<.tab_nav>` of the open
+  tab's views (an Activity tab's Highlights and All). The line is then the
+  bar's (`.record-tabs-bar`); short of room, the tabs truncate and the tab
+  nav folds into its More menu. Without the slot the markup is as before.
+
+### Changed
+
+- **Record tabs are the pinned header's bottom edge**: as the last part of a
+  `<.page_header>`'s `<:below>` (or followed only by a section list's
+  select, from `lg` where the select is hidden), the header keeps no space
+  under the tabs, their line runs edge to edge, and a stuck header draws no
+  line of its own under it (its shadow stays). Before, the header kept 8px
+  under the tabs and drew a second line once stuck. Any other `<:below>` (a
+  table toolbar) keeps its space and line. A browser test checks both.
+
 ## [0.46.2] - 2026-12-10
 
 A chip's × takes its filter off: it sends only what `on_remove` says,

@@ -4269,6 +4269,40 @@
   .record-tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .record-tab .tab-count { flex-shrink: 0; }
   @media (pointer: coarse) { .record-tab { height: 2.75rem; } }
+  /* with <:trailing>: the line is the bar's, the tablist sits on it (its active
+     bar 1px over the line, as before) and the trailing part sits at the right;
+     short of room, the tabs truncate and a tab nav there folds into More */
+  .record-tabs-bar { display: flex; min-width: 0; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border-color); }
+  .record-tabs-bar > .record-tabs { min-width: 0; flex: 0 1 auto; align-self: stretch; border-bottom: 0; }
+  .record-tabs-trailing { display: flex; min-width: 0; flex: 0 1 auto; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-inline-start: auto; }
+  /* the last part of a page header's <:below> (or followed only by a section
+     list's select, which shows below lg): the tabs' line is the header's
+     bottom edge. No space under it, the line runs edge to edge, and the
+     stuck header draws no line of its own (its shadow stays) */
+  .sticky-top:has(> :is(.record-tabs, .record-tabs-bar):last-child) {
+    padding-bottom: 0;
+    border-bottom-width: 0;
+  }
+  .sticky-top:has(> :is(.record-tabs, .record-tabs-bar):last-child) > :is(.record-tabs, .record-tabs-bar):last-child {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+  @media (width >= 48rem) {
+    .sticky-top:has(> :is(.record-tabs, .record-tabs-bar):last-child) > :is(.record-tabs, .record-tabs-bar):last-child {
+      margin-inline: -1.5rem;
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .sticky-top:has(> :is(.record-tabs, .record-tabs-bar) + .section-nav-select:last-child) {
+      padding-bottom: 0;
+      border-bottom-width: 0;
+    }
+    .sticky-top:has(> :is(.record-tabs, .record-tabs-bar) + .section-nav-select:last-child) > :is(.record-tabs, .record-tabs-bar) {
+      margin-inline: -1.5rem;
+      padding-inline: 1.5rem;
+    }
+  }
 
   /* ---- Table card (<.table_card>) -----------------------------------------
      A card of rows: header (title, description, actions), then the column

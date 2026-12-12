@@ -41,6 +41,23 @@ defmodule ShadcnDaisyui.Components.Record do
   `role="tablist"`, each tab a `role="tab"` button with `aria-selected`. One
   tab stop: Left/Right (and Home/End) move between tabs, Enter or Space
   picks one. A third tuple element is a count shown after the label.
+
+  `<:trailing>` puts something on the tabs' line, at its right end and outside the
+  tablist: a switch for the tab that shows (a `<.tab_nav>` of its views), a
+  small button. Short of room, the tabs truncate and a tab nav folds into its
+  More menu.
+
+      <.record_tabs id="order-tabs" tabs={@tabs} active={@tab}>
+        <:trailing :if={@tab == "activity"}>
+          <.tab_nav id="activity-views" aria_label="Activity views">…</.tab_nav>
+        </:trailing>
+      </.record_tabs>
+
+  In `<.page_header>`'s `<:below>`, as its last part, the tabs' line is the
+  header's bottom edge: no space under it, run edge to edge, and no second
+  line when the header is stuck. Under a section list's select
+  (`<.section_nav variant="select">`) the select is the last part below `lg`,
+  where it shows, and the header keeps its own space and line there.
   """
   attr(:id, :string, required: true)
   attr(:tabs, :list, required: true, doc: "[{key, label}] or [{key, label, count}]")
@@ -50,6 +67,7 @@ defmodule ShadcnDaisyui.Components.Record do
   attr(:aria_label, :string, default: nil, doc: "names the tablist")
   attr(:class, :any, default: nil)
   attr(:rest, :global)
+  slot(:trailing, doc: "on the tabs' line, at its right end, outside the tablist")
 
   def record_tabs(assigns) do
     tabs =
@@ -66,6 +84,36 @@ defmodule ShadcnDaisyui.Components.Record do
         else: tabs |> List.first({nil}) |> elem(0)
 
     assigns = assign(assigns, tab_list: tabs, current: active)
+
+    ~H"""
+    <div :if={@trailing != []} id={@id <> "-bar"} class={["record-tabs-bar", @class]}>
+      <.record_tab_list
+        id={@id}
+        aria_label={@aria_label}
+        tab_list={@tab_list}
+        current={@current}
+        event={@event}
+        target={@target}
+        rest={@rest}
+      />
+      <div class="record-tabs-trailing">{render_slot(@trailing)}</div>
+    </div>
+    <.record_tab_list
+      :if={@trailing == []}
+      id={@id}
+      aria_label={@aria_label}
+      tab_list={@tab_list}
+      current={@current}
+      event={@event}
+      target={@target}
+      rest={@rest}
+      class={@class}
+    />
+    """
+  end
+
+  defp record_tab_list(assigns) do
+    assigns = assign_new(assigns, :class, fn -> nil end)
 
     ~H"""
     <div
