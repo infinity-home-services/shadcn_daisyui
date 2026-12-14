@@ -62,6 +62,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       more={assigns[:more]}
       active={@active}
       search={@search}
+      calendar={assigns[:calendar]}
       notifications={assigns[:notifications]}
       requests={assigns[:requests]}
       help={assigns[:help]}
@@ -293,6 +294,71 @@ defmodule ShadcnDaisyui.Components.ShellTest do
                ~r{<div class="app-shell-search-row">\s*<a[^>]*id="notifications-open"}
 
       assert html =~ ~s(id="notifications-open-phone")
+    end
+  end
+
+  describe "app_shell/1 calendar" do
+    test "without it search keeps its label beside the bell" do
+      side = sidebar(shell(%{notifications: %{navigate: "/n"}}))
+
+      refute side =~ "calendar-open"
+      refute side =~ "data-icons"
+      assert side =~ ~s(<span class="app-shell-label app-shell-grow">Search</span>)
+    end
+
+    test "search, calendar and the bell: three icon buttons, in that order" do
+      html = shell(%{calendar: %{navigate: "/appointments"}, notifications: %{navigate: "/n"}})
+      side = sidebar(html)
+
+      assert side =~
+               ~r{<div class="app-shell-search-row" data-icons>\s*<button[^>]*id="search-open".*id="calendar-open".*id="notifications-open"}s
+
+      # search is the magnifying glass alone, still named with its shortcut
+      refute side =~ ~s(<span class="app-shell-label app-shell-grow">Search</span>)
+      assert side =~ ~s(aria-label="Search")
+      assert side =~ ~s[data-tip="Search (⌘K)"]
+
+      assert side =~
+               ~r{<a href="/appointments" data-phx-link="redirect" data-phx-link-state="push" id="calendar-open" class="btn btn-outline btn-sm tooltip tooltip-right app-shell-calendar" aria-label="Calendar" data-tip="Calendar">}
+
+      assert side =~ ~s(<span class="hero-calendar size-4 shrink-0" aria-hidden="true">)
+
+      # phones: a circle between search and notifications
+      phone = section(html, "phone-header", "main")
+
+      assert phone =~
+               ~r{id="search-open-phone".*id="calendar-open-phone".*id="notifications-open-phone"}s
+
+      assert phone =~ "btn btn-outline btn-sm btn-circle app-shell-phone-calendar"
+    end
+
+    test "a label, active, and a button for phx-click" do
+      html =
+        shell(%{
+          calendar: %{
+            "phx-click": JS.dispatch("x", to: "#cal"),
+            label: "Appointments",
+            active: true
+          }
+        })
+
+      assert html =~ ~r{<button type="button" id="calendar-open"[^>]*aria-label="Appointments"}
+      assert count(html, ~s(aria-label="Appointments")) == 2
+      assert count(html, ~s(aria-current="page")) >= 2
+      # without notifications the row is search and calendar, icons both
+      assert sidebar(html) =~ ~s(<div class="app-shell-search-row" data-icons>)
+      refute html =~ "notifications-open"
+    end
+
+    test "with no search, calendar and the bell are the row" do
+      html = shell(%{search: nil, calendar: %{navigate: "/a"}, notifications: %{navigate: "/n"}})
+
+      refute html =~ ~s(id="search-open")
+
+      assert sidebar(html) =~
+               ~r{<div class="app-shell-search-row" data-icons>\s*<a[^>]*id="calendar-open"}
+
+      assert html =~ ~s(id="calendar-open-phone")
     end
   end
 

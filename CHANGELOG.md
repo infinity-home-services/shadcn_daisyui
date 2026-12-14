@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-14
+
+The app shell's top row can show Search, Calendar and Notifications as three
+icon buttons.
+
+### Added
+
+- **`<.app_shell calendar>`**: `calendar={%{navigate: ~p"/appointments"}}` (or
+  `patch` / `href` / `phx-click`; optional `label`, default "Calendar", and
+  `active`) puts a Calendar button between Search and Notifications. With it
+  the sidebar's top row is icon buttons of equal width: Search shows only its
+  magnifying glass (its label and tooltip still name it and its shortcut),
+  then Calendar, then the bell. The rail stacks them in that order; on phones
+  Calendar is a circle between the search and notifications circles. Ids:
+  `calendar-open`, `calendar-open-phone`. Without `calendar` the shell renders
+  as before.
+
 ## [0.48.0] - 2026-12-12
 
 The app shell's account button and menu can show the person's photo.
