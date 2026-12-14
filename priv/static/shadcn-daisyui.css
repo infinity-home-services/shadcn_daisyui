@@ -3115,6 +3115,11 @@
   [data-sidebar="collapsed"] .app-shell-search-row { flex-direction: column; }
   [data-sidebar="collapsed"] .app-shell-search-row > .btn { width: 100%; flex: none; }
   .app-shell-notifications.btn { position: relative; flex-shrink: 0; }
+  /* with Calendar: three (or two) icon buttons of equal width, search's
+     magnifying glass centred */
+  .app-shell-search-row[data-icons] > .btn { width: auto; min-width: 0; flex: 1 1 0%; justify-content: center; padding-inline: 0; }
+  .app-shell-calendar.btn { position: relative; }
+  [data-sidebar="collapsed"] .app-shell-search-row[data-icons] > .btn { width: 100%; flex: none; }
   /* the unread count: a pill on the button's top-end corner, ringed in the
      surface it sits on so it reads against the button's border */
   .app-shell-count {
@@ -3342,11 +3347,15 @@
   /* the notifications circle: right of search (0.75rem apart, so the two
      48px hit areas meet without overlapping), or on its own at the end */
   .app-shell-phone-notifications.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
-  .app-shell-phone-search.btn + .app-shell-phone-notifications.btn { margin-inline-start: 0.25rem; }
+  :is(.app-shell-phone-search, .app-shell-phone-calendar).btn + .app-shell-phone-notifications.btn { margin-inline-start: 0.25rem; }
   .app-shell-phone-notifications.btn::after { content: ""; position: absolute; inset: -0.375rem; }
+  /* the calendar circle: between search and notifications, the same way */
+  .app-shell-phone-calendar.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
+  .app-shell-phone-search.btn + .app-shell-phone-calendar.btn { margin-inline-start: 0.25rem; }
+  .app-shell-phone-calendar.btn::after { content: ""; position: absolute; inset: -0.375rem; }
   /* the Get help circle: after search and notifications, the same way */
   .app-shell-phone-help.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
-  :is(.app-shell-phone-search, .app-shell-phone-notifications).btn + .app-shell-phone-help.btn { margin-inline-start: 0.25rem; }
+  :is(.app-shell-phone-search, .app-shell-phone-calendar, .app-shell-phone-notifications).btn + .app-shell-phone-help.btn { margin-inline-start: 0.25rem; }
   .app-shell-phone-help.btn::after { content: ""; position: absolute; inset: -0.375rem; }
 
   /* phones: the dock, and the More sheet */

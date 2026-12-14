@@ -91,7 +91,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   "Collapse sidebar" row and Cmd/Ctrl+B toggle it). From the top: the
   `:header` slot (use `app_shell_heading/1`, or the `app-shell-label` class on
   what the rail should hide), the search row when `search` names a command
-  dialog (with the `notifications` button beside it), the groups (small muted labels, the active item `aria-current`;
+  dialog (with the `calendar` and `notifications` buttons beside it), the groups (small muted labels, the active item `aria-current`;
   they scroll, and keep their position from page to page), then the footer:
   `:footer_item`s, the `environment` badge, the `requests` row with the
   `help` button beside it, the `:footer_item`s with
@@ -101,7 +101,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   order, the toggle as its Expand button.
 
   **Phones**: a top row pinned while the page scrolls (`:phone_header`, then
-  the search, notifications and help buttons), a bottom dock with up to four
+  the search, calendar, notifications and help buttons), a bottom dock with up to four
   of `bar` plus More, and the More sheet: the `more` groups, the
   `:footer_item`s, the `requests` row, the `below_requests` footer items,
   then the account section. No
@@ -117,6 +117,15 @@ defmodule ShadcnDaisyui.Components.Shell do
   icon; the button's label says it ("Notifications, 3 unread"). Assign a new
   count and the patch updates it in place. It's a link (`navigate` / `patch`
   / `href`) or a button (`phx-click`, e.g. to open a sheet).
+
+  **Calendar** (opt-in): `calendar={%{navigate: ~p"/appointments"}}` puts a
+  Calendar button between Search and Notifications (`label`, default
+  "Calendar"; `active: true` marks it the current page). With it the row is
+  icon buttons of equal width: Search shows only its magnifying glass (the
+  tooltip and label still name it and its shortcut), then Calendar, then the
+  bell. The rail stacks them in that order, and on phones it's a circle
+  between the search and notifications circles. A link (`navigate` / `patch`
+  / `href`) or a button (`phx-click`).
 
   **My requests and Get help** (opt-in, each on its own):
   `requests={%{navigate: ~p"/requests", unread: @unread_replies}}` puts a "My
@@ -171,10 +180,10 @@ defmodule ShadcnDaisyui.Components.Shell do
       </.app_shell>
 
   Ids (one shell per page): `shell`, `sidebar`, `sidebar-rail`,
-  `search-open`, `notifications-open`, `notifications-badge`, `main-nav`,
+  `search-open`, `calendar-open`, `notifications-open`, `notifications-badge`, `main-nav`,
   `nav-<id>`, `environment-badge`, `requests-open`, `requests-badge`,
   `help-open`, `sidebar-toggle`, `user-menu` (items `user-menu-<id>`), `main`,
-  `phone-header`, `search-open-phone`, `notifications-open-phone`,
+  `phone-header`, `search-open-phone`, `calendar-open-phone`, `notifications-open-phone`,
   `notifications-badge-phone`, `help-open-phone`, `bottom-bar`, `bar-<id>`,
   `bar-more`, `more-nav` (footer items `<id>-phone`, `requests-open-phone`,
   `requests-badge-phone`, account items `account-phone-<id>`).
@@ -213,6 +222,12 @@ defmodule ShadcnDaisyui.Components.Shell do
     default: nil,
     doc:
       "a notifications button beside search: `%{navigate: path, unread: n}` (or `patch` / `href` / `phx-click`; optional `label`, default \"Notifications\"); nil for none"
+  )
+
+  attr(:calendar, :map,
+    default: nil,
+    doc:
+      "a Calendar button between search and notifications: `%{navigate: path}` (or `patch` / `href` / `phx-click`; optional `label`, default \"Calendar\", `active`); with it the row is icon buttons of equal width, Search's included; nil for none"
   )
 
   attr(:requests, :map,
@@ -307,6 +322,7 @@ defmodule ShadcnDaisyui.Components.Shell do
           assigns.search_shortcut not in [nil, ""] &&
             "⌘" <> String.upcase(assigns.search_shortcut),
         bell: notifications(assigns.notifications),
+        calendar: calendar(assigns.calendar),
         requests: requests(assigns.requests),
         help: help(assigns.help)
       )
@@ -326,10 +342,28 @@ defmodule ShadcnDaisyui.Components.Shell do
         </button>
         <div class="app-shell-top">
           {render_slot(@header)}
-          <.search_button :if={@search && !@bell} search={@search} kbd={@kbd} hint />
-          <div :if={@bell} class="app-shell-search-row">
-            <.search_button :if={@search} search={@search} kbd={@kbd} hint={false} />
+          <.search_button :if={@search && !@bell && !@calendar} search={@search} kbd={@kbd} hint />
+          <div :if={@bell || @calendar} class="app-shell-search-row" data-icons={!!@calendar}>
+            <.search_button
+              :if={@search}
+              search={@search}
+              kbd={@kbd}
+              hint={false}
+              icon_only={!!@calendar}
+            />
             <.shell_action
+              :if={@calendar}
+              item={@calendar.item}
+              id="calendar-open"
+              data-tip={@calendar.label}
+              aria-label={@calendar.label}
+              aria-current={@calendar.active && "page"}
+              class="btn btn-outline btn-sm tooltip tooltip-right app-shell-calendar"
+            >
+              <span class="hero-calendar size-4 shrink-0" aria-hidden="true"></span>
+            </.shell_action>
+            <.shell_action
+              :if={@bell}
               item={@bell.item}
               id="notifications-open"
               data-tip={@bell.tip}
@@ -454,6 +488,16 @@ defmodule ShadcnDaisyui.Components.Shell do
             >
               <span class="hero-magnifying-glass size-4" aria-hidden="true"></span>
             </button>
+            <.shell_action
+              :if={@calendar}
+              item={@calendar.item}
+              id="calendar-open-phone"
+              aria-label={@calendar.label}
+              aria-current={@calendar.active && "page"}
+              class="btn btn-outline btn-sm btn-circle app-shell-phone-calendar"
+            >
+              <span class="hero-calendar size-4" aria-hidden="true"></span>
+            </.shell_action>
             <.shell_action
               :if={@bell}
               item={@bell.item}
@@ -711,6 +755,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   attr(:search, :string, required: true)
   attr(:kbd, :any, required: true)
   attr(:hint, :boolean, required: true, doc: "show the ⌘K hint (no room beside notifications)")
+  attr(:icon_only, :boolean, default: false, doc: "the magnifying glass alone (beside Calendar)")
 
   # The sidebar's search button; the tooltip names the shortcut either way.
   defp search_button(assigns) do
@@ -724,7 +769,7 @@ defmodule ShadcnDaisyui.Components.Shell do
       phx-click={JS.dispatch("shadcn:show-dialog", to: "##{@search}")}
     >
       <span class="hero-magnifying-glass size-4 shrink-0" aria-hidden="true"></span>
-      <span class="app-shell-label app-shell-grow">Search</span>
+      <span :if={!@icon_only} class="app-shell-label app-shell-grow">Search</span>
       <kbd :if={@hint && @kbd} class="kbd kbd-sm app-shell-label">{@kbd}</kbd>
     </button>
     """
@@ -737,6 +782,12 @@ defmodule ShadcnDaisyui.Components.Shell do
     counted = counted(n, "Notifications")
     Map.put(counted, :icon, if(counted.count, do: "hero-bell-alert", else: "hero-bell"))
   end
+
+  # The Calendar button's parts.
+  defp calendar(nil), do: nil
+
+  defp calendar(%{} = c),
+    do: %{item: c, label: c[:label] || "Calendar", active: c[:active] == true}
 
   # The My requests row's parts, counted like the bell.
   defp requests(nil), do: nil

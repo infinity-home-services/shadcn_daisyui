@@ -6,6 +6,7 @@
   wide={@preview.kind == :table}
   fill={@preview.kind == :table}
   search="search"
+  calendar={%{"phx-click": show_modal("calendar")}}
   notifications={%{"phx-click": show_modal("notifications"), unread: 3}}
   requests={%{"phx-click": show_modal("my-requests"), unread: 2}}
   help={%{"phx-click": show_modal("get-help")}}
@@ -287,6 +288,23 @@
 
 <%!-- The notifications button opens this sheet (an app would usually navigate
      to its notifications page) --%>
+<.sheet id="calendar" size="sm">
+  <:title>Calendar</:title>
+  <:description>Today</:description>
+  <ul class="space-y-4 text-sm">
+    <li :for={
+      {what, at} <- [
+        {"Riverside Dental, quote walkthrough", "9:00 AM"},
+        {"Blue Harbor Inn, install check", "11:30 AM"},
+        {"Granite Works, follow-up call", "3:00 PM"}
+      ]
+    }>
+      <div class="font-medium">{what}</div>
+      <div class="text-muted-foreground">{at}</div>
+    </li>
+  </ul>
+</.sheet>
+
 <.sheet id="notifications" size="sm">
   <:title>Notifications</:title>
   <:description>3 unread</:description>
