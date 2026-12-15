@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.1] - 2026-12-14
+
+The app shell's Calendar button shows as selected on its own page.
+
+### Fixed
+
+- **`<.app_shell calendar={%{…, active: true}}>`**: `active` set
+  `aria-current="page"` but the button was drawn the same as Search. Now the
+  current Calendar button is filled and borderless like the selected sidebar
+  row, with the solid calendar icon, in the sidebar, the rail and the phone
+  header. In dark the fill is a step past `--accent`, since the outline
+  buttons already sit near it (new token `--shell-current-button`).
+
 ## [0.49.0] - 2026-12-14
 
 The app shell's top row can show Search, Calendar and Notifications as three

@@ -345,6 +345,9 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ ~r{<button type="button" id="calendar-open"[^>]*aria-label="Appointments"}
       assert count(html, ~s(aria-label="Appointments")) == 2
       assert count(html, ~s(aria-current="page")) >= 2
+      # the current page: the solid icon, on desktop and phones
+      assert count(html, ~s(<span class="hero-calendar-solid size-4)) == 2
+      refute html =~ ~s(<span class="hero-calendar size-4)
       # without notifications the row is search and calendar, icons both
       assert sidebar(html) =~ ~s(<div class="app-shell-search-row" data-icons>)
       refute html =~ "notifications-open"

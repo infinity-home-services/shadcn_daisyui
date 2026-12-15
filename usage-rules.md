@@ -294,7 +294,8 @@ menu already has one.
   updates. Never put Notifications in the account menu or hand-roll a bell or
   badge. Other palettes take `shortcut={nil}`.
 - A Calendar beside them is the shell's `calendar={%{navigate: ~p"/appointments"}}`
-  (or `patch` / `href` / `phx-click`; `label`, `active`): Search, Calendar and
+  (or `patch` / `href` / `phx-click`; `label`, `active`: on its own page it's
+  filled like the selected row, with the solid icon): Search, Calendar and
   Notifications become three icon buttons of equal width (stacked in the rail,
   circles on phones). Never hand-roll a calendar button or put it in the nav.
 - Asking for help is the shell's `requests={%{navigate: ~p"/requests",

@@ -229,6 +229,8 @@
   /* the sidebar's hovered and current rows: --accent is the sidebar's own fill
      in light (both 0.97), so a step darker than whatever the sidebar is */
   --shell-sidebar-accent: color-mix(in oklab, var(--foreground) 5%, var(--shell-sidebar-background));
+  /* the top row's current-page button (Calendar): the selected row's fill */
+  --shell-current-button: var(--shell-sidebar-accent);
 }
 [data-theme*="dark"],
 .dark {
@@ -245,6 +247,7 @@
   --sign-in-aside-foreground: var(--card-foreground);
   --sign-in-aside-border: var(--border-color);
   --shell-sidebar-accent: var(--accent);                                      /* sidebar-accent: a step up from the card */
+  --shell-current-button: color-mix(in oklab, var(--foreground) 12%, var(--shell-sidebar-background)); /* the outline buttons already sit near --accent in dark: a step past it */
   --chip-background: var(--secondary);                                        /* a brand's *-dark theme doesn't inherit :root's light fill */
   --tab-list-background: var(--muted);                                        /* the same for the tab row */
 }
@@ -3119,6 +3122,14 @@
      magnifying glass centred */
   .app-shell-search-row[data-icons] > .btn { width: auto; min-width: 0; flex: 1 1 0%; justify-content: center; padding-inline: 0; }
   .app-shell-calendar.btn { position: relative; }
+  /* the current page (aria-current): filled and borderless like the selected
+     sidebar item, no shadow; hover keeps the fill */
+  :is(.app-shell-calendar, .app-shell-phone-calendar).btn[aria-current="page"],
+  :is(.app-shell-calendar, .app-shell-phone-calendar).btn[aria-current="page"]:hover {
+    background-color: var(--shell-current-button);
+    border-color: transparent;
+    box-shadow: none;
+  }
   [data-sidebar="collapsed"] .app-shell-search-row[data-icons] > .btn { width: 100%; flex: none; }
   /* the unread count: a pill on the button's top-end corner, ringed in the
      surface it sits on so it reads against the button's border */

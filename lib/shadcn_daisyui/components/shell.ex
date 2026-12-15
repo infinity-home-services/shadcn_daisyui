@@ -120,7 +120,9 @@ defmodule ShadcnDaisyui.Components.Shell do
 
   **Calendar** (opt-in): `calendar={%{navigate: ~p"/appointments"}}` puts a
   Calendar button between Search and Notifications (`label`, default
-  "Calendar"; `active: true` marks it the current page). With it the row is
+  "Calendar"; `active: true` marks it the current page: it's filled like the
+  selected sidebar item, with the solid calendar icon, on desktop, in the rail
+  and on phones). With it the row is
   icon buttons of equal width: Search shows only its magnifying glass (the
   tooltip and label still name it and its shortcut), then Calendar, then the
   bell. The rail stacks them in that order, and on phones it's a circle
@@ -360,7 +362,7 @@ defmodule ShadcnDaisyui.Components.Shell do
               aria-current={@calendar.active && "page"}
               class="btn btn-outline btn-sm tooltip tooltip-right app-shell-calendar"
             >
-              <span class="hero-calendar size-4 shrink-0" aria-hidden="true"></span>
+              <span class={[calendar_icon(@calendar), "size-4 shrink-0"]} aria-hidden="true"></span>
             </.shell_action>
             <.shell_action
               :if={@bell}
@@ -496,7 +498,7 @@ defmodule ShadcnDaisyui.Components.Shell do
               aria-current={@calendar.active && "page"}
               class="btn btn-outline btn-sm btn-circle app-shell-phone-calendar"
             >
-              <span class="hero-calendar size-4" aria-hidden="true"></span>
+              <span class={[calendar_icon(@calendar), "size-4"]} aria-hidden="true"></span>
             </.shell_action>
             <.shell_action
               :if={@bell}
@@ -788,6 +790,10 @@ defmodule ShadcnDaisyui.Components.Shell do
 
   defp calendar(%{} = c),
     do: %{item: c, label: c[:label] || "Calendar", active: c[:active] == true}
+
+  # Solid while it's the current page, as an active nav icon is.
+  defp calendar_icon(%{active: true}), do: "hero-calendar-solid"
+  defp calendar_icon(_calendar), do: "hero-calendar"
 
   # The My requests row's parts, counted like the bell.
   defp requests(nil), do: nil
