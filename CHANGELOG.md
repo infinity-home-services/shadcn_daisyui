@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.2] - 2026-12-16
+
+A data table's last column is right-aligned at every width.
+
+### Fixed
+
+- **`<.data_table>`**: the rightmost column shown is right-aligned at every
+  width, header and cells, with its sort arrow before the label. A last
+  column with `hide_below` `md`, `lg` or `xl` stayed left-aligned once it
+  showed: the rule undoing a narrower width's alignment outweighed it.
+
 ## [0.49.1] - 2026-12-14
 
 The app shell's Calendar button shows as selected on its own page.
