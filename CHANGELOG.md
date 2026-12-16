@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.2] - 2026-12-16
+
+A data table's last column is right-aligned at every width.
+
 ### Fixed
 
 - **`<.data_table>`**: the rightmost column shown is right-aligned at every
