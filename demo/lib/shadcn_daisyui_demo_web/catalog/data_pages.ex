@@ -531,6 +531,20 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
             )
         },
         %{
+          title: "Last column on wide screens only",
+          center: false,
+          heex: ~S"""
+          <%!-- Total is last, so right-aligned, until Placed shows at lg --%>
+          <.data_table id="orders" rows={@rows} state={@state} noun={{"order", "orders"}}>
+            <:col :let={o} label="Order" sort="number" class="w-24 font-medium">{o.number}</:col>
+            <:col :let={o} label="Customer" sort="customer">{o.customer}</:col>
+            <:col :let={o} label="Total" sort="total" class="w-28 tabular-nums">{o.total}</:col>
+            <:col :let={o} label="Placed" sort="placed" hide_below="lg" class="w-32">{o.placed}</:col>
+          </.data_table>
+          """,
+          code: data_table_last_column_code()
+        },
+        %{
           title: "Empty",
           center: false,
           heex: ~S"""
@@ -576,6 +590,21 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
           <.button size="sm" variant="outline">Mark paid</.button>
           <.button size="sm" variant="ghost">Export</.button>
         </:bulk>
+      </.data_table>
+    </div>
+    """)
+  end
+
+  defp data_table_last_column_code do
+    assigns = %{rows: Enum.take(@orders, 4), state: %State{sort: "placed", dir: :desc}}
+
+    code(~H"""
+    <div class="flex flex-col">
+      <.data_table id="orders-last-column" rows={@rows} state={@state} noun={{"order", "orders"}}>
+        <:col :let={o} label="Order" sort="number" class="w-24 font-medium">{o.number}</:col>
+        <:col :let={o} label="Customer" sort="customer">{o.customer}</:col>
+        <:col :let={o} label="Total" sort="total" class="w-28 tabular-nums">{o.total}</:col>
+        <:col :let={o} label="Placed" sort="placed" hide_below="lg" class="w-32">{o.placed}</:col>
       </.data_table>
     </div>
     """)

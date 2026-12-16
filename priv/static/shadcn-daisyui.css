@@ -4083,29 +4083,14 @@
   /* alignment: explicit, else the rightmost column shown at this width. The
      sort arrow sits outside the label (absolute), after it on start-aligned
      columns and before it on end-aligned ones, so labels line up with their
-     cells. */
-  .data-table :is(th, td)[data-align="right"],
-  .data-table :is(th, td)[data-end~="base"] {
-    text-align: end;
-    --dt-icon-start: auto;
-    --dt-icon-end: calc(100% + 0.25rem);
-  }
-  @media (width >= 40rem) {
-    .data-table :is(th, td)[data-end]:not([data-end~="sm"]) { text-align: start; --dt-icon-start: calc(100% + 0.25rem); --dt-icon-end: auto; }
-    .data-table :is(th, td)[data-end~="sm"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); }
-  }
-  @media (width >= 48rem) {
-    .data-table :is(th, td)[data-end]:not([data-end~="md"]) { text-align: start; --dt-icon-start: calc(100% + 0.25rem); --dt-icon-end: auto; }
-    .data-table :is(th, td)[data-end~="md"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); }
-  }
-  @media (width >= 64rem) {
-    .data-table :is(th, td)[data-end]:not([data-end~="lg"]) { text-align: start; --dt-icon-start: calc(100% + 0.25rem); --dt-icon-end: auto; }
-    .data-table :is(th, td)[data-end~="lg"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); }
-  }
-  @media (width >= 80rem) {
-    .data-table :is(th, td)[data-end]:not([data-end~="xl"]) { text-align: start; --dt-icon-start: calc(100% + 0.25rem); --dt-icon-end: auto; }
-    .data-table :is(th, td)[data-end~="xl"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); }
-  }
+     cells. Each data-end rule covers its own range of widths only: none has
+     to undo a narrower one, so none can outweigh a wider one. */
+  .data-table :is(th, td)[data-align="right"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); }
+  @media (width < 40rem) { .data-table :is(th, td)[data-end~="base"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @media (40rem <= width < 48rem) { .data-table :is(th, td)[data-end~="sm"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @media (48rem <= width < 64rem) { .data-table :is(th, td)[data-end~="md"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @media (64rem <= width < 80rem) { .data-table :is(th, td)[data-end~="lg"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @media (width >= 80rem) { .data-table :is(th, td)[data-end~="xl"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
   .data-table-sort {
     position: relative;
     display: inline-flex;
