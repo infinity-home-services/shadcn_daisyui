@@ -180,7 +180,9 @@ defmodule ShadcnDaisyuiDemoWeb.LabOrders do
             label: "Orders",
             short: "Orders",
             path: "/lab/data-table",
-            icon: "hero-shopping-cart"
+            icon: "hero-shopping-cart",
+            # how many wait: the overdue orders, a pill at the row's end
+            count: Enum.count(all(), &(&1.status == "overdue"))
           },
           %{
             id: "search",

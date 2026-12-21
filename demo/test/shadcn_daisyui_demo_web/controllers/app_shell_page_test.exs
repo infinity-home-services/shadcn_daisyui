@@ -78,6 +78,19 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
       assert html =~ ~r{id="requests-open-phone".*id="whats-new-open-phone".*id="account-phone"}s
     end
 
+    test "Orders and Quotes show how many wait: pills in the sidebar, dots in the dock", %{
+      conn: conn
+    } do
+      html = conn |> get(~p"/docs/app-shell/preview/orders") |> html_response(200)
+      assert html =~ ~r{id="nav-count-orders"[^>]*>\s*3\s*</span>}
+      assert html =~ ~r{id="nav-count-quotes"[^>]*>\s*7\s*</span>}
+      refute html =~ "nav-count-customers"
+      assert html =~ ~r{id="bar-quotes"[^>]*aria-label="Quotes, 7"}
+
+      guide = conn |> get(~p"/docs/app-shell") |> html_response(200)
+      assert guide =~ "Counts on items"
+    end
+
     test "the table page is wide and fills the window", %{conn: conn} do
       html = conn |> get(~p"/docs/app-shell/preview/orders") |> html_response(200)
       assert html =~ ~s(class="app-shell-page" data-wide data-fill)
