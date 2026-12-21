@@ -49,6 +49,11 @@ like shadcn/ui. **Every UI decision goes through this package.**
   (where an edit form's sections are), `<.table_card>`, `<.date_field>` and
   `<.time_field>`. Empty pages, lists and tables are `<.empty>`. Never hand-roll a scrollspy, a section
   dropdown or an "icon in a circle" empty block.
+- Every page works on a phone (see Phones): check it 375px wide before it
+  ships. Nothing scrolls sideways, and what stays pinned (the top row, the
+  page header, its `<:below>`, the dock) takes well under half the screen.
+  Never undo what the theme does there (a card's edge-to-edge band, 16px
+  field text, a wrapping card header) with classes of your own.
 - A dialog the server decides on ("discard your changes?", a step that needs the
   server first) opens from the server: `push_show_modal(socket, id)` /
   `push_hide_modal/2`, or `show={@confirm?}` with `on_close`. A button opens from
@@ -382,6 +387,46 @@ def handle_event("dt:select", %{"id" => id} = p, socket),  # ticks: on the page,
   `<:below>` with `<.record_tabs>` and the `variant="select"` section nav), then the
   edit form with `<.section_nav>` around its cards. Cancel with unsaved changes:
   `push_show_modal(socket, "discard")`.
+
+### Phones
+
+The components fit a 375px screen on their own; these rules keep a page that
+way. Check every page at that width (and 430) before it ships.
+
+- **Cards are bands.** Below 40rem a card in the shell runs edge to edge, with
+  16px inside, so its text lines up with the page's 16px gutter instead of
+  sitting 40px in. `<.number_card>` and a linked card (`<.link class="card">`,
+  a grid of tiles) stay tiles, with 16px inside. Never add side margins,
+  `p-6`, a shadow or corners to a card to undo it, and never put a card in a
+  card for spacing.
+- **A card's header wraps.** `<.table_card>`'s `<:actions>` and a card's own
+  title row put their buttons under the title when both don't fit. Keep them
+  to one or two small buttons or a segment; a row of controls that only fits
+  a desktop belongs in a `<.dropdown_menu>`.
+- **The page header stays short.** One or two `size="sm"` actions and a ⋯
+  menu; everything else goes in the menu. On phones the actions share the
+  title's line, the title stops at two lines (so show the full name in the
+  page too, as a Name field), and once the page scrolls the title shrinks to
+  one line and the badge hides.
+- **Fields are 16px.** Below 48rem every text field, select and textarea is
+  16px (a phone zooms into smaller ones), 14px from 48rem, as in shadcn.
+  Never size a field's text yourself.
+- **Tabs keep their names.** `<.record_tabs>` never shrink; a switch for the
+  open tab goes in `<:trailing>`, which folds into one menu button. Never add
+  tabs for what is a view of one tab.
+- **No table wider than the phone.** A table that scrolls sideways in a card is
+  the mistake: give a `<.data_table>`'s less important columns `hide_below`,
+  or make it a `<.table_card>`, whose rows stack. Never a many-column
+  `<.table>` in a card on a phone.
+- **Rows put the title first.** A row of several facts (a key, an owner, a
+  date, a checkbox) gives the title its own line on phones and puts the rest
+  under it. Never everything on one line, where the title gets a few letters.
+- **Search says Search.** Beside a toolbar's views, the search box is narrow:
+  it shows `short_placeholder` ("Search") on phones, so word `placeholder`
+  for wider screens.
+- **44px targets.** An icon button smaller than 44px gets an invisible 44px
+  area around it, as `<.number_card>`'s ? has (`foundations-interaction.md`);
+  a switch or checkbox sits in a label row that is.
 
 ### AI chat page
 

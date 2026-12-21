@@ -249,13 +249,34 @@ function initStickyTop(el) {
   const target = main || window
   const sync = () => {
     const y = main ? main.scrollTop : (document.scrollingElement || document.documentElement).scrollTop
-    if (el.hasAttribute("data-stuck") !== y > 0) el.toggleAttribute("data-stuck", y > 0)
+    if (el.hasAttribute("data-stuck") !== y > 0) {
+      if (y > 0) measure()   // the full height, before the title shrinks
+      el.toggleAttribute("data-stuck", y > 0)
+      measure()
+    }
   }
+  // a page header shrinks its title once the page scrolls (the theme does it
+  // below 48rem): keep the height it gave up as margin under it, so the
+  // content doesn't jump. The full height is read while the page is at the top
+  let full = 0
+  const measure = () => {
+    const stuck = el.hasAttribute("data-stuck")
+    if (!stuck) full = el.offsetHeight
+    const shrink = stuck && full ? Math.max(0, full - el.offsetHeight) : 0
+    const value = shrink ? shrink + "px" : ""
+    if (el.style.getPropertyValue("--sticky-top-shrink") !== value) {
+      if (value) el.style.setProperty("--sticky-top-shrink", value)
+      else el.style.removeProperty("--sticky-top-shrink")
+    }
+  }
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null
+  if (ro) ro.observe(el)
   target.addEventListener("scroll", sync, { passive: true })
   sync()
+  measure()
   el.__sdStickyTop = {
-    refresh: sync,
-    destroy() { target.removeEventListener("scroll", sync); delete el.__sdStickyTop },
+    refresh() { sync(); measure() },
+    destroy() { target.removeEventListener("scroll", sync); if (ro) ro.disconnect(); delete el.__sdStickyTop },
   }
   return el.__sdStickyTop
 }
