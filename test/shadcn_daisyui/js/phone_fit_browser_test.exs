@@ -43,6 +43,8 @@ defmodule ShadcnDaisyui.JS.PhoneFitBrowserTest do
     *, ::before, ::after { box-sizing: border-box; } body { margin: 0; font: 14px/20px sans-serif; }
     button { font: inherit; } h1, h2, h3, p { margin: 0; }
   }
+  /* a page that stacks a card's header (its tabs under the title) */
+  #stacked .table-card-header { flex-direction: column; }
   """
 
   defp render(template), do: template |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary()
@@ -70,6 +72,15 @@ defmodule ShadcnDaisyui.JS.PhoneFitBrowserTest do
         <:actions>
           <button class="btn btn-sm">Open</button><button class="btn btn-sm">Show all kinds</button><button class="btn btn-sm">View all</button>
         </:actions>
+        <:col :let={r} label="Issue">{r.name}</:col>
+      </.table_card>
+      <.table_card
+        id="stacked"
+        title="Planner"
+        description="One line."
+        rows={@rows}
+      >
+        <:actions><button class="btn btn-sm">Open</button></:actions>
         <:col :let={r} label="Issue">{r.name}</:col>
       </.table_card>
       <div id="tile" class="card number-card"><div class="number-card-body">6</div></div>
@@ -117,6 +128,8 @@ defmodule ShadcnDaisyui.JS.PhoneFitBrowserTest do
         card_right: Math.round(frame.contentWindow.innerWidth - card.getBoundingClientRect().right),
         card_radius: style("#issues").borderTopLeftRadius,
         tile_radius: style("#tile").borderTopLeftRadius,
+        // the title block's height past its own text (title, then description)
+        stacked_heading_gap: Math.round(rect("#stacked .table-card-heading").bottom - rect("#stacked .table-card-heading > p").bottom),
       })
       frame.remove()
     }
@@ -156,6 +169,10 @@ defmodule ShadcnDaisyui.JS.PhoneFitBrowserTest do
     assert phone["card_actions_under_title"], inspect(phone)
     refute phone["card_overflows"], inspect(phone)
     refute desktop["card_actions_under_title"], inspect(desktop)
+
+    # a header a page turns into a column keeps its title's own height (the
+    # title's 14rem is a width, never a height)
+    for r <- [phone, desktop], do: assert(r["stacked_heading_gap"] <= 1, inspect(r))
 
     # record tabs keep their names beside a switch wider than the room left
     refute phone["tabs_truncated"], inspect(phone)

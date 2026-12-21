@@ -4384,7 +4384,9 @@
   }
   /* the title and the actions share a line while the title keeps 14rem;
      narrower (a phone), the actions move under the title instead of
-     squeezing it to a word a line and running off the card */
+     squeezing it to a word a line and running off the card. The 14rem is a
+     min-width, not a flex-basis, so a header turned into a column keeps its
+     title's own height */
   .table-card-header {
     display: flex;
     flex-wrap: wrap;
@@ -4393,7 +4395,7 @@
     gap: 0.75rem 1rem;
     padding: 1.5rem 1.5rem 1rem;
   }
-  .table-card-heading { display: flex; min-width: 0; flex: 1 1 14rem; flex-direction: column; gap: 0.375rem; }
+  .table-card-heading { display: flex; min-width: min(14rem, 100%); flex: 1 1 0%; flex-direction: column; gap: 0.375rem; }
   .table-card-actions { display: flex; min-width: 0; max-width: 100%; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
   /* phones: a card in the shell's page runs edge to edge, a band with 16px
      inside, so its content lines up with the page's 16px gutter instead of
