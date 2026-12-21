@@ -86,6 +86,16 @@ defmodule ShadcnDaisyui.Components.Shell do
   (`short` is the dock label, optional). `active` is the id of this page's
   item.
 
+  **A count on an item**: `count: 7` on an item shows how many wait on its
+  page ("Review queue 7"). Nothing shows at 0, when it's `nil` or when it's
+  left out; above 99 it reads "99+". The open sidebar and the More sheet show
+  it as a small pill at the row's end (the tab count's look); the rail and
+  the dock keep it quiet, a dot on the icon's corner, with the number in the
+  rail's tooltip ("Review queue (7)"). The item's label says it ("Review
+  queue, 7"). Assign a new count and the patch updates it in place. It's a
+  count of work waiting, not an alert: for unread messages use
+  `notifications` or `requests`.
+
   **Wide screens**: a 16rem sidebar that collapses to a 3rem icon rail
   (`data-sidebar="collapsed"` on `<html>`; the grab strip on its edge, the
   "Collapse sidebar" row and Cmd/Ctrl+B toggle it). From the top: the
@@ -183,7 +193,7 @@ defmodule ShadcnDaisyui.Components.Shell do
 
   Ids (one shell per page): `shell`, `sidebar`, `sidebar-rail`,
   `search-open`, `calendar-open`, `notifications-open`, `notifications-badge`, `main-nav`,
-  `nav-<id>`, `environment-badge`, `requests-open`, `requests-badge`,
+  `nav-<id>` (its count `nav-count-<id>`), `environment-badge`, `requests-open`, `requests-badge`,
   `help-open`, `sidebar-toggle`, `user-menu` (items `user-menu-<id>`), `main`,
   `phone-header`, `search-open-phone`, `calendar-open-phone`, `notifications-open-phone`,
   `notifications-badge-phone`, `help-open-phone`, `bottom-bar`, `bar-<id>`,
@@ -192,7 +202,8 @@ defmodule ShadcnDaisyui.Components.Shell do
   """
   attr(:nav, :list,
     required: true,
-    doc: "groups: [%{label, items: [%{id, label, short, path, icon}]}]"
+    doc:
+      "groups: [%{label, items: [%{id, label, short, path, icon, count}]}] (`count` optional: how many wait, nothing at 0)"
   )
 
   attr(:bar, :list,
@@ -388,12 +399,21 @@ defmodule ShadcnDaisyui.Components.Shell do
                 <.link
                   id={"nav-" <> item.id}
                   navigate={item.path}
-                  data-tip={item.label}
+                  data-tip={item_tip(item)}
+                  aria-label={item_aria(item)}
                   aria-current={item.id == @active && "page"}
                   class="tooltip tooltip-right app-shell-item"
                 >
                   <span class={[item.icon, "size-4 shrink-0"]} aria-hidden="true"></span>
                   <span class="app-shell-label">{item.label}</span>
+                  <span
+                    :if={item_count(item)}
+                    id={"nav-count-" <> item.id}
+                    class="tab-count app-shell-item-count"
+                    aria-hidden="true"
+                  >
+                    {item_count(item)}
+                  </span>
                 </.link>
               </li>
             </ul>
@@ -538,10 +558,12 @@ defmodule ShadcnDaisyui.Components.Shell do
           :for={item <- @bar_items}
           id={"bar-" <> item.id}
           navigate={item.path}
+          aria-label={item_aria(item)}
           aria-current={item.id == @active && "page"}
           class={item.id == @active && "dock-active"}
         >
           <span class={[item.icon, "size-5"]} aria-hidden="true"></span>
+          <span :if={item_count(item)} class="app-shell-dot" aria-hidden="true"></span>
           <span class="dock-label">{item[:short] || item.label}</span>
         </.link>
         <button
@@ -568,10 +590,15 @@ defmodule ShadcnDaisyui.Components.Shell do
             <.link
               :for={item <- group.items}
               navigate={item.path}
+              aria-label={item_aria(item)}
               aria-current={item.id == @active && "page"}
               class="app-shell-sheet-row"
             >
-              <span class={[item.icon, "size-5"]} aria-hidden="true"></span> {item.label}
+              <span class={[item.icon, "size-5"]} aria-hidden="true"></span>
+              <span class="app-shell-grow">{item.label}</span>
+              <span :if={item_count(item)} class="tab-count" aria-hidden="true">
+                {item_count(item)}
+              </span>
             </.link>
           </div>
           <.sheet_footer_row :for={item <- @top_items} item={item} />
@@ -807,6 +834,17 @@ defmodule ShadcnDaisyui.Components.Shell do
   # The Get help button's parts.
   defp help(nil), do: nil
   defp help(%{} = h), do: %{item: h, label: h[:label] || "Get help"}
+
+  # A nav item's optional count (how many wait on its page): the pill's
+  # text, the label that says it and the rail's tooltip. Nothing at 0.
+  defp item_count(%{count: n}) when is_integer(n) and n > 99, do: "99+"
+  defp item_count(%{count: n}) when is_integer(n) and n > 0, do: Integer.to_string(n)
+  defp item_count(_item), do: nil
+
+  defp item_aria(item), do: if(c = item_count(item), do: "#{item.label}, #{c}")
+
+  defp item_tip(item),
+    do: if(c = item_count(item), do: "#{item.label} (#{c})", else: item.label)
 
   # An action with an optional unread count: its words and badge text.
   defp counted(item, default_label) do

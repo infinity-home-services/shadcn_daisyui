@@ -158,6 +158,31 @@
     </section>
 
     <section class="space-y-3">
+      <h2 class="text-xl font-semibold tracking-tight">Counts on items</h2>
+      <p class="text-sm text-muted-foreground">
+        An item can say how many wait on its page:
+        <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">count: 7</code>
+        in the item's map (Orders 3 and Quotes 7 in the previews above). It's a small pill at
+        the row's end in the open sidebar and the More sheet, in the tab count's look; on the
+        current row it takes the page's fill. The rail and the dock keep it quiet: a dot on the
+        icon's corner, with the number in the rail's tooltip ("Quotes (7)"). The item's label
+        says it ("Quotes, 7"). Nothing shows at 0 or without a count, and above 99 it reads
+        "99+". Assign a new count and the patch updates it. It's work waiting, not an alert:
+        unread messages go on the bell or My requests.
+      </p>
+      <.code_block
+        language="elixir"
+        code={
+          ~S'''
+          # in your Navigation module, filtered by what the person may open
+          %{id: "review", label: "Review queue", path: ~p"/review", icon: "hero-queue-list",
+            count: Review.waiting_count(scope)}
+          '''
+        }
+      />
+    </section>
+
+    <section class="space-y-3">
       <h2 class="text-xl font-semibold tracking-tight">My requests and Get help</h2>
       <p class="text-sm text-muted-foreground">
         <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">requests</code>

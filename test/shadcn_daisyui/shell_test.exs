@@ -221,6 +221,66 @@ defmodule ShadcnDaisyui.Components.ShellTest do
     end
   end
 
+  describe "app_shell/1 item counts" do
+    defp counted_nav(counts) do
+      for group <- @nav do
+        %{group | items: Enum.map(group.items, &Map.put(&1, :count, counts[&1.id]))}
+      end
+    end
+
+    test "without counts the items render as before: no pill, no label of their own" do
+      html = shell()
+      refute html =~ "app-shell-item-count"
+      refute html =~ "app-shell-dot"
+      refute html =~ "nav-count-"
+
+      assert html =~
+               ~r{id="nav-quotes" class="tooltip tooltip-right app-shell-item" data-tip="Quotes">}
+
+      refute html =~ ~s(aria-label="Quotes)
+    end
+
+    test "a count is a pill at the row's end, its label and tooltip say it" do
+      html = sidebar(shell(%{nav: counted_nav(%{"quotes" => 7})}))
+
+      assert html =~
+               ~r{<span class="app-shell-label">Quotes</span>\s*<span id="nav-count-quotes" class="tab-count app-shell-item-count" aria-hidden="true">\s*7\s*</span>\s*</a>}
+
+      assert html =~ ~s(data-tip="Quotes \(7\)")
+      assert html =~ ~s(aria-label="Quotes, 7")
+      assert count(html, "app-shell-item-count") == 1
+    end
+
+    test "the active item keeps its count" do
+      html = sidebar(shell(%{nav: counted_nav(%{"orders" => 3})}))
+      assert html =~ ~r{id="nav-orders"[^>]*aria-current="page"[^>]*>.*id="nav-count-orders"}s
+    end
+
+    test "nothing at 0, nil or a non-integer; 99+ above 99" do
+      html =
+        shell(%{
+          nav: counted_nav(%{"home" => 0, "orders" => nil, "team" => "3", "quotes" => 120})
+        })
+
+      for id <- ~w(home orders team), do: refute(html =~ "nav-count-" <> id)
+      refute html =~ ~s(aria-label="Home)
+      assert html =~ ~r{id="nav-count-quotes"[^>]*>\s*99\+\s*</span>}
+      assert html =~ ~s(aria-label="Quotes, 99+")
+    end
+
+    test "phones: a dot in the dock, the pill in the More sheet" do
+      html = shell(%{nav: counted_nav(%{"orders" => 3, "billing" => 12})})
+
+      assert dock(html) =~
+               ~r{id="bar-orders"[^>]*aria-label="Orders, 3"[^>]*>\s*<span class="hero-shopping-cart size-5" aria-hidden="true"></span>\s*<span class="app-shell-dot" aria-hidden="true"></span>}
+
+      assert count(dock(html), "app-shell-dot") == 1
+
+      assert more(html) =~
+               ~r{href="/billing"[^>]*aria-label="Billing, 12"[^>]*>.*<span class="app-shell-grow">Billing</span>\s*<span class="tab-count" aria-hidden="true">\s*12\s*</span>}s
+    end
+  end
+
   describe "app_shell/1 notifications" do
     test "without it the shell renders as before: no bell, search keeps its hint" do
       html = shell()

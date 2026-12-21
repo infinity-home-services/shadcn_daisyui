@@ -3223,6 +3223,40 @@
   .app-shell-item[aria-current="page"] { background-color: var(--shell-sidebar-accent); }
   .app-shell-item[aria-current="page"] { font-weight: 500; }
   .app-shell-item > .app-shell-label:not(kbd) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* a nav item's count (how many wait): the tab count's pill at the row's
+     end; the label truncates, the count never. On the current row it takes
+     the page's fill, so it stands off the row's. In the rail it's a quiet
+     dot on the icon's top-end corner, ringed in the row's fill (the number
+     is in the tooltip and the label) */
+  .app-shell-item { position: relative; }
+  .app-shell-item-count { flex-shrink: 0; margin-inline-start: auto; font-weight: 500; }
+  .app-shell-item[aria-current="page"] > .app-shell-item-count { background-color: var(--background); }
+  .app-shell-item-count,
+  .app-shell-dot { --app-shell-dot-ring: var(--shell-sidebar-background); }
+  .app-shell-item:is(:hover, [aria-current="page"]) > .app-shell-item-count { --app-shell-dot-ring: var(--shell-sidebar-accent); }
+  [data-sidebar="collapsed"] .app-shell-item-count,
+  .app-shell-dot {
+    position: absolute;
+    top: calc(0.5rem - 0.1875rem);
+    inset-inline-start: calc(1.5rem - 0.25rem);
+    width: 0.4375rem;
+    min-width: 0;
+    height: 0.4375rem;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: var(--foreground);
+    box-shadow: 0 0 0 2px var(--app-shell-dot-ring);
+    font-size: 0;
+    pointer-events: none;
+  }
+  [data-sidebar="collapsed"] .app-shell-item[aria-current="page"] > .app-shell-item-count { background-color: var(--foreground); }
+  /* the dock's dot: on its 20px icon's top-end corner (the icon is centred
+     in the item), ringed in the dock's fill */
+  .app-shell-dock .app-shell-dot {
+    --app-shell-dot-ring: var(--color-base-100);
+    inset-inline-start: calc(50% + 0.625rem - 0.25rem);
+  }
   .app-shell-item:focus-visible,
   .app-shell-account-trigger:focus-visible,
   .app-shell-menu-row:focus-visible,

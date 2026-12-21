@@ -26,6 +26,9 @@ defmodule ShadcnDaisyuiDemoWeb.ShellPreview do
      ]}
   ]
 
+  # How many wait on a page: a count on its item (nothing at 0).
+  @counts %{"orders" => 3, "quotes" => 7}
+
   @orders [
     {"1042", "Riverside Dental", "Paid", "$4,120.00"},
     {"1041", "Northgate Pharmacy", "Open", "$980.50"},
@@ -48,7 +51,14 @@ defmodule ShadcnDaisyuiDemoWeb.ShellPreview do
         label: label,
         items:
           for {id, item_label, short, icon} <- items do
-            %{id: id, label: item_label, short: short, path: path(id), icon: icon}
+            %{
+              id: id,
+              label: item_label,
+              short: short,
+              path: path(id),
+              icon: icon,
+              count: @counts[id]
+            }
           end
       }
     end

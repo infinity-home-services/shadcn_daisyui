@@ -291,6 +291,92 @@ defmodule ShadcnDaisyui.JS.AppShellBrowserTest do
     assert r["cmdB"] == "open"
   end
 
+  test "an item's count: a pill at the row's end that never truncates, a dot on the icon in the rail" do
+    nav = [
+      %{
+        label: nil,
+        items: [
+          %{
+            id: "orders",
+            label: "Orders",
+            path: "target.html#o",
+            icon: "hero-shopping-cart",
+            count: 3
+          },
+          %{
+            id: "review",
+            label: "Review queue for every brand and every location",
+            path: "target.html#r",
+            icon: "hero-queue-list",
+            count: 128
+          }
+        ]
+      }
+    ]
+
+    assigns = %{nav: nav}
+
+    body =
+      render(~H"""
+      <.app_shell nav={@nav} active="orders" person={%{name: "Pat Lee"}}><p>Page</p></.app_shell>
+      """)
+
+    r =
+      run_in_chrome(
+        page(body, ~S"""
+        initShadcnDaisyui()
+        const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height } }
+        const parts = (id) => {
+          const a = document.getElementById("nav-" + id)
+          return { item: box(a), icon: box(a.querySelector("[class*=hero-]")), label: a.querySelector(".app-shell-label"), count: document.getElementById("nav-count-" + id) }
+        }
+        let o = parts("orders"), rq = parts("review")
+        out.open = {
+          // 8px from the row's end, centred on the row, one line
+          end: Math.round(o.item.r - box(o.count).r),
+          middle: Math.round((box(o.count).t + box(o.count).b) / 2 - (o.item.t + o.item.b) / 2),
+          height: Math.round(box(o.count).h),
+          // the long label truncates, the count keeps its text, the row its height
+          truncated: rq.label.scrollWidth > rq.label.clientWidth,
+          longEnd: Math.round(rq.item.r - box(rq.count).r),
+          countFits: rq.count.scrollWidth <= rq.count.clientWidth,
+          rowHeight: Math.round(rq.item.h),
+          current: getComputedStyle(o.count).backgroundColor !== getComputedStyle(rq.count).backgroundColor
+        }
+        document.documentElement.dataset.sidebar = "collapsed"
+        await wait(400)
+        o = parts("orders")
+        const dot = box(o.count)
+        out.rail = {
+          label: getComputedStyle(o.label).display,
+          size: [Math.round(dot.w), Math.round(dot.h)],
+          // its centre on the 16px icon's top-end corner (the row's 8px
+          // padding in; this page has no Tailwind to size the icon)
+          dx: Math.round((dot.l + dot.r) / 2 - (o.item.l + 8 + 16)),
+          dy: Math.round((dot.t + dot.b) / 2 - (o.item.t + 8)),
+          inside: dot.l >= o.item.l && dot.r <= o.item.r && dot.t >= o.item.t
+        }
+        window.__result = JSON.stringify(out)
+        """)
+      )
+
+    assert r["open"] == %{
+             "end" => 8,
+             "middle" => 0,
+             "height" => 20,
+             "truncated" => true,
+             "longEnd" => 8,
+             "countFits" => true,
+             "rowHeight" => 32,
+             "current" => true
+           }
+
+    assert r["rail"]["label"] == "none"
+    assert r["rail"]["size"] == [7, 7]
+    assert abs(r["rail"]["dx"]) <= 1 and abs(r["rail"]["dy"]) <= 1, inspect(r["rail"])
+    assert r["rail"]["inside"] == true
+  end
+
   test "the account menu's rows are 4px apart, as the sidebar's; the More sheet's sit flush" do
     assigns = %{nav: @nav}
 

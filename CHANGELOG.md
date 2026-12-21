@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-21
+
+A sidebar item can show how many wait on its page.
+
+### Added
+
+- **`<.app_shell>` item counts**: an item in `nav` takes an optional
+  `count` ("Review queue 7"). The open sidebar shows it as a small pill at
+  the row's end, in the tab count's look (on the current row it takes the
+  page's fill); the label truncates, the count never. The rail and the phone
+  dock keep it quiet: a dot on the icon's top-end corner, with the number in
+  the rail's tooltip ("Review queue (7)"). The More sheet shows the pill at
+  the row's end. The item's label says it ("Review queue, 7"). Nothing shows
+  at 0, `nil` or without a count; above 99 it reads "99+". Items without a
+  count render as before.
+
 ## [0.50.0] - 2026-12-21
 
 Pages fit a phone: card headers wrap, the pinned page header takes less of
