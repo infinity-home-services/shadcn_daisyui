@@ -8,6 +8,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-21
+
+Pages fit a phone: card headers wrap, the pinned page header takes less of
+the screen, record tabs keep their names, fields don't zoom, and cards run
+edge to edge.
+
+### Changed
+
+- **A card's header wraps** (`<.table_card>`): the title and the actions
+  share a line while the title keeps 14rem; narrower, the actions move under
+  the title instead of squeezing it to a word a line and pushing the page
+  sideways. Wide screens are unchanged.
+- **The page header on phones** (below 48rem): the actions always share the
+  title's line and the title stops at two lines with an ellipsis. Once the
+  page scrolls, the pinned title shrinks to one 18px line and the badge
+  hides; `<.sticky_top>`'s hook keeps the height it gave up as margin under
+  the header, so the content doesn't jump. From 48rem it is as before.
+- **Record tabs keep their names**: in a `.record-tabs-bar` the tabs no
+  longer shrink; the `<:trailing>` switch gives way, folding into its menu.
+- **Fields are 16px on phones**: below 48rem text inputs, selects and
+  textareas use 16px text (shadcn's `text-base md:text-sm`), so a phone's
+  browser doesn't zoom into a field it focuses.
+- **Cards run edge to edge on phones**: below 40rem a card in the app shell's
+  page is a full-width band with 16px inside (a 1px line above and below, no
+  corners or shadow). Number cards and linked cards stay tiles, with 16px
+  inside; a card in a card keeps its corners.
+
+### Added
+
+- **`short_placeholder` on `<.table_toolbar>`** (default "Search"): beside
+  views on phones the search box is narrow, so while empty it shows this
+  instead of `placeholder`.
+- **Phones** in the usage rules: how a page stays usable at 375px.
+
 ## [0.49.2] - 2026-12-16
 
 A data table's last column is right-aligned at every width.

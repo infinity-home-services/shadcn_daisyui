@@ -419,8 +419,9 @@ defmodule ShadcnDaisyui.Components.DataTable do
   count; an `edited` view shows a dot; the overflow menu, "Views", holds the
   `menu` entries, each a `path` or a `click`), or, without views, "N orders"
   ("N of M" while filtered). Then the search (it takes the row on phones
-  without views), a Filters button with the number of filters on, and
-  `:more` (hidden on phones).
+  without views; beside views it's narrow, so while empty it shows
+  `short_placeholder`, "Search", instead of `placeholder`), a Filters button
+  with the number of filters on, and `:more` (hidden on phones).
 
   **The chips row**: the filters that are on as a `<.chip_row>` that slides
   open with the first and closed with the last: `{key, label}`, or
@@ -441,6 +442,13 @@ defmodule ShadcnDaisyui.Components.DataTable do
   attr(:id, :string, required: true)
   attr(:search, :string, default: "", doc: "the search text (`q`)")
   attr(:placeholder, :string, default: "Search…")
+
+  attr(:short_placeholder, :string,
+    default: "Search",
+    doc:
+      "shown instead of `placeholder` on phones, where a toolbar with views leaves the search box narrow"
+  )
+
   attr(:shown, :integer, default: nil, doc: "rows matching")
   attr(:total, :integer, default: nil, doc: "rows unfiltered")
   attr(:noun, :any, default: {"row", "rows"}, doc: "{singular, plural}")
@@ -544,6 +552,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
               autocomplete="off"
               phx-debounce="200"
             />
+            <span class="table-toolbar-search-hint" aria-hidden="true">{@short_placeholder}</span>
           </label>
           <button
             :if={@filter != [] or @sorts != []}
