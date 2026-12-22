@@ -796,6 +796,56 @@ function hideTip(tip) {
   } else tip.removeAttribute("data-open")
 }
 
+// ---- One tooltip at a time, gone with a scroll -----------------------------------
+// The tooltip sits in the top layer, so it doesn't move with the page. A scroll
+// takes a pointer's or a touch's tooltip away (the keyboard's follows its point),
+// and it stays away until the next press or mouse move: a scroll's touchmoves
+// would bring it back under the finger. A press anywhere else closes it too, as
+// touch has no "leave": a tapped tooltip would stay, and the next chart's open
+// beside it.
+let shown = null // the chart whose tooltip is open
+let scrolled = false
+let watching = false
+
+function closeTip(api) {
+  if (shown === api) shown = null
+  if (!api.chart) return hideTip(api.tip)
+  api.stop = null
+  api.keyboard = false
+  activate(api, null)
+}
+
+function watchTips() {
+  if (watching || typeof document === "undefined") return
+  watching = true
+  document.addEventListener(
+    "scroll",
+    () => {
+      scrolled = true
+      if (!shown || !shown.chart) return
+      const list = shown.keyboard && shown.stop != null ? stops(shown.chart) : []
+      if (list[shown.stop]) activate(shown, list[shown.stop])
+      else closeTip(shown)
+    },
+    { capture: true, passive: true },
+  )
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      scrolled = false
+      if (shown && !shown.wrapper.contains(e.target)) closeTip(shown)
+    },
+    { capture: true, passive: true },
+  )
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType === "mouse") scrolled = false
+    },
+    { capture: true, passive: true },
+  )
+}
+
 // The tooltip's rows: the label, then each series' colour key, name and value
 // (values lead: the value is the strong text). Labels are data, so textContent.
 function tooltipRows(chart, points) {
@@ -823,8 +873,18 @@ function externalTooltip({ chart, tooltip }) {
   if (!tooltip.opacity || !tooltip.dataPoints || !tooltip.dataPoints.length) {
     hideTip(tip)
     api.tipKey = null
+    if (shown === api) shown = null
     return
   }
+  // a scroll's touchmoves don't bring it back under the finger
+  if (scrolled && !api.keyboard) {
+    hideTip(tip)
+    api.tipKey = null
+    queueMicrotask(() => closeTip(api))
+    return
+  }
+  if (shown && shown !== api) closeTip(shown)
+  shown = api
   fillTip(api, tip, tooltipRows(chart, tooltip.dataPoints))
   showTip(tip)
   // above the point (below it when there's no room), inside the viewport
@@ -1077,6 +1137,7 @@ function initChart(el, hook) {
 
   api.destroy = () => {
     charts.delete(api)
+    if (shown === api) shown = null
     hideTip(api.tip)
     if (api.tip) api.tip.remove()
     if (api.chart) api.chart.destroy()
@@ -1105,6 +1166,7 @@ function initChart(el, hook) {
 
   el.__shadcnChart = api
   charts.add(api)
+  watchTips()
   api.refresh()
   return api
 }

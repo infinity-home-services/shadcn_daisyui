@@ -163,7 +163,9 @@ defmodule ShadcnDaisyui.Components.Chart do
   keys move between labels (or between a single bar's parts; a heatmap's
   cells by column and row, Home and End to a row's ends, Ctrl+Home and
   Ctrl+End to the first and last cell), showing the tooltip, and a polite
-  live region reads it. Reduced motion turns animation off.
+  live region reads it. One tooltip shows at a time: a scroll or a press
+  anywhere else closes a touch's or the pointer's (the keyboard's follows its
+  point). Reduced motion turns animation off.
   """
   attr(:id, :string, required: true)
   attr(:label, :string, required: true, doc: "the chart's accessible name and table caption")

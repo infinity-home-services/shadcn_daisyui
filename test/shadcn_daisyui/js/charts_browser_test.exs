@@ -695,6 +695,57 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
     r.pushed = pushed
     r.clicks = clicks
 
+    // ---- touch: one tooltip at a time, gone with a scroll or a tap elsewhere --------
+    // a finger as the browser sends it: pointerdown, then the touch Chart.js reads
+    const touch = (id, at, start = true) => {
+      const c = chart(id).canvas
+      const b = c.getBoundingClientRect()
+      const [x, y] = [b.left + at[0], b.top + at[1]]
+      if (start) c.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", clientX: x, clientY: y }))
+      const t = new Touch({ identifier: 1, target: c, clientX: x, clientY: y })
+      c.dispatchEvent(new TouchEvent(start ? "touchstart" : "touchmove", { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] }))
+    }
+    const lbPart = el("lb", 0, 0).getProps(["x", "y", "base"], true)
+    const lbAt = [(lbPart.x + lbPart.base) / 2, lbPart.y]
+    const barPart = el("bars", 0, 1).getProps(["x", "y", "base"], true)
+    const barAt = [barPart.x, (barPart.y + barPart.base) / 2]
+    const tipOpen = (id) => !!$(id + "-canvas").querySelector(".chart-tooltip:popover-open")
+    const openTips = () => document.querySelectorAll(".chart-tooltip:popover-open").length
+    const scroll = () => document.body.dispatchEvent(new Event("scroll"))
+    const steps = {}
+    document.activeElement && document.activeElement.blur()
+    touch("lb", lbAt)
+    await frames()
+    steps.tapped = [tipOpen("lb"), openTips()]
+    touch("bars", barAt)
+    await frames()
+    steps.another = [tipOpen("lb"), tipOpen("bars"), openTips()]
+    scroll()
+    await frames()
+    steps.scrolled = [tipOpen("bars"), chart("bars").getActiveElements().length, openTips()]
+    // the scroll's own touchmoves keep it away
+    touch("bars", barAt, false)
+    await frames()
+    await frames()
+    steps.duringScroll = [tipOpen("bars"), chart("bars").getActiveElements().length]
+    // the next tap opens it again, and a tap elsewhere closes it
+    touch("bars", barAt)
+    await frames()
+    steps.tappedAgain = tipOpen("bars")
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }))
+    await frames()
+    steps.tapElsewhere = [tipOpen("bars"), openTips()]
+    // the keyboard's tooltip follows its point through a scroll
+    lbBox.focus()
+    key(lbBox, "ArrowDown")
+    await frames()
+    scroll()
+    await frames()
+    steps.keyboardScroll = tipOpen("lb")
+    key(lbBox, "Escape")
+    await frames()
+    r.touch = steps
+
     // ---- LiveView changes the config: the same chart moves to the new data --------
     const before = chart("lines")
     const next = JSON.parse($("lines").dataset.config)
@@ -1140,6 +1191,21 @@ defmodule ShadcnDaisyui.JS.ChartsBrowserTest do
     assert r["keyboard"]["key"] == r["light"]["bar"]
     # a single bar's parts, one at a time
     assert r["parts"] == "Today's appointments: Needs a result 3"
+  end
+
+  test "touch: one tooltip at a time, closed by a scroll or a tap elsewhere; the keyboard's stays",
+       %{r: r} do
+    t = r["touch"]
+    # a tap opens the tooltip; a tap on another chart closes the first
+    assert t["tapped"] == [true, 1]
+    assert t["another"] == [false, true, 1]
+    # a scroll closes it, and the scroll's touchmoves don't bring it back
+    assert t["scrolled"] == [false, 0, 0]
+    assert t["duringScroll"] == [false, 0]
+    # the next tap opens it again; a tap elsewhere closes it
+    assert t["tappedAgain"] == true
+    assert t["tapElsewhere"] == [false, 0]
+    assert t["keyboardScroll"] == true
   end
 
   test "Enter and clicks push %{id, key, series, index}; target goes to pushEventTo", %{r: r} do

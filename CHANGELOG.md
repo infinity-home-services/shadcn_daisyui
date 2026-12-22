@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-22
+
+A chart's tooltip on a phone closes when the page scrolls.
+
+### Fixed
+
+- **`<.chart>` tooltips on touch**: a tapped chart's tooltip stayed on
+  screen however far the page scrolled, and tapping another chart opened a
+  second one beside it. Now one tooltip shows at a time: a scroll closes it
+  (it stays closed while the scroll's touch moves on, until the next tap), and
+  so does a tap anywhere else. A tooltip opened with the keyboard follows its
+  point through a scroll instead. With a mouse nothing changes: a tooltip
+  still goes when the pointer leaves the chart.
+
 ## [0.52.0] - 2026-12-22
 
 A heatmap on a phone shows there's more of the row to scroll to.
