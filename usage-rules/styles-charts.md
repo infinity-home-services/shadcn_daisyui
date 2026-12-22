@@ -74,7 +74,8 @@ theme, and give every chart its numbers in text.
   hours); short labels on the axes, full ones in the tooltip and the table
   ("Monday, 9 AM"). A scale under it gives 0 and the top. On a phone it
   scrolls sideways, never squashes, and its right edge fades while more of
-  the row is off screen, so it never looks as if it ends there. [web] `type: "heatmap"`: `data.labels`
+  the row is off screen, so it never looks as if it ends there; its row labels
+  stay put while the cells scroll under them. [web] `type: "heatmap"`: `data.labels`
   (columns), `data.yLabels` (rows), one dataset whose `data` is a row of
   numbers per row; `data.yTitles` for the long names,
   `options.scales.x.ticks.every: 3`.

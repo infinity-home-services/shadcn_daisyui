@@ -556,7 +556,7 @@ Elixir (labels formatted, numbers raw):
 | Part to whole (≤ 5 parts) | `type: "doughnut"` |
 | A few series compared | grouped bars or lines, one dataset each (≤ 5) |
 | Two measures over time (views and people) | bars, then a line dataset with `type: "line"`, `yAxisID: "y1"`: a second axis on the right |
-| When in the week (weekday by hour) | `type: "heatmap"`: cells in one colour at stepped opacities, zero muted; scrolls sideways on phones, its right edge fading while more is off screen |
+| When in the week (weekday by hour) | `type: "heatmap"`: cells in one colour at stepped opacities, zero muted; scrolls sideways on phones, its row labels staying put and its right edge fading while more is off screen |
 
 ```elixir
 # a leaderboard: sorted on the server; the margin is the darker part of each sale
@@ -615,8 +615,9 @@ Elixir (labels formatted, numbers raw):
   cells, shaded by the theme (chart-1 at 25/50/75/100% of the largest value,
   zero muted, `nil` an outline); the hook adds the kit's tooltip, the arrow
   keys and clicks (`key` the column's, `series` the row's). It scrolls
-  sideways on phones, its right edge fading into the card while more of the
-  row is off screen.
+  sideways on phones, its row labels staying at the start while the cells
+  scroll under them, and its right edge fading into the card while more of
+  the row is off screen.
 
   ```elixir
   %{

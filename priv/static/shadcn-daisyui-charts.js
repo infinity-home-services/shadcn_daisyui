@@ -1262,7 +1262,10 @@ function onHeatKey(api, e) {
   const cell = cellAt(api, x, y)
   if (!cell) return
   api.keyboard = true
-  // inside the scroll box first (a phone), then the tooltip over it
+  // inside the scroll box first (a phone), beside the pinned row labels, then
+  // the tooltip over it
+  const label = api.wrapper.querySelector(".heatmap-label")
+  if (label) api.wrapper.style.scrollPaddingInlineStart = `${Math.ceil(label.getBoundingClientRect().width) + 3}px`
   if (cell.scrollIntoView) cell.scrollIntoView({ block: "nearest", inline: "nearest" })
   showCell(api, cell)
 }

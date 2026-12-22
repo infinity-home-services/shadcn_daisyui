@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-22
+
+A heatmap on a phone keeps its row labels in view.
+
+### Changed
+
+- **`<.chart>` heatmap on a phone**: while the grid scrolls sideways, its row
+  labels (Mon to Sun) stay at the start and the cells scroll under them, so
+  every row still says which day it is at the end of the row. A cell the
+  arrow keys reach stops beside the labels, never under them, and the
+  active cell's ring rises over them. Where the whole row fits, nothing
+  moves: the labels and their 0.5rem gap are where they were.
+
 ## [0.53.0] - 2026-12-22
 
 A chart's tooltip on a phone closes when the page scrolls.

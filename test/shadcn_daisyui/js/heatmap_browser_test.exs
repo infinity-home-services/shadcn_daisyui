@@ -264,6 +264,42 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
     // a heatmap with room for the whole row has none
     r.fade.wide = edge("hm")
 
+    // ---- the row labels stay at the start while the cells scroll under them --------
+    const label = (id, y) => $(`${id}-heatmap`).querySelectorAll(".heatmap-label")[y]
+    const atPoint = (l) => { const b = rect(l); return document.elementFromPoint(b.left + 4, (b.top + b.bottom) / 2) }
+    phone.scrollLeft = 0
+    await frames()
+    const restLeft = rect(label("hm-phone", 0)).left
+    phone.scrollLeft = phone.scrollWidth
+    phone.dispatchEvent(new Event("scroll"))
+    await frames()
+    const pin = { scrolled: phone.scrollLeft > 0, moved: Math.round(restLeft - rect(label("hm-phone", 0)).left), fill: getComputedStyle(label("hm-phone", 0)).backgroundColor, card: getComputedStyle($("hm-phone")).getPropertyValue("--card").trim() }
+    // every day's label is on top of the cells scrolled under it (the ticks' empty
+    // one is pinned too; in this browser its spot is under the box's scrollbar)
+    const labels7 = [...$("hm-phone-heatmap").querySelectorAll(".heatmap-label")]
+    pin.onTop = labels7.slice(0, 7).every((l) => atPoint(l) === l)
+    pin.ticksPinned = getComputedStyle(labels7[7]).position === "sticky" && Math.round(rect(labels7[7]).left) === Math.round(rect(labels7[0]).left)
+    // the keys bring a cell back beside the labels, never under them
+    phone.focus()
+    key(phone, "End")
+    for (let i = 0; i < 12; i++) key(phone, "ArrowLeft")
+    await frames()
+    const active = phone.querySelector("[data-cell][data-active]")
+    pin.keyCell = Number(active.dataset.x)
+    pin.keyScrolled = phone.scrollLeft > 0
+    pin.beside = rect(active).left - 3 >= rect(label("hm-phone", 0)).right - 0.5
+    // stuck at the box's own edge: no strip where cells show past the labels
+    pin.edge = Math.round(rect(label("hm-phone", 0)).left - rect(phone).left)
+    // and its text inside the chart, which clips the box's padding: never cut off
+    const textBox = (l) => { const range = document.createRange(); range.selectNodeContents(l); return range.getBoundingClientRect() }
+    pin.textIn = [...phone.querySelectorAll(".heatmap-label")].slice(0, 7).every((l) => textBox(l).left >= rect($("hm-phone")).left - 0.5)
+    phone.blur()
+    phone.scrollLeft = 0
+    await frames()
+    // a heatmap with room for its whole row: the labels where they were
+    pin.wideGap = Math.round(rect(cell("hm", 0, 0)).left - rect(label("hm", 0)).right)
+    r.pin = pin
+
     // ---- the pointer: over a cell shows it, leaving hides it; a touch stays --------
     const pointer = (el, type, pointerType = "mouse") => el.dispatchEvent(new PointerEvent(type, { bubbles: type !== "pointerleave", pointerType }))
     pointer(cell("hm", 7, 2), "pointerover")
@@ -507,6 +543,25 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
     assert e["box"]["events"] == "none"
   end
 
+  test "on a phone the row labels stay at the start while the cells scroll under them", %{r: r} do
+    p = r["pin"]
+    assert p["scrolled"]
+    # at most the box's 3px padding: the labels don't scroll away
+    assert p["moved"] in 0..3
+    assert p["onTop"]
+    assert p["ticksPinned"]
+    # the card's fill behind them, so the cells don't show through
+    assert p["fill"] != "rgba(0, 0, 0, 0)"
+    # a cell the keys reach stops beside them, its ring clear of them
+    assert p["keyCell"] == 3
+    assert p["keyScrolled"]
+    assert p["beside"]
+    assert p["edge"] == 0
+    assert p["textIn"]
+    # where the row fits, the labels sit as before: their 0.5rem gap is padding now
+    assert p["wideGap"] == 0
+  end
+
   test "the pointer: over a cell shows it, the gaps keep it, labels and leaving hide it; a touch stays",
        %{r: r} do
     assert r["hover"]["open"]
@@ -538,7 +593,8 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
     # a phone, scrolled to the far end and back
     assert ring["phone"] == [true, true, true, true]
     assert ring["position"] == "relative"
-    assert ring["z"] == "1"
+    # over the pinned labels too (2)
+    assert ring["z"] == "3"
     assert ring["over"]
     # the lift stays inside the heatmap: it never rises over the page's sticky bars
     assert ring["isolation"] == "isolate"
