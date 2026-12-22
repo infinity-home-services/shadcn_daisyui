@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-22
+
+A heatmap on a phone shows there's more of the row to scroll to.
+
+### Changed
+
+- **`<.chart>` heatmap on a phone**: while the grid scrolls sideways and
+  more of the row is off to the right, its right edge fades into the card,
+  so it no longer looks as if the day ends there. The fade goes as the
+  scroll reaches the end, never covers the legend and never takes a tap. A
+  heatmap with room for its whole row has none, so wider screens are
+  unchanged. Browsers without scroll-driven animations just scroll, as
+  before.
+
 ## [0.51.0] - 2026-12-21
 
 A sidebar item can show how many wait on its page.

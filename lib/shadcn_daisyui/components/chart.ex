@@ -130,7 +130,8 @@ defmodule ShadcnDaisyui.Components.Chart do
   its value reaches - a muted cell for zero, and an outline for `nil`. Under
   the grid, a scale gives 0, a swatch per level and the top. Cells are 2rem
   high and share the row, never narrower than 1.75rem: on a phone the grid
-  scrolls sideways. The grid fills the chart's width (no `w-full` needed)
+  scrolls sideways, and its right edge fades into the card while more of the
+  row is off screen. The grid fills the chart's width (no `w-full` needed)
   and is as tall as its rows: a height in `canvas_class` doesn't apply to a
   heatmap. The active cell's ring sits over its neighbours. `format` writes
   the tooltip's values as well as the table's. New data fades the cells to

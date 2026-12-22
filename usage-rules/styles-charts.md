@@ -73,7 +73,8 @@ theme, and give every chart its numbers in text.
   top). Rows Mon to Sun, columns in order with a tick every few (every 3
   hours); short labels on the axes, full ones in the tooltip and the table
   ("Monday, 9 AM"). A scale under it gives 0 and the top. On a phone it
-  scrolls sideways, never squashes. [web] `type: "heatmap"`: `data.labels`
+  scrolls sideways, never squashes, and its right edge fades while more of
+  the row is off screen, so it never looks as if it ends there. [web] `type: "heatmap"`: `data.labels`
   (columns), `data.yLabels` (rows), one dataset whose `data` is a row of
   numbers per row; `data.yTitles` for the long names,
   `options.scales.x.ticks.every: 3`.
