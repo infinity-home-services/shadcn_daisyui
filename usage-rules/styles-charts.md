@@ -82,6 +82,10 @@ theme, and give every chart its numbers in text.
   (end labels, a progress row's legend, or the hidden table). A clickable chart works from the
   keyboard. [web] `on_click` pushes `%{"id", "key", "series", "index"}`
   (`target` for a LiveComponent); open the detail in a sheet.
+- **One tooltip at a time, and never left behind:** a scroll closes a touch's
+  or the pointer's tooltip (the keyboard's follows its point), and so does a
+  press anywhere else, since a finger never "leaves" a chart. The kit does
+  it; never keep a tooltip open yourself.
 - **Every chart has a name and its numbers as text.** [web] `label` names it
   and captions the visually hidden table the component renders; `format`
   writes its numbers. [ios] `.accessibilityChartDescriptor` (an
