@@ -1501,6 +1501,25 @@
   @media (prefers-reduced-motion: reduce) {
     .heatmap-cell { transition: none; }
   }
+  /* on a phone the box scrolls: its right edge fades into the card while more
+     of the row is off to the right, so the grid doesn't look as if it ends
+     there. A scroll-driven fade over the box (never over the legend), not a
+     mask, which would cut off the box's focus ring: nothing to scroll, no
+     fade; the end reached, it's gone; browsers without scroll timelines just
+     scroll. It never takes a tap or the pointer. */
+  @supports (animation-timeline: scroll()) and (timeline-scope: --heatmap-scroll) {
+    .chart-heatmap { timeline-scope: --heatmap-scroll; }
+    .chart-heatmap > .heatmap { scroll-timeline: --heatmap-scroll inline; }
+    .chart-heatmap::after {
+      content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 2.5rem; pointer-events: none;
+      background-image: linear-gradient(to right, transparent, var(--card));
+      opacity: 0;
+      animation: heatmap-edge 1ms linear both;
+      animation-timeline: --heatmap-scroll;
+      animation-range: calc(100% - 2.5rem) 100%;
+    }
+    .chart-heatmap:has(> .heatmap-legend)::after { bottom: 2rem; }
+  }
 
   /* number card: label, big number, the line under it, and a faint trend
      filling the card's lower part behind them, fading out as it rises
@@ -4710,6 +4729,10 @@
    edges shrink over the last 6rem. With nothing to scroll the timeline is
    inactive and every size stays 0 - no fade.
    --------------------------------------------------------------------------- */
+/* the heatmap's right-edge fade (see "heatmap" in the override layer): shown
+   until the last 2.5rem of the scroll, then gone */
+@keyframes heatmap-edge { from { opacity: 1; } to { opacity: 0; } }
+
 @property --code-block-fade-s { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
 @property --code-block-fade-e { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
 @property --code-block-fade-t { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }

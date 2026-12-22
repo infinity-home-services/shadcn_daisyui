@@ -250,6 +250,20 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
     await frames()
     r.phone.blurred = read("hm-phone").open
 
+    // ---- the right edge fades while more of the row is off to the right ------------
+    const edge = (id) => Number(getComputedStyle($(id), "::after").opacity)
+    const edgeBox = (id) => { const f = rect($(id)), b = rect($(`${id}-heatmap`)); const a = getComputedStyle($(id), "::after"); return { right: Math.round(f.right - parseFloat(a.right) - (f.right - b.right)), bottom: Math.round(f.bottom - parseFloat(a.bottom)) <= Math.round(b.bottom) + 3, events: a.pointerEvents } }
+    phone.scrollLeft = 0
+    await frames()
+    r.fade = { start: edge("hm-phone"), box: edgeBox("hm-phone") }
+    phone.scrollLeft = phone.scrollWidth
+    await frames()
+    r.fade.end = edge("hm-phone")
+    phone.scrollLeft = 0
+    await frames()
+    // a heatmap with room for the whole row has none
+    r.fade.wide = edge("hm")
+
     // ---- the pointer: over a cell shows it, leaving hides it; a touch stays --------
     const pointer = (el, type, pointerType = "mouse") => el.dispatchEvent(new PointerEvent(type, { bubbles: type !== "pointerleave", pointerType }))
     pointer(cell("hm", 7, 2), "pointerover")
@@ -480,6 +494,17 @@ defmodule ShadcnDaisyui.JS.HeatmapBrowserTest do
     assert p["title"] == "Monday, 9 PM"
     assert p["follows"]
     assert p["blurred"] == false
+  end
+
+  test "on a phone the right edge fades while more of the row is off screen, over the grid only",
+       %{r: r} do
+    e = r["fade"]
+    assert e["start"] == 1
+    assert e["end"] == 0
+    assert e["wide"] == 0
+    # over the grid, not the legend under it, and never in a tap's way
+    assert e["box"]["bottom"]
+    assert e["box"]["events"] == "none"
   end
 
   test "the pointer: over a cell shows it, the gaps keep it, labels and leaving hide it; a touch stays",
