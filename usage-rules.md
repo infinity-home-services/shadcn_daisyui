@@ -285,7 +285,10 @@ menu already has one.
   form, wins); `wide` uses the full width (tables), and `fill`
   makes the content fill the window so a table body inside it scrolls instead:
   `<.data_table>` (a list page), or `<.table scroll>` in
-  `<div class="card flex min-h-0 flex-1 flex-col overflow-hidden">`.
+  `<div class="card flex min-h-0 flex-1 flex-col overflow-hidden">`. On phones
+  that card runs down to the dock: never add bottom padding or a margin to
+  clear it, and leave nothing after the card (an empty wrapper is a gap; a
+  LiveComponent that only holds a dialog takes `class="contents"` on its root).
 - A dialog, alert dialog, sheet, drawer or command can sit anywhere in a
   page, a direct child included: the reading width never reaches it, so it
   opens over the whole window as it does outside the shell. Never wrap one in

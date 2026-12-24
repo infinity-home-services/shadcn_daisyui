@@ -3389,6 +3389,17 @@
     overflow-y: auto;
     padding: 1.5rem 1rem 6rem;   /* clears the dock */
   }
+  /* phones: a `fill` page's card (a list's table) runs down to the dock: the
+     card scrolls inside itself, so its last row clears the dock on its own.
+     The dock is 4rem plus the phone's bottom safe area; less 1px, the card's
+     bottom line lies under the dock's top line instead of doubling it. A page
+     with a composer of its own (a chat; not one in a card) keeps the room above
+     the dock, and so does a page that scrolls as a whole */
+  @media (width < 40rem) {
+    .app-shell-main:has(> .app-shell-page[data-fill] .card):not(:has([data-slot="prompt-input"]:not(.card *))) {
+      padding-bottom: calc(4rem - 1px + env(safe-area-inset-bottom));
+    }
+  }
   @media (width >= 48rem) { .app-shell-main { padding: 1.5rem; } }
   /* narrow pages keep their content to a reading width; the page header
      (data-sticky-top) still spans the page so its actions line up. Zero

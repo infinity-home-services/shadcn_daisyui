@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.1] - 2026-12-24
+
+On a phone, a list's table runs down to the bottom dock.
+
+### Fixed
+
+- **`<.app_shell fill>` on a phone**: a list's table stopped 32px above the
+  bottom dock, with a strip of page under it. Now it runs down to the dock,
+  the phone's bottom safe area included, and its last row still scrolls clear.
+  Pages that scroll as a whole, and a chat page with its composer at the
+  bottom, keep the room above the dock.
+
 ## [0.54.0] - 2026-12-22
 
 A heatmap on a phone keeps its row labels in view.
