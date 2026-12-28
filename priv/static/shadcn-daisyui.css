@@ -4635,8 +4635,23 @@
   [data-section-focus]:focus { outline: none; }
 
   /* ---- Date and time fields (<.date_field>, <.time_field>) -------------- */
-  :is(.date-field, .time-field) { display: flex; min-width: 0; flex-direction: column; gap: 0.5rem; }
-  :is(.date-field-label, .time-field-label) { font-size: 0.875rem; font-weight: 500; }
+  :is(.date-field, .time-field) { display: flex; min-width: 0; flex-direction: column; gap: 0.375rem; }
+
+  /* ---- Field labels (<.label>, a radio group's legend, date and time fields)
+     The same as an <.input>'s label: its size, weight and muted colour. A
+     block of its own, so the wrapper's gap under it counts (an inline label
+     drops it, and the control sits higher than the inputs beside it), and
+     a long label wraps. */
+  :is(.field-label, .date-field-label, .time-field-label) {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    color: color-mix(in oklab, currentcolor 60%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    white-space: normal;
+  }
 
   /* ---- Theme toggle (ShadcnDaisyui.Components.theme_toggle) ---------------
      System / light / dark, on a card-like track (the card's radius, border

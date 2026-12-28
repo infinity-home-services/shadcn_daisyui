@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.2] - 2026-12-28
+
+A picker's label looks and sits like a text input's.
+
+### Fixed
+
+- **`<.label>`** is the same as an `<.input>`'s label: muted, 20px tall and a
+  block of its own. It was inline and in the full text colour, so a wrapper's
+  `space-y-*` gap did nothing and a `<.select>` or `<.combobox>` beside an
+  `<.input>` sat about 5px higher than it. In a `flex flex-col gap-1.5` (or
+  `space-y-1.5`) wrapper the two now line up; a long label wraps.
+- **`<.date_field>`, `<.time_field>`** take the same label, 6px over the
+  control (it was 8px), and a **`<.radio_group label>`** takes its colour.
+
 ## [0.54.1] - 2026-12-24
 
 On a phone, a list's table runs down to the bottom dock.

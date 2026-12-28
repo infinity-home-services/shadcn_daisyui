@@ -106,7 +106,8 @@ JS-hook components. In LiveView forms:
 - A single `<.select>` / `<.combobox>` with a `value=""` option ("Default order",
   "Any") shows that option as chosen while the value is blank, and posts `""`.
 - Label a picker with `<.label for={@form[:x].id}>` (the trigger takes the field id)
-  or `aria-label`. Errors are not rendered by the picker - wrap it in `<.field>`.
+  or `aria-label`. Wrap the two in `flex flex-col gap-1.5` and they line up with an
+  `<.input>` beside them; never restyle the label or hand-write its classes. Errors are not rendered by the picker - wrap it in `<.field>`.
 - Open lists, labels and values survive LiveView re-renders; if the server changes
   the value (reset, cap) the server wins.
 

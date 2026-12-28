@@ -35,14 +35,25 @@ defmodule ShadcnDaisyui.FormComponents do
     quote(do: import(ShadcnDaisyui.FormComponents))
   end
 
-  @doc "A form label."
+  @doc """
+  A form label for a control that doesn't bring its own (a picker, a combobox).
+
+  It looks and sits like `ShadcnDaisyui.CoreComponents.input/1`'s label: put it
+  over the control in a `flex flex-col gap-1.5` (or `space-y-1.5`) wrapper and
+  the two line up side by side.
+
+      <div class="flex flex-col gap-1.5">
+        <.label for={@form[:owner].id}>Owner</.label>
+        <.select id="owner" field={@form[:owner]} full_width>…</.select>
+      </div>
+  """
   attr(:for, :string, default: nil)
   attr(:class, :any, default: nil)
   slot(:inner_block, required: true)
 
   def label(assigns) do
     ~H"""
-    <label for={@for} class={["text-sm font-medium", @class]}>{render_slot(@inner_block)}</label>
+    <label for={@for} class={["label field-label", @class]}>{render_slot(@inner_block)}</label>
     """
   end
 
@@ -193,7 +204,7 @@ defmodule ShadcnDaisyui.FormComponents do
 
     ~H"""
     <fieldset class={["radio-group grid gap-2", @class]}>
-      <legend :if={@label} class="mb-1 text-sm font-medium">{@label}</legend>
+      <legend :if={@label} class="label field-label mb-1">{@label}</legend>
       <label
         :for={{radio, i} <- Enum.with_index(@radio)}
         for={"#{@id}-#{i}"}
