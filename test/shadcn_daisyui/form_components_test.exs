@@ -25,7 +25,7 @@ defmodule ShadcnDaisyui.FormComponentsTest do
       assigns = %{}
       html = render(~H|<.label for="user_email">Email</.label>|)
 
-      assert html =~ ~r/<label for="user_email" class="text-sm font-medium\s*">Email<\/label>/
+      assert html =~ ~r/<label for="user_email" class="label field-label\s*">Email<\/label>/
     end
   end
 
