@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.3] - 2026-12-29
+
+The buttons over a list's ticked rows have the same space above and below.
+
+### Fixed
+
+- **`<.data_table>`'s bulk bar**: its buttons nearly touched the line under
+  them. They're 27px tall now, with 6px above and 6px below. The bar is as
+  tall as the header it covers, as before, so ticking a row moves nothing.
+
 ## [0.54.2] - 2026-12-28
 
 A picker's label looks and sits like a text input's.

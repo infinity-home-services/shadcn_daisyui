@@ -228,6 +228,11 @@ defmodule ShadcnDaisyui.JS.DataTableBrowserTest do
     const barRect = bar.getBoundingClientRect()
     const label = $("orders").querySelectorAll("thead th")[1].getBoundingClientRect()
     const checkCell = $("orders").querySelector("thead .data-table-check").getBoundingClientRect()
+    // the space above and below each button, the 1px line under the bar left out
+    r.bulk_buttons = [...bar.querySelectorAll(".btn")].filter((b) => b.offsetParent).map((b) => {
+      const rect = b.getBoundingClientRect()
+      return { above: rect.top - barRect.top, below: barRect.bottom - 1 - rect.bottom }
+    })
     r.bulk = {
       hidden: bar.hidden,
       moved: row("orders", 1).getBoundingClientRect().top - before,
@@ -460,6 +465,11 @@ defmodule ShadcnDaisyui.JS.DataTableBrowserTest do
            } = r["bulk"]
 
     assert r["bulk_gone"] == %{"hidden" => true, "moved" => 0}
+  end
+
+  test "the bulk bar's buttons have the same space above and below", %{r: r} do
+    assert [_export, _clear] = r["bulk_buttons"]
+    for button <- r["bulk_buttons"], do: assert(button == %{"above" => 6, "below" => 6})
   end
 
   test "every loaded row ticked offers all matching; all matching says so", %{r: r} do
