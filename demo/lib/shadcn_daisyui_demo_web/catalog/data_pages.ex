@@ -312,7 +312,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
         sizing:
           "A card that fills the space left: a 40px sticky header, text-sm rows with 10px vertical padding, a 44px checkbox column. table-fixed: give columns a width class (w-24, w-32) and let one column take the rest; cells truncate with …. The bulk bar is the header's height and covers the column labels, so rows never move.",
         responsive:
-          "Hide columns with hide_below (sm 40rem, md 48rem, lg 64rem, xl 80rem); the rightmost column shown is right-aligned at every width. Ticking is a desktop job: the checkbox column and bulk bar show from md. edge puts the table edge to edge on phones. Never scroll sideways.",
+          "Say which columns drop first: drop={1} goes first, then 2, and drop=\"never\" always shows (the name, and at most one or two short ones more). The table shows as many as fit its own width, so an open sidebar counts, and never squeezes one; hide_below (sm 40rem, md 48rem, lg 64rem, xl 80rem) goes by the window instead. The rightmost column shown is right-aligned at every width. Ticking is a desktop job: the checkbox column and bulk bar show from md. edge puts the table edge to edge on phones. Never scroll sideways.",
         ios:
           "Table with selection and sortOrder on iPad / Mac; on iPhone a List of rows with NavigationLink, EditButton for selection and .searchable above it."
       },
@@ -338,7 +338,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
         %{name: "scroll_key", type: "string", default: "nil"},
         %{name: "edge", type: "boolean", default: "false"},
         %{name: "target", type: "phx-target", default: "nil"},
-        %{name: ":col label sort class align hide_below", type: "slot", default: "-"},
+        %{name: ":col label sort class align drop min with_dropped hide_below", type: "slot", default: "-"},
         %{name: ":bulk", type: "slot (size=\"sm\" buttons)", default: "-"},
         %{name: ":empty title icon / :empty_action", type: "slots", default: ~s("No rows")}
       ],

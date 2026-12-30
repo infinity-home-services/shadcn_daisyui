@@ -82,6 +82,15 @@ defmodule ShadcnDaisyui.Components.DataTable do
   # shows from md up.
   @breakpoints ~w(base sm md lg xl)
 
+  # The table widths (rem) a column with `drop` can drop under: the steps the
+  # theme CSS has `@container` rules for.
+  @drop_step 2
+  @drop_min 16
+  @drop_max 160
+  # the checkbox column (`--data-table-check`), and a column with no width
+  @check_width 2.75
+  @fluid_width 12
+
   @doc ~S"""
   A table whose body scrolls while its header stays put. Clicking a row (or
   Enter on it) opens the record; rows can be ticked for bulk actions. See the
@@ -95,6 +104,37 @@ defmodule ShadcnDaisyui.Components.DataTable do
   (`sm`, `md`, `lg` or `xl`: hidden under that width). Cells truncate with
   "…". The rightmost column shown is right-aligned at every width, header
   and cells, unless `align="left"` (the first column never is).
+
+  ### Which columns drop first
+
+  `hide_below` looks at the window, not the table: beside a sidebar, or with
+  a few wide columns, the columns with a width can fill the table and leave
+  the ones without none. `drop` is the way round that: every column says
+  where it stands, and the table shows as many as fit **its own** width.
+
+      <:col :let={o} label="Customer" drop="never" min={14}>{o.customer}</:col>
+      <:col :let={o} label="Placed" drop={1} class="w-32">{o.placed}</:col>
+      <:col :let={o} label="Owner" drop={2} class="w-36">{o.owner}</:col>
+      <:col :let={o} label="Status" drop="never" class="w-28">{o.status}</:col>
+
+  `drop={1}` goes first, then `2`, and so on (the same number goes
+  together); `"never"` always shows: what names the row, and at most one or
+  two short columns more, since they have to fit a phone. A column drops
+  before any column that stays gets narrower than its width: its `w-*`
+  class (the largest, when it has several; don't use fractions), or `min`
+  (in rem, 12 unless given) for a column with none, which takes the room
+  left. Once one column has `drop`, all of them need it (it raises
+  otherwise), and `hide_below` isn't used.
+
+  What a dropped column said can read elsewhere, usually on a second line
+  under the name. A column with `with_dropped` gets `{row, dropped}`:
+  `dropped.("Owner")` is the attributes of an element that shows only while
+  the Owner column is dropped (or isn't in the table).
+
+      <:col :let={{o, dropped}} label="Customer" drop="never" with_dropped>
+        <div class="truncate">{o.customer}</div>
+        <div class="truncate text-xs text-muted-foreground" {dropped.("Owner")}>{o.owner}</div>
+      </:col>
 
   ## Rows
 
@@ -150,6 +190,16 @@ defmodule ShadcnDaisyui.Components.DataTable do
     attr(:class, :any, doc: "the column's width (`w-32`) and cell classes")
     attr(:align, :string, values: ~w(left right))
     attr(:hide_below, :string, values: ~w(sm md lg xl))
+
+    attr(:drop, :any,
+      doc: "the order columns drop in as the table narrows: 1 goes first; \"never\" always shows"
+    )
+
+    attr(:min, :any, doc: "with `drop`: the least width in rem of a column with no `w-*` (12)")
+
+    attr(:with_dropped, :boolean,
+      doc: "with `drop`: the slot gets `{row, dropped}` (see Which columns drop first)"
+    )
   end
 
   slot(:bulk, doc: "actions on the ticked rows (`size=\"sm\"` buttons)")
@@ -171,9 +221,14 @@ defmodule ShadcnDaisyui.Components.DataTable do
     count = if assigns.all_matching, do: assigns.matching, else: MapSet.size(state.selected)
     all_loaded = ids != [] and ticked == length(ids)
 
+    drops? = Enum.any?(assigns.col, & &1[:drop])
+    cols = if drops?, do: drop_columns(assigns), else: columns(assigns.col)
+
     assigns =
       assign(assigns,
-        cols: columns(assigns.col),
+        drops: drops?,
+        dropped: drops? && dropped_attrs(cols),
+        cols: cols,
         sort: state.sort,
         dir: state.dir,
         selected: state.selected,
@@ -205,6 +260,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
       data-more={@more}
       data-view={@view}
       data-scroll-key={@scroll_key}
+      data-drops={@drops}
       phx-target={@target}
       class={["card data-table", @class]}
       {@rest}
@@ -232,6 +288,8 @@ defmodule ShadcnDaisyui.Components.DataTable do
                 data-hide-below={col.hide_below}
                 data-align={col.align}
                 data-end={col.ends}
+                data-drop-below={col.drop_below}
+                data-end-below={col.end_below}
                 aria-sort={col.sort && sort_state(col.sort, @sort, @dir)}
               >
                 <button
@@ -277,8 +335,10 @@ defmodule ShadcnDaisyui.Components.DataTable do
                 data-hide-below={col.hide_below}
                 data-align={col.align}
                 data-end={col.ends}
+                data-drop-below={col.drop_below}
+                data-end-below={col.end_below}
               >
-                {render_slot(col.slot, row)}
+                {render_slot(col.slot, if(col.slot[:with_dropped], do: {row, @dropped}, else: row))}
               </td>
             </tr>
           </tbody>
@@ -366,9 +426,110 @@ defmodule ShadcnDaisyui.Components.DataTable do
         class: col[:class],
         align: col[:align],
         hide_below: col[:hide_below],
-        ends: ends != [] && Enum.join(ends, " ")
+        ends: ends != [] && Enum.join(ends, " "),
+        drop_below: nil,
+        end_below: nil
       }
     end)
+  end
+
+  # With `drop`: each column with the table width (rem) it drops under
+  # (`data-drop-below`, nil when it always shows), and the one under which it
+  # is the rightmost column shown (`data-end-below`: where the last of the
+  # columns after it drops, or "all" with none after it).
+  defp drop_columns(%{col: cols, selectable: selectable, id: id}) do
+    ranked = Enum.map(cols, &{&1, drop_rank(&1, id)})
+    check = if selectable, do: @check_width, else: 0
+
+    if Enum.all?(ranked, fn {_col, rank} -> is_integer(rank) end),
+      do:
+        raise(ArgumentError, "data_table ##{id}: the column that names the row is drop=\"never\"")
+
+    below =
+      Enum.map(ranked, fn {_col, rank} ->
+        if rank != :never do
+          # an atom sorts after every number, so :never is always counted
+          room = for({col, r} <- ranked, r >= rank, do: col_width(col)) |> Enum.sum()
+          drop_step(room + check)
+        end
+      end)
+
+    ranked
+    |> Enum.with_index()
+    |> Enum.map(fn {{col, _rank}, i} ->
+      [own | after_it] = Enum.drop(below, i)
+
+      %{
+        slot: col,
+        index: i,
+        label: col[:label],
+        sort: col[:sort],
+        class: col[:class],
+        align: col[:align],
+        hide_below: nil,
+        ends: nil,
+        drop_below: own,
+        end_below:
+          cond do
+            i == 0 or col[:align] -> nil
+            after_it == [] -> "all"
+            Enum.any?(after_it, &is_nil/1) -> nil
+            # never the last one left: something after it outlasts it
+            own != nil and Enum.min(after_it) <= own -> nil
+            true -> Enum.min(after_it)
+          end
+      }
+    end)
+  end
+
+  defp drop_rank(col, id) do
+    case col[:drop] do
+      never when never in ["never", :never] ->
+        :never
+
+      n when is_integer(n) ->
+        n
+
+      other ->
+        raise ArgumentError,
+              "data_table ##{id}: column #{inspect(col[:label])} needs drop={n} (1 goes first) " <>
+                "or drop=\"never\", got: #{inspect(other)}"
+    end
+  end
+
+  # The least a column can be, in rem: its largest `w-*` (a quarter rem a
+  # step), else its `min`.
+  defp col_width(col) do
+    classes = [col[:class]] |> List.flatten() |> Enum.filter(&is_binary/1) |> Enum.join(" ")
+
+    case Regex.scan(~r/(?<![\w-])w-(\d+(?:\.\d+)?)(?=\s|$)/, classes, capture: :all_but_first) do
+      [] ->
+        col[:min] || @fluid_width
+
+      widths ->
+        widths
+        |> Enum.map(fn [n] -> n |> Float.parse() |> elem(0) |> Kernel./(4) end)
+        |> Enum.max()
+    end
+  end
+
+  defp drop_step(rem) do
+    (ceil(rem / @drop_step) * @drop_step) |> max(@drop_min) |> min(@drop_max)
+  end
+
+  # `dropped.("Owner")`: attributes for what shows only while that column is
+  # dropped. A column that always shows never is; one the table doesn't have
+  # always is.
+  defp dropped_attrs(cols) do
+    below = Map.new(cols, &{&1.label, &1.drop_below})
+
+    fn label ->
+      case Map.fetch(below, label) do
+        {:ok, nil} -> [hidden: true]
+        {:ok, width} -> ["data-dropped-below": width]
+        :error -> []
+      end
+    end
   end
 
   defp rank(bp), do: Enum.find_index(@breakpoints, &(&1 == bp)) || 0

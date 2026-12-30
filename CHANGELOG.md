@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-30
+
+A list says which of its columns drop first, and never squeezes one to nothing.
+
+### Added
+
+- **`<.data_table>`'s `<:col drop>`**: `drop={1}` goes first as the table
+  narrows, then `2`, and `drop="never"` always shows. The table shows as many
+  columns as fit its own width (a container query), so an open sidebar counts;
+  `hide_below` goes by the window, which beside a sidebar left columns with no
+  width of their own at zero. Every column in a table needs `drop` once one
+  has it. `min` is the least width (rem) of a column with no `w-*`.
+- **`<:col with_dropped>`**: the slot gets `{row, dropped}`, and
+  `{dropped.("Owner")}` on an element shows it only while that column is
+  dropped. Tables that use `hide_below` render as before.
+
 ## [0.55.0] - 2026-12-30
 
 The app shell takes a Chat button, with a dot while something is unread.
