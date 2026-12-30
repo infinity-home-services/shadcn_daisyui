@@ -7,6 +7,7 @@
   fill={@preview.kind == :table}
   search="search"
   calendar={%{"phx-click": show_modal("calendar")}}
+  chat={%{"phx-click": show_modal("notifications"), unread: true}}
   notifications={%{"phx-click": show_modal("notifications"), unread: 3}}
   requests={%{"phx-click": show_modal("my-requests"), unread: 2}}
   help={%{"phx-click": show_modal("get-help")}}

@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-30
+
+The app shell takes a Chat button, with a dot while something is unread.
+
+### Added
+
+- **`<.app_shell chat>`**: `chat={%{navigate: ~p"/chat", unread: true}}` (or
+  `patch` / `href` / `phx-click`) puts a Chat button between Calendar and
+  Notifications, in the sidebar, the rail and the phone's top row. `unread`
+  shows a dot and says so in the label; `active` marks it the current page;
+  `label` renames it. Without it nothing changes.
+
 ## [0.54.3] - 2026-12-29
 
 The buttons over a list's ticked rows have the same space above and below.

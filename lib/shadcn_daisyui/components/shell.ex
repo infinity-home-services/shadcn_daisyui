@@ -101,7 +101,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   "Collapse sidebar" row and Cmd/Ctrl+B toggle it). From the top: the
   `:header` slot (use `app_shell_heading/1`, or the `app-shell-label` class on
   what the rail should hide), the search row when `search` names a command
-  dialog (with the `calendar` and `notifications` buttons beside it), the groups (small muted labels, the active item `aria-current`;
+  dialog (with the `calendar`, `chat` and `notifications` buttons beside it), the groups (small muted labels, the active item `aria-current`;
   they scroll, and keep their position from page to page), then the footer:
   `:footer_item`s, the `environment` badge, the `requests` row with the
   `help` button beside it, the `:footer_item`s with
@@ -111,7 +111,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   order, the toggle as its Expand button.
 
   **Phones**: a top row pinned while the page scrolls (`:phone_header`, then
-  the search, calendar, notifications and help buttons), a bottom dock with up to four
+  the search, calendar, chat, notifications and help buttons), a bottom dock with up to four
   of `bar` plus More, and the More sheet: the `more` groups, the
   `:footer_item`s, the `requests` row, the `below_requests` footer items,
   then the account section. No
@@ -138,6 +138,14 @@ defmodule ShadcnDaisyui.Components.Shell do
   bell. The rail stacks them in that order, and on phones it's a circle
   between the search and notifications circles. A link (`navigate` / `patch`
   / `href`) or a button (`phx-click`).
+
+  **Chat** (opt-in): `chat={%{navigate: ~p"/chat", unread: @unread?}}` puts a
+  Chat button between Calendar and Notifications (`label`, default "Chat";
+  `active: true` marks it the current page, like Calendar's). `unread` true
+  shows a dot on the button's corner, never a number (the chat's own list has
+  those), and the label says it ("Chat, unread"). With it the row is icon
+  buttons of equal width, as with Calendar. A link (`navigate` / `patch` /
+  `href`) or a button (`phx-click`).
 
   **My requests and Get help** (opt-in, each on its own):
   `requests={%{navigate: ~p"/requests", unread: @unread_replies}}` puts a "My
@@ -193,10 +201,10 @@ defmodule ShadcnDaisyui.Components.Shell do
       </.app_shell>
 
   Ids (one shell per page): `shell`, `sidebar`, `sidebar-rail`,
-  `search-open`, `calendar-open`, `notifications-open`, `notifications-badge`, `main-nav`,
+  `search-open`, `calendar-open`, `chat-open`, `notifications-open`, `notifications-badge`, `main-nav`,
   `nav-<id>` (its count `nav-count-<id>`), `environment-badge`, `requests-open`, `requests-badge`,
   `help-open`, `sidebar-toggle`, `user-menu` (items `user-menu-<id>`), `main`,
-  `phone-header`, `search-open-phone`, `calendar-open-phone`, `notifications-open-phone`,
+  `phone-header`, `search-open-phone`, `calendar-open-phone`, `chat-open-phone`, `notifications-open-phone`,
   `notifications-badge-phone`, `help-open-phone`, `bottom-bar`, `bar-<id>`,
   `bar-more`, `more-nav` (footer items `<id>-phone`, `requests-open-phone`,
   `requests-badge-phone`, account items `account-phone-<id>`).
@@ -242,6 +250,12 @@ defmodule ShadcnDaisyui.Components.Shell do
     default: nil,
     doc:
       "a Calendar button between search and notifications: `%{navigate: path}` (or `patch` / `href` / `phx-click`; optional `label`, default \"Calendar\", `active`); with it the row is icon buttons of equal width, Search's included; nil for none"
+  )
+
+  attr(:chat, :map,
+    default: nil,
+    doc:
+      "a Chat button between calendar and notifications: `%{navigate: path, unread: true}` (or `patch` / `href` / `phx-click`; optional `label`, default \"Chat\", `active`); `unread` is a dot, not a number; nil for none"
   )
 
   attr(:requests, :map,
@@ -337,6 +351,7 @@ defmodule ShadcnDaisyui.Components.Shell do
             "⌘" <> String.upcase(assigns.search_shortcut),
         bell: notifications(assigns.notifications),
         calendar: calendar(assigns.calendar),
+        chat: chat(assigns.chat),
         requests: requests(assigns.requests),
         help: help(assigns.help)
       )
@@ -356,14 +371,18 @@ defmodule ShadcnDaisyui.Components.Shell do
         </button>
         <div class="app-shell-top">
           {render_slot(@header)}
-          <.search_button :if={@search && !@bell && !@calendar} search={@search} kbd={@kbd} hint />
-          <div :if={@bell || @calendar} class="app-shell-search-row" data-icons={!!@calendar}>
+          <.search_button :if={@search && !@bell && !@calendar && !@chat} search={@search} kbd={@kbd} hint />
+          <div
+            :if={@bell || @calendar || @chat}
+            class="app-shell-search-row"
+            data-icons={!!(@calendar || @chat)}
+          >
             <.search_button
               :if={@search}
               search={@search}
               kbd={@kbd}
               hint={false}
-              icon_only={!!@calendar}
+              icon_only={!!(@calendar || @chat)}
             />
             <.shell_action
               :if={@calendar}
@@ -375,6 +394,18 @@ defmodule ShadcnDaisyui.Components.Shell do
               class="btn btn-outline btn-sm tooltip tooltip-right app-shell-calendar"
             >
               <span class={[calendar_icon(@calendar), "size-4 shrink-0"]} aria-hidden="true"></span>
+            </.shell_action>
+            <.shell_action
+              :if={@chat}
+              item={@chat.item}
+              id="chat-open"
+              data-tip={@chat.tip}
+              aria-label={@chat.aria}
+              aria-current={@chat.active && "page"}
+              class="btn btn-outline btn-sm tooltip tooltip-right app-shell-chat"
+            >
+              <span class={[chat_icon(@chat), "size-4 shrink-0"]} aria-hidden="true"></span>
+              <span :if={@chat.unread} id="chat-dot" class="app-shell-unread" aria-hidden="true"></span>
             </.shell_action>
             <.shell_action
               :if={@bell}
@@ -520,6 +551,22 @@ defmodule ShadcnDaisyui.Components.Shell do
               class="btn btn-outline btn-sm btn-circle app-shell-phone-calendar"
             >
               <span class={[calendar_icon(@calendar), "size-4"]} aria-hidden="true"></span>
+            </.shell_action>
+            <.shell_action
+              :if={@chat}
+              item={@chat.item}
+              id="chat-open-phone"
+              aria-label={@chat.aria}
+              aria-current={@chat.active && "page"}
+              class="btn btn-outline btn-sm btn-circle app-shell-phone-chat"
+            >
+              <span class={[chat_icon(@chat), "size-4"]} aria-hidden="true"></span>
+              <span
+                :if={@chat.unread}
+                id="chat-dot-phone"
+                class="app-shell-unread"
+                aria-hidden="true"
+              ></span>
             </.shell_action>
             <.shell_action
               :if={@bell}
@@ -822,6 +869,26 @@ defmodule ShadcnDaisyui.Components.Shell do
   # Solid while it's the current page, as an active nav icon is.
   defp calendar_icon(%{active: true}), do: "hero-calendar-solid"
   defp calendar_icon(_calendar), do: "hero-calendar"
+
+  # The Chat button's parts: something unread is a dot and a word, not a number.
+  defp chat(nil), do: nil
+
+  defp chat(%{} = c) do
+    label = c[:label] || "Chat"
+    unread = c[:unread] == true
+
+    %{
+      item: c,
+      label: label,
+      active: c[:active] == true,
+      unread: unread,
+      aria: if(unread, do: "#{label}, unread", else: label),
+      tip: if(unread, do: "#{label} (unread)", else: label)
+    }
+  end
+
+  defp chat_icon(%{active: true}), do: "hero-chat-bubble-left-right-solid"
+  defp chat_icon(_chat), do: "hero-chat-bubble-left-right"
 
   # The My requests row's parts, counted like the bell.
   defp requests(nil), do: nil
