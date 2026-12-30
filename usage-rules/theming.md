@@ -40,6 +40,11 @@ Rules:
 - To tint chips, override `--chip-background` (light defaults to `oklch(0.922 0 0)`,
   a `*-dark` theme to its `--secondary`); it fills secondary chips only. Keep their
   text at 4.5:1 on it.
+- To make what floats (menus, pickers, dialogs, sheets, toasts) stand out more
+  or less, override `--overlay-edge`, its 1px ring (light defaults to the
+  foreground at 10%, a `*-dark` theme to 22%), `--overlay-border`, the border of
+  sheets, drawers and toasts (`--border-color` in light, the edge in dark), and
+  `--overlay-lift`, a shadow under the ringed ones (none in light).
 - To tint tab rows, override `--tab-list-background` (light defaults to
   `oklch(0.922 0 0)`, a step darker than `--muted` so the white active tab stands
   out; a `*-dark` theme to its `--muted`, where the active tab has a border); it

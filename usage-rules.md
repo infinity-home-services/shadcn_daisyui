@@ -740,6 +740,10 @@ Browse the full gallery (100 components) in the docs site (`demo/`) or
 - Tab rows: `.tabs-box` (`<.tabs>`, `<.tab_nav>`) is filled with
   `--tab-list-background` (a step darker than muted in light, so the white active
   tab stands out; muted in dark), not `--muted`; brand themes can override it.
+- What floats (menus, pickers, dialogs) has a 1px `--overlay-edge` ring, brighter
+  in dark, where a popover and a card are the same colour. A floating panel of
+  your own takes `bg-popover shadow-md ring-1 ring-overlay-edge`, never
+  `ring-foreground/10` or `border-border`.
 - Checkboxes and radios: an empty one's border is `--control-border` (3:1 on the
   page, cards and muted rows), not a text field's `--input`; brand themes can
   override it. Never restyle a checkbox's border with a raw colour.

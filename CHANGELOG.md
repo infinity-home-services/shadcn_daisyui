@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-30
+
+In dark mode, what floats over the page has an edge you can see.
+
+### Changed
+
+- **Menus, pickers, popovers, dialogs, the command palette, sheets, drawers and
+  toasts in dark**: the 1px edge goes from 10% to 22% of the foreground, and
+  the ones with a ring get a deeper shadow. A popover is a card's own colour in
+  dark, so over a card only the edge told them apart, at about 1.3:1; it's
+  about 2:1 now. Light mode renders as before.
+
+### Added
+
+- **`--overlay-edge`**, `--overlay-border` and `--overlay-lift`: the ring, the
+  border of sheets, drawers and toasts, and the extra shadow, for a brand theme
+  to override. `ring-overlay-edge` gives an app's own floating panel the same
+  edge in place of `ring-foreground/10`.
+
 ## [0.56.0] - 2026-12-30
 
 A list says which of its columns drop first, and never squeezes one to nothing.
