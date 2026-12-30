@@ -338,7 +338,11 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.DataPages do
         %{name: "scroll_key", type: "string", default: "nil"},
         %{name: "edge", type: "boolean", default: "false"},
         %{name: "target", type: "phx-target", default: "nil"},
-        %{name: ":col label sort class align drop min with_dropped hide_below", type: "slot", default: "-"},
+        %{
+          name: ":col label sort class align drop min with_dropped hide_below",
+          type: "slot",
+          default: "-"
+        },
         %{name: ":bulk", type: "slot (size=\"sm\" buttons)", default: "-"},
         %{name: ":empty title icon / :empty_action", type: "slots", default: ~s("No rows")}
       ],
