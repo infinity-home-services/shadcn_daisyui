@@ -4210,6 +4210,163 @@
   @media (48rem <= width < 64rem) { .data-table :is(th, td)[data-end~="md"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
   @media (64rem <= width < 80rem) { .data-table :is(th, td)[data-end~="lg"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
   @media (width >= 80rem) { .data-table :is(th, td)[data-end~="xl"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  /* `drop`: columns go in the order the page gives them, by the table's own
+     width (the scroll body is the container), so a sidebar counts. The
+     component works out the width each drops under, in 2rem steps:
+     data-drop-below hides the column, data-end-below right-aligns the
+     rightmost one left, and data-dropped-below shows what a dropped column
+     said elsewhere in the row. One rule per step, written out by
+     scripts/data_table_drops.sh. */
+  .data-table[data-drops] > .data-table-scroll { container: data-table / inline-size; }
+  .data-table :is(th, td)[data-end-below="all"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); }
+  /* drops:start */
+  @container data-table (width < 16rem) { .data-table [data-drop-below="16"] { display: none; } .data-table :is(th, td)[data-end-below="16"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 16rem) { .data-table [data-dropped-below="16"] { display: none; } }
+  @container data-table (width < 18rem) { .data-table [data-drop-below="18"] { display: none; } .data-table :is(th, td)[data-end-below="18"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 18rem) { .data-table [data-dropped-below="18"] { display: none; } }
+  @container data-table (width < 20rem) { .data-table [data-drop-below="20"] { display: none; } .data-table :is(th, td)[data-end-below="20"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 20rem) { .data-table [data-dropped-below="20"] { display: none; } }
+  @container data-table (width < 22rem) { .data-table [data-drop-below="22"] { display: none; } .data-table :is(th, td)[data-end-below="22"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 22rem) { .data-table [data-dropped-below="22"] { display: none; } }
+  @container data-table (width < 24rem) { .data-table [data-drop-below="24"] { display: none; } .data-table :is(th, td)[data-end-below="24"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 24rem) { .data-table [data-dropped-below="24"] { display: none; } }
+  @container data-table (width < 26rem) { .data-table [data-drop-below="26"] { display: none; } .data-table :is(th, td)[data-end-below="26"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 26rem) { .data-table [data-dropped-below="26"] { display: none; } }
+  @container data-table (width < 28rem) { .data-table [data-drop-below="28"] { display: none; } .data-table :is(th, td)[data-end-below="28"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 28rem) { .data-table [data-dropped-below="28"] { display: none; } }
+  @container data-table (width < 30rem) { .data-table [data-drop-below="30"] { display: none; } .data-table :is(th, td)[data-end-below="30"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 30rem) { .data-table [data-dropped-below="30"] { display: none; } }
+  @container data-table (width < 32rem) { .data-table [data-drop-below="32"] { display: none; } .data-table :is(th, td)[data-end-below="32"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 32rem) { .data-table [data-dropped-below="32"] { display: none; } }
+  @container data-table (width < 34rem) { .data-table [data-drop-below="34"] { display: none; } .data-table :is(th, td)[data-end-below="34"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 34rem) { .data-table [data-dropped-below="34"] { display: none; } }
+  @container data-table (width < 36rem) { .data-table [data-drop-below="36"] { display: none; } .data-table :is(th, td)[data-end-below="36"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 36rem) { .data-table [data-dropped-below="36"] { display: none; } }
+  @container data-table (width < 38rem) { .data-table [data-drop-below="38"] { display: none; } .data-table :is(th, td)[data-end-below="38"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 38rem) { .data-table [data-dropped-below="38"] { display: none; } }
+  @container data-table (width < 40rem) { .data-table [data-drop-below="40"] { display: none; } .data-table :is(th, td)[data-end-below="40"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 40rem) { .data-table [data-dropped-below="40"] { display: none; } }
+  @container data-table (width < 42rem) { .data-table [data-drop-below="42"] { display: none; } .data-table :is(th, td)[data-end-below="42"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 42rem) { .data-table [data-dropped-below="42"] { display: none; } }
+  @container data-table (width < 44rem) { .data-table [data-drop-below="44"] { display: none; } .data-table :is(th, td)[data-end-below="44"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 44rem) { .data-table [data-dropped-below="44"] { display: none; } }
+  @container data-table (width < 46rem) { .data-table [data-drop-below="46"] { display: none; } .data-table :is(th, td)[data-end-below="46"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 46rem) { .data-table [data-dropped-below="46"] { display: none; } }
+  @container data-table (width < 48rem) { .data-table [data-drop-below="48"] { display: none; } .data-table :is(th, td)[data-end-below="48"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 48rem) { .data-table [data-dropped-below="48"] { display: none; } }
+  @container data-table (width < 50rem) { .data-table [data-drop-below="50"] { display: none; } .data-table :is(th, td)[data-end-below="50"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 50rem) { .data-table [data-dropped-below="50"] { display: none; } }
+  @container data-table (width < 52rem) { .data-table [data-drop-below="52"] { display: none; } .data-table :is(th, td)[data-end-below="52"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 52rem) { .data-table [data-dropped-below="52"] { display: none; } }
+  @container data-table (width < 54rem) { .data-table [data-drop-below="54"] { display: none; } .data-table :is(th, td)[data-end-below="54"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 54rem) { .data-table [data-dropped-below="54"] { display: none; } }
+  @container data-table (width < 56rem) { .data-table [data-drop-below="56"] { display: none; } .data-table :is(th, td)[data-end-below="56"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 56rem) { .data-table [data-dropped-below="56"] { display: none; } }
+  @container data-table (width < 58rem) { .data-table [data-drop-below="58"] { display: none; } .data-table :is(th, td)[data-end-below="58"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 58rem) { .data-table [data-dropped-below="58"] { display: none; } }
+  @container data-table (width < 60rem) { .data-table [data-drop-below="60"] { display: none; } .data-table :is(th, td)[data-end-below="60"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 60rem) { .data-table [data-dropped-below="60"] { display: none; } }
+  @container data-table (width < 62rem) { .data-table [data-drop-below="62"] { display: none; } .data-table :is(th, td)[data-end-below="62"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 62rem) { .data-table [data-dropped-below="62"] { display: none; } }
+  @container data-table (width < 64rem) { .data-table [data-drop-below="64"] { display: none; } .data-table :is(th, td)[data-end-below="64"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 64rem) { .data-table [data-dropped-below="64"] { display: none; } }
+  @container data-table (width < 66rem) { .data-table [data-drop-below="66"] { display: none; } .data-table :is(th, td)[data-end-below="66"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 66rem) { .data-table [data-dropped-below="66"] { display: none; } }
+  @container data-table (width < 68rem) { .data-table [data-drop-below="68"] { display: none; } .data-table :is(th, td)[data-end-below="68"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 68rem) { .data-table [data-dropped-below="68"] { display: none; } }
+  @container data-table (width < 70rem) { .data-table [data-drop-below="70"] { display: none; } .data-table :is(th, td)[data-end-below="70"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 70rem) { .data-table [data-dropped-below="70"] { display: none; } }
+  @container data-table (width < 72rem) { .data-table [data-drop-below="72"] { display: none; } .data-table :is(th, td)[data-end-below="72"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 72rem) { .data-table [data-dropped-below="72"] { display: none; } }
+  @container data-table (width < 74rem) { .data-table [data-drop-below="74"] { display: none; } .data-table :is(th, td)[data-end-below="74"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 74rem) { .data-table [data-dropped-below="74"] { display: none; } }
+  @container data-table (width < 76rem) { .data-table [data-drop-below="76"] { display: none; } .data-table :is(th, td)[data-end-below="76"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 76rem) { .data-table [data-dropped-below="76"] { display: none; } }
+  @container data-table (width < 78rem) { .data-table [data-drop-below="78"] { display: none; } .data-table :is(th, td)[data-end-below="78"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 78rem) { .data-table [data-dropped-below="78"] { display: none; } }
+  @container data-table (width < 80rem) { .data-table [data-drop-below="80"] { display: none; } .data-table :is(th, td)[data-end-below="80"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 80rem) { .data-table [data-dropped-below="80"] { display: none; } }
+  @container data-table (width < 82rem) { .data-table [data-drop-below="82"] { display: none; } .data-table :is(th, td)[data-end-below="82"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 82rem) { .data-table [data-dropped-below="82"] { display: none; } }
+  @container data-table (width < 84rem) { .data-table [data-drop-below="84"] { display: none; } .data-table :is(th, td)[data-end-below="84"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 84rem) { .data-table [data-dropped-below="84"] { display: none; } }
+  @container data-table (width < 86rem) { .data-table [data-drop-below="86"] { display: none; } .data-table :is(th, td)[data-end-below="86"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 86rem) { .data-table [data-dropped-below="86"] { display: none; } }
+  @container data-table (width < 88rem) { .data-table [data-drop-below="88"] { display: none; } .data-table :is(th, td)[data-end-below="88"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 88rem) { .data-table [data-dropped-below="88"] { display: none; } }
+  @container data-table (width < 90rem) { .data-table [data-drop-below="90"] { display: none; } .data-table :is(th, td)[data-end-below="90"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 90rem) { .data-table [data-dropped-below="90"] { display: none; } }
+  @container data-table (width < 92rem) { .data-table [data-drop-below="92"] { display: none; } .data-table :is(th, td)[data-end-below="92"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 92rem) { .data-table [data-dropped-below="92"] { display: none; } }
+  @container data-table (width < 94rem) { .data-table [data-drop-below="94"] { display: none; } .data-table :is(th, td)[data-end-below="94"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 94rem) { .data-table [data-dropped-below="94"] { display: none; } }
+  @container data-table (width < 96rem) { .data-table [data-drop-below="96"] { display: none; } .data-table :is(th, td)[data-end-below="96"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 96rem) { .data-table [data-dropped-below="96"] { display: none; } }
+  @container data-table (width < 98rem) { .data-table [data-drop-below="98"] { display: none; } .data-table :is(th, td)[data-end-below="98"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 98rem) { .data-table [data-dropped-below="98"] { display: none; } }
+  @container data-table (width < 100rem) { .data-table [data-drop-below="100"] { display: none; } .data-table :is(th, td)[data-end-below="100"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 100rem) { .data-table [data-dropped-below="100"] { display: none; } }
+  @container data-table (width < 102rem) { .data-table [data-drop-below="102"] { display: none; } .data-table :is(th, td)[data-end-below="102"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 102rem) { .data-table [data-dropped-below="102"] { display: none; } }
+  @container data-table (width < 104rem) { .data-table [data-drop-below="104"] { display: none; } .data-table :is(th, td)[data-end-below="104"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 104rem) { .data-table [data-dropped-below="104"] { display: none; } }
+  @container data-table (width < 106rem) { .data-table [data-drop-below="106"] { display: none; } .data-table :is(th, td)[data-end-below="106"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 106rem) { .data-table [data-dropped-below="106"] { display: none; } }
+  @container data-table (width < 108rem) { .data-table [data-drop-below="108"] { display: none; } .data-table :is(th, td)[data-end-below="108"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 108rem) { .data-table [data-dropped-below="108"] { display: none; } }
+  @container data-table (width < 110rem) { .data-table [data-drop-below="110"] { display: none; } .data-table :is(th, td)[data-end-below="110"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 110rem) { .data-table [data-dropped-below="110"] { display: none; } }
+  @container data-table (width < 112rem) { .data-table [data-drop-below="112"] { display: none; } .data-table :is(th, td)[data-end-below="112"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 112rem) { .data-table [data-dropped-below="112"] { display: none; } }
+  @container data-table (width < 114rem) { .data-table [data-drop-below="114"] { display: none; } .data-table :is(th, td)[data-end-below="114"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 114rem) { .data-table [data-dropped-below="114"] { display: none; } }
+  @container data-table (width < 116rem) { .data-table [data-drop-below="116"] { display: none; } .data-table :is(th, td)[data-end-below="116"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 116rem) { .data-table [data-dropped-below="116"] { display: none; } }
+  @container data-table (width < 118rem) { .data-table [data-drop-below="118"] { display: none; } .data-table :is(th, td)[data-end-below="118"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 118rem) { .data-table [data-dropped-below="118"] { display: none; } }
+  @container data-table (width < 120rem) { .data-table [data-drop-below="120"] { display: none; } .data-table :is(th, td)[data-end-below="120"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 120rem) { .data-table [data-dropped-below="120"] { display: none; } }
+  @container data-table (width < 122rem) { .data-table [data-drop-below="122"] { display: none; } .data-table :is(th, td)[data-end-below="122"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 122rem) { .data-table [data-dropped-below="122"] { display: none; } }
+  @container data-table (width < 124rem) { .data-table [data-drop-below="124"] { display: none; } .data-table :is(th, td)[data-end-below="124"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 124rem) { .data-table [data-dropped-below="124"] { display: none; } }
+  @container data-table (width < 126rem) { .data-table [data-drop-below="126"] { display: none; } .data-table :is(th, td)[data-end-below="126"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 126rem) { .data-table [data-dropped-below="126"] { display: none; } }
+  @container data-table (width < 128rem) { .data-table [data-drop-below="128"] { display: none; } .data-table :is(th, td)[data-end-below="128"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 128rem) { .data-table [data-dropped-below="128"] { display: none; } }
+  @container data-table (width < 130rem) { .data-table [data-drop-below="130"] { display: none; } .data-table :is(th, td)[data-end-below="130"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 130rem) { .data-table [data-dropped-below="130"] { display: none; } }
+  @container data-table (width < 132rem) { .data-table [data-drop-below="132"] { display: none; } .data-table :is(th, td)[data-end-below="132"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 132rem) { .data-table [data-dropped-below="132"] { display: none; } }
+  @container data-table (width < 134rem) { .data-table [data-drop-below="134"] { display: none; } .data-table :is(th, td)[data-end-below="134"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 134rem) { .data-table [data-dropped-below="134"] { display: none; } }
+  @container data-table (width < 136rem) { .data-table [data-drop-below="136"] { display: none; } .data-table :is(th, td)[data-end-below="136"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 136rem) { .data-table [data-dropped-below="136"] { display: none; } }
+  @container data-table (width < 138rem) { .data-table [data-drop-below="138"] { display: none; } .data-table :is(th, td)[data-end-below="138"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 138rem) { .data-table [data-dropped-below="138"] { display: none; } }
+  @container data-table (width < 140rem) { .data-table [data-drop-below="140"] { display: none; } .data-table :is(th, td)[data-end-below="140"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 140rem) { .data-table [data-dropped-below="140"] { display: none; } }
+  @container data-table (width < 142rem) { .data-table [data-drop-below="142"] { display: none; } .data-table :is(th, td)[data-end-below="142"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 142rem) { .data-table [data-dropped-below="142"] { display: none; } }
+  @container data-table (width < 144rem) { .data-table [data-drop-below="144"] { display: none; } .data-table :is(th, td)[data-end-below="144"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 144rem) { .data-table [data-dropped-below="144"] { display: none; } }
+  @container data-table (width < 146rem) { .data-table [data-drop-below="146"] { display: none; } .data-table :is(th, td)[data-end-below="146"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 146rem) { .data-table [data-dropped-below="146"] { display: none; } }
+  @container data-table (width < 148rem) { .data-table [data-drop-below="148"] { display: none; } .data-table :is(th, td)[data-end-below="148"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 148rem) { .data-table [data-dropped-below="148"] { display: none; } }
+  @container data-table (width < 150rem) { .data-table [data-drop-below="150"] { display: none; } .data-table :is(th, td)[data-end-below="150"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 150rem) { .data-table [data-dropped-below="150"] { display: none; } }
+  @container data-table (width < 152rem) { .data-table [data-drop-below="152"] { display: none; } .data-table :is(th, td)[data-end-below="152"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 152rem) { .data-table [data-dropped-below="152"] { display: none; } }
+  @container data-table (width < 154rem) { .data-table [data-drop-below="154"] { display: none; } .data-table :is(th, td)[data-end-below="154"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 154rem) { .data-table [data-dropped-below="154"] { display: none; } }
+  @container data-table (width < 156rem) { .data-table [data-drop-below="156"] { display: none; } .data-table :is(th, td)[data-end-below="156"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 156rem) { .data-table [data-dropped-below="156"] { display: none; } }
+  @container data-table (width < 158rem) { .data-table [data-drop-below="158"] { display: none; } .data-table :is(th, td)[data-end-below="158"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 158rem) { .data-table [data-dropped-below="158"] { display: none; } }
+  @container data-table (width < 160rem) { .data-table [data-drop-below="160"] { display: none; } .data-table :is(th, td)[data-end-below="160"] { text-align: end; --dt-icon-start: auto; --dt-icon-end: calc(100% + 0.25rem); } }
+  @container data-table (width >= 160rem) { .data-table [data-dropped-below="160"] { display: none; } }
+  /* drops:end */
   .data-table-sort {
     position: relative;
     display: inline-flex;
