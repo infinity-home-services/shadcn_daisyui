@@ -12,6 +12,8 @@ decorates.
   - **~180ms** - small surfaces entering/leaving (popovers, tooltips, command
     palette): opacity + slight transform.
   - **300ms** - large surfaces (sheets, drawers): translate + backdrop fade.
+    A bottom drawer under a finger has no duration: it follows 1:1, and let go
+    it finishes at the flick's own speed (120-300ms).
 - Easing: `ease` / `ease-out`. No bounces, springs with overshoot, or custom
   cubic-beziers.
 - Animate only `opacity` and `transform`/`translate` - never layout properties

@@ -349,6 +349,184 @@ if (typeof window !== "undefined" && !window.__shadcnScrollEdges) {
   }, { capture: true, passive: true })
 }
 
+// Dragging a bottom drawer closed, as a native sheet does: <.drawer>, the app
+// shell's More sheet and <.command_menu>'s drawer (or an app's own popover
+// wearing .command-menu-panel). It follows the finger 1:1 and the backdrop
+// lightens with it; let go after a downward flick, or past a third of its
+// height, and it closes the way a tap on the backdrop would (so `on_close`
+// runs). Otherwise it settles back.
+//
+//   - A finger can start anywhere on the drawer. Over something that scrolls,
+//     only when that is at its top; a sideways or upward start is never a drag.
+//     A mouse drags by the handle alone.
+//   - Everything is set inline and cleared after: a LiveView patch in the
+//     middle that drops the styles costs a frame, the next move sets them.
+//   - The touchmove listener has to be on the drawer before the touch starts
+//     (Safari ignores preventDefault from one added during it) and can't be
+//     passive, so it's on open drawers only, never the page.
+const DRAG_DRAWER = "dialog.drawer-bottom, .command-menu-panel"
+const DRAG_HANDLE = ".drawer-handle, .app-shell-handle, .command-menu-handle"
+const DRAG_CLOSE_AT = 1 / 3 // of the drawer's height
+const DRAG_FLICK = 0.4 // px a ms
+const DRAG_EASE = "cubic-bezier(0.32, 0.72, 0, 1)" // an iOS sheet's
+if (typeof window !== "undefined" && !window.__shadcnDrawerDrag) {
+  window.__shadcnDrawerDrag = true
+  const wired = new WeakSet()
+  const settling = new WeakMap()
+  let drag = null
+
+  const isOpen = (d) => d instanceof HTMLDialogElement
+    ? d.open
+    : d.getAttribute("data-mode") === "drawer" && d.matches(":popover-open")
+  // the drawer a press is in; not one behind a dialog or picker opened from it
+  const drawerOf = (t) => {
+    const d = t instanceof Element && t.closest("dialog, [popover]")
+    return d && d.matches(DRAG_DRAWER) && isOpen(d) ? d : null
+  }
+  // what's under the finger has its own use for a pull down
+  const taken = (t, d) => {
+    if (t.closest("input[type=range]")) return true
+    const sel = window.getSelection()
+    if (sel && !sel.isCollapsed && d.contains(sel.anchorNode)) return true
+    for (let n = t; n; n = n.parentElement) {
+      const css = getComputedStyle(n)
+      if (css.touchAction === "none") return true
+      if (n.scrollTop !== 0 && /auto|scroll/.test(css.overflowY)) return true
+      if (n === d) return false
+    }
+    return true
+  }
+  const clear = (d) => {
+    clearTimeout(settling.get(d))
+    settling.delete(d)
+    d.style.transition = d.style.translate = ""
+    d.style.removeProperty("--drawer-shown")
+    d.style.removeProperty("--drawer-speed")
+  }
+  const start = (d, target, x, y, time) => {
+    // caught while it's still sliding: from where it is, not from the top
+    const moving = d.getAnimations().length > 0
+    drag = { d, target, x, y, from: moving ? Math.max(0, d.getBoundingClientRect().top - d.offsetTop) : 0, by: 0, on: false, points: [{ y, time }] }
+  }
+  const begin = (y) => {
+    clearTimeout(settling.get(drag.d))
+    drag.on = true
+    drag.y = y
+    drag.height = drag.d.offsetHeight
+  }
+  const follow = (y, time) => {
+    const { d, height } = drag
+    drag.by = Math.min(height, Math.max(0, drag.from + y - drag.y))
+    // the last 50ms, so a change of direction counts, and always the one before:
+    // a slow phone sends few moves
+    drag.points = [...drag.points.filter((p, i, all) => time - p.time < 50 || i === all.length - 1), { y, time }]
+    d.style.transition = "none"
+    d.style.translate = `0 ${drag.by}px`
+    d.style.setProperty("--drawer-shown", String(1 - drag.by / height))
+    d.style.setProperty("--drawer-speed", "0s")
+  }
+  const shut = (d) => {
+    if (d instanceof HTMLDialogElement) return d.close()
+    const menu = d.closest("[data-command-menu]")
+    menu && menu.__sdCommandMenu ? menu.__sdCommandMenu.close(false) : d.hidePopover()
+  }
+  const release = (time, canceled) => {
+    const { d, on, by, height, points } = drag
+    drag = null
+    if (!on) return
+    // held still before letting go is no flick
+    const [a, b] = [points[0], points[points.length - 1]]
+    const speed = time - b.time < 100 && b.time > a.time ? (b.y - a.y) / (b.time - a.time) : 0
+    const closes = !canceled && by > 0 && (speed > DRAG_FLICK || (speed > -DRAG_FLICK && by > height * DRAG_CLOSE_AT))
+    // a fast flick finishes at about its own speed
+    const left = closes ? height - by : by
+    const ms = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : Math.round(Math.min(300, Math.max(120, closes && speed > 0 ? (2 * left) / speed : 300)))
+    d.style.transition = ["translate", "overlay", "display"]
+      .map((p) => `${p} ${ms}ms ${p === "translate" ? DRAG_EASE : "allow-discrete"}`).join(", ")
+    d.style.translate = ""
+    d.style.removeProperty("--drawer-shown")
+    d.style.setProperty("--drawer-speed", `${ms}ms`)
+    settling.set(d, setTimeout(() => clear(d), ms + 50))
+    if (closes && isOpen(d)) shut(d)
+  }
+
+  const onTouchMove = (e) => {
+    if (!drag) return
+    if (e.touches.length > 1) return release(e.timeStamp, true)
+    const { clientX: x, clientY: y } = e.touches[0]
+    if (!drag.on) {
+      const dx = Math.abs(x - drag.x)
+      const dy = y - drag.y
+      if (dx === 0 && dy === 0) return
+      // the page has the gesture already, or it isn't a pull down
+      if (!e.cancelable || e.defaultPrevented || dy <= dx || taken(drag.target, drag.d)) { drag = null; return }
+      begin(drag.y)
+    }
+    if (e.cancelable) e.preventDefault()
+    follow(y, e.timeStamp)
+  }
+  const wire = (d) => {
+    if (!d || wired.has(d)) return
+    wired.add(d)
+    d.addEventListener("touchmove", onTouchMove, { passive: false })
+  }
+  const wireOpen = (e) => {
+    const d = e.target instanceof Element && e.target.closest(DRAG_DRAWER)
+    if (d) wire(d)
+  }
+  // whichever way it was opened, one of these comes before the first touch
+  for (const type of ["toggle", "focusin", "shadcn:show-modal", "shadcn:show-dialog"]) window.addEventListener(type, wireOpen, true)
+
+  document.addEventListener("touchstart", (e) => {
+    if (drag) return release(e.timeStamp, true)
+    const d = e.touches.length === 1 && drawerOf(e.target)
+    if (!d) return
+    wire(d)
+    const target = e.target
+    start(d, target, e.touches[0].clientX, e.touches[0].clientY, e.timeStamp)
+    // on the target itself: it still hears them once a patch has removed it
+    const end = (ev) => {
+      target.removeEventListener("touchend", end)
+      target.removeEventListener("touchcancel", end)
+      if (drag && drag.target === target) release(ev.timeStamp, ev.type === "touchcancel")
+    }
+    target.addEventListener("touchend", end)
+    target.addEventListener("touchcancel", end)
+  }, { capture: true, passive: true })
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch" || e.button !== 0 || !(e.target instanceof Element) || !e.target.matches(DRAG_HANDLE)) return
+    const d = drawerOf(e.target)
+    if (!d) return
+    e.preventDefault() // no text selected on the way
+    start(d, e.target, e.clientX, e.clientY, e.timeStamp)
+    const move = (ev) => {
+      if (!drag) return
+      if (!drag.on && ev.clientY === drag.y) return
+      if (!drag.on) begin(drag.y)
+      follow(ev.clientY, ev.timeStamp)
+    }
+    const up = (ev) => {
+      window.removeEventListener("pointermove", move)
+      window.removeEventListener("pointerup", up)
+      window.removeEventListener("pointercancel", up)
+      if (!drag) return
+      if (drag.on) {
+        // the click that ends a drag isn't one on the backdrop
+        const stop = (c) => { c.preventDefault(); c.stopPropagation() }
+        window.addEventListener("click", stop, { capture: true, once: true })
+        setTimeout(() => window.removeEventListener("click", stop, true), 0)
+      }
+      release(ev.timeStamp, ev.type === "pointercancel")
+    }
+    window.addEventListener("pointermove", move)
+    window.addEventListener("pointerup", up)
+    window.addEventListener("pointercancel", up)
+  })
+}
+
 // <.reveal>: `<button data-reveal-toggle="id">` opens/closes the reveal with that
 // id (flips its data-open, mirrors aria-expanded on every toggle for it). One
 // delegated listener, so it is CSP-safe and works in dead views and LiveView.
