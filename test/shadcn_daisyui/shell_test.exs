@@ -63,6 +63,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       active={@active}
       search={@search}
       calendar={assigns[:calendar]}
+      chat={assigns[:chat]}
       notifications={assigns[:notifications]}
       requests={assigns[:requests]}
       help={assigns[:help]}
@@ -354,6 +355,32 @@ defmodule ShadcnDaisyui.Components.ShellTest do
                ~r{<div class="app-shell-search-row">\s*<a[^>]*id="notifications-open"}
 
       assert html =~ ~s(id="notifications-open-phone")
+    end
+  end
+
+  describe "app_shell/1 chat" do
+    test "sits between calendar and the bell, with a dot only while unread" do
+      extra = %{calendar: %{navigate: "/a"}, notifications: %{navigate: "/n"}}
+      html = shell(Map.put(extra, :chat, %{navigate: "/chat", unread: true}))
+
+      assert sidebar(html) =~ ~r{id="calendar-open".*id="chat-open".*id="notifications-open"}s
+      assert html =~ ~s(id="chat-dot")
+      assert html =~ ~s(id="chat-dot-phone")
+      assert count(html, ~s(aria-label="Chat, unread")) == 2
+
+      assert section(html, "phone-header", "main") =~
+               ~r{id="calendar-open-phone".*id="chat-open-phone".*id="notifications-open-phone"}s
+
+      quiet = shell(Map.put(extra, :chat, %{navigate: "/chat", unread: false, active: true}))
+      refute quiet =~ "chat-dot"
+      assert count(quiet, ~s(aria-label="Chat")) == 2
+      assert count(quiet, "hero-chat-bubble-left-right-solid") == 2
+      refute shell(extra) =~ "chat-open"
+    end
+
+    test "on its own it makes the row icon buttons" do
+      side = sidebar(shell(%{chat: %{navigate: "/chat"}}))
+      assert side =~ ~r{app-shell-search-row" data-icons>.*id="search-open".*id="chat-open"}s
     end
   end
 
