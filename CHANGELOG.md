@@ -8,6 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-30
+
+A bottom drawer drags closed, as a native one does.
+
+### Added
+
+- **Drag to close** on every bottom drawer: `<.drawer>`, the app shell's More
+  sheet and `<.command_menu>` on phones. It follows the finger and the backdrop
+  lightens with it; a downward flick, or a pull past a third of its height,
+  closes it, and anything less settles back. A finger can start anywhere on
+  the drawer (over a list, once that's at its top); a mouse takes the handle.
+  Closing this way is the person's close, so `on_close` runs. Nothing to turn
+  on. An app's own popover wearing `command-menu-panel` with
+  `data-mode="drawer"` gets it too.
+- **`--drawer-shown`** and `--drawer-speed`: set on a drawer while it's dragged
+  (1 down to 0, and how long its backdrop takes). For the theme's use.
+
+### Fixed
+
+- **The More sheet's handle** shows when the sheet is taller than the screen;
+  it was squeezed to nothing.
+
 ## [0.57.0] - 2026-12-30
 
 In dark mode, what floats over the page has an edge you can see.

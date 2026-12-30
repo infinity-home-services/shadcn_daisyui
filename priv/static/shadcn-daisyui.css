@@ -3479,6 +3479,7 @@
   .app-shell-dock.dock { z-index: 20; border-top: 1px solid var(--border-color); }
   @media (width >= 48rem) { .app-shell-dock.dock { display: none; } }
   .app-shell-handle {
+    flex: none;   /* a More sheet taller than the screen squeezed it to nothing */
     width: 3rem;
     height: 0.375rem;
     margin: 0 auto 1rem;
@@ -5166,8 +5167,8 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
 }
 @starting-style { .command-menu-panel[data-mode="drawer"]:popover-open { translate: 0 100%; } }
 .command-menu-panel::backdrop { background-color: oklch(0 0 0 / 0); }
-.command-menu-panel[data-mode="drawer"]::backdrop { transition: background-color 0.3s; }
-.command-menu-panel[data-mode="drawer"]:popover-open::backdrop { background-color: oklch(0 0 0 / 0.5); }   /* the one overlay value, = .modal */
+.command-menu-panel[data-mode="drawer"]::backdrop { transition: background-color var(--drawer-speed, 0.3s); }
+.command-menu-panel[data-mode="drawer"]:popover-open::backdrop { background-color: oklch(0 0 0 / calc(0.5 * var(--drawer-shown, 1))); }   /* the one overlay value, = .modal; lighter as it's dragged down */
 @starting-style { .command-menu-panel[data-mode="drawer"]:popover-open::backdrop { background-color: oklch(0 0 0 / 0); } }
 html:has(.command-menu-panel[data-mode="drawer"]:popover-open) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
@@ -5201,10 +5202,17 @@ dialog.drawer-bottom {
 }
 dialog.drawer-bottom[open] { display: flex; translate: 0 0; }
 @starting-style { dialog.drawer-bottom[open] { translate: 0 100%; } }
-dialog.drawer-bottom::backdrop { background-color: oklch(0 0 0 / 0); transition: background-color 0.3s; }
-dialog.drawer-bottom[open]::backdrop { background-color: oklch(0 0 0 / 0.5); }   /* the one overlay value, = .modal */
+dialog.drawer-bottom::backdrop { background-color: oklch(0 0 0 / 0); transition: background-color var(--drawer-speed, 0.3s); }
+dialog.drawer-bottom[open]::backdrop { background-color: oklch(0 0 0 / calc(0.5 * var(--drawer-shown, 1))); }   /* the one overlay value, = .modal; lighter as it's dragged down */
 @starting-style { dialog.drawer-bottom[open]::backdrop { background-color: oklch(0 0 0 / 0); } }
 html:has(dialog.drawer-bottom[open]) { overflow: hidden; }
+
+/* A bottom drawer drags closed (shadcn-daisyui.js, which sets --drawer-shown,
+   1 down to 0, and --drawer-speed while it does). A finger can pull anywhere;
+   a mouse takes the handle, so that has more to grab than its 6px bar. */
+.drawer-handle, .app-shell-handle, .command-menu-handle { position: relative; cursor: grab; }
+:is(.drawer-handle, .app-shell-handle, .command-menu-handle):active { cursor: grabbing; }
+:is(.drawer-handle, .app-shell-handle, .command-menu-handle)::before { content: ""; position: absolute; inset: -1rem -4rem -0.5rem; }
 
 /* ---------------------------------------------------------------------------
    THEME TOGGLE IS INSTANT — colours do not fade between light and dark.

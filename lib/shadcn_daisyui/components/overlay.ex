@@ -445,6 +445,9 @@ defmodule ShadcnDaisyui.Components.Overlay do
   `:header`) and `:footer` stay put and only the body scrolls once the drawer
   reaches its max height (85vh), with a border shown only while content is
   scrolled under the header or footer. The footer gets safe-area padding.
+
+  It drags down to close: a finger from anywhere on it (over the body, once
+  that's scrolled to its top), a mouse by the handle. That runs `on_close`.
   """
   attr(:id, :string, required: true)
   attr(:class, :any, default: nil)
