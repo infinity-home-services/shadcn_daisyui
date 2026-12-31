@@ -20,8 +20,8 @@ the separation work, shadows are garnish.
   and drawers `shadow-lg`. In dark a popover is a card's own colour, so the edge
   goes from 10% to 22% of the foreground and a deeper shadow sits under it: a
   panel of your own that floats takes `ring-1 ring-overlay-edge`, never
-  `ring-foreground/10`. A card gets the same edge in dark (`--card-edge`),
-  quieter inside another card or a dialog, and none in light. The theme applies these - never add shadows in
+  `ring-foreground/10`. A card gets a softer edge in dark (`--card-edge`, 14%),
+  quieter still inside another card or a dialog, and none in light. The theme applies these - never add shadows in
   markup, and never `shadow-xl/2xl` or custom shadows.
 - Stacking (z-index) has three layers, so floating content never hides behind
   sticky chrome: [web] **in-page sticky layers** (sticky table headers,
