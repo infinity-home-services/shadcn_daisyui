@@ -113,7 +113,7 @@ Decision order:
    The theme styles every daisyUI class automatically.
 3. **Neither exists → compose from tokens + primitives.** Match shadcn/ui metrics:
    `text-sm`, `rounded-md` fields and floating content / `rounded-xl` cards and dialogs,
-   1px `border-border` borders, flat surfaces (cards: `shadow-sm` and no border, the overlay
+   1px `border-border` borders, flat surfaces (cards: `shadow-sm` and no border of your own, the overlay
    recipes carry their own elevation), `text-muted-foreground` for secondary text.
    Do not invent new colors, radii, or shadows.
 
@@ -744,6 +744,9 @@ Browse the full gallery (100 components) in the docs site (`demo/`) or
   in dark, where a popover and a card are the same colour. A floating panel of
   your own takes `bg-popover shadow-md ring-1 ring-overlay-edge`, never
   `ring-foreground/10` or `border-border`.
+- A card has a 1px `--card-edge` ring in dark, where it's barely lighter than the
+  page and its shadow doesn't show; none in light. `.card` brings it, quieter for a
+  card in a card or a dialog. Never add a border or ring to a card yourself.
 - Checkboxes and radios: an empty one's border is `--control-border` (3:1 on the
   page, cards and muted rows), not a text field's `--input`; brand themes can
   override it. Never restyle a checkbox's border with a raw colour.
