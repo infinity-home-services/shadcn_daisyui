@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.1] - 2026-12-31
+
+A card's edge in dark mode is softer.
+
+### Changed
+
+- **`--card-edge` in dark** goes from 22% of the foreground to 14%: still a step
+  lighter than the lines inside a card, and now softer than the edge of the
+  menus and dialogs that float above it, which stay at 22%. Stats, a card-style
+  empty state, the sign-in card and a phone's edge-to-edge cards follow it.
+  Light mode renders as before.
+
 ## [0.59.0] - 2026-12-31
 
 In dark mode, a card has an edge you can see.

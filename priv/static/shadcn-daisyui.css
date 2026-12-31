@@ -259,8 +259,9 @@
   --overlay-border: var(--overlay-edge);
   --overlay-lift: 0 10px 30px -5px oklch(0 0 0 / 0.6);
   /* a card is only a shade lighter than the page and its shadow doesn't show:
-     a lighter edge than the lines inside it (--border-color, 10%) */
-  --card-edge: color-mix(in oklab, var(--foreground) 22%, transparent);
+     an edge a step lighter than the lines inside it (--border-color, 10%)
+     and softer than what floats above it (--overlay-edge, 22%) */
+  --card-edge: color-mix(in oklab, var(--foreground) 14%, transparent);
   --card-edge-nested: var(--border-color);    /* a card in a card or a dialog: the quiet line, so edges don't stack up */
   --card-border: var(--card-edge);
   --shell-sidebar-background: var(--card);                                    /* dark:bg-card */

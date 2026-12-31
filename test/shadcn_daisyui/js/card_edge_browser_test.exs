@@ -66,7 +66,8 @@ defmodule ShadcnDaisyui.JS.CardEdgeBrowserTest do
       nested: ring("nested"),
       in_dialog: ring("in-dialog"),
       borders: ["stats", "empty"].map((id) => on(style(id).borderTopColor)),
-      border: on(token("var(--border-color)"))
+      border: on(token("var(--border-color)")),
+      floating: on(token("var(--overlay-edge)"))
     }
     window.__result = JSON.stringify(out)
     </script>
@@ -100,7 +101,8 @@ defmodule ShadcnDaisyui.JS.CardEdgeBrowserTest do
   test "dark: a card's edge reads on the page, and is quieter inside a card or a dialog" do
     for theme <- ["shadcn-dark", "acme-dark"] do
       r = run_in_chrome(theme)
-      assert r["card"] >= 1.7, "#{theme}: edge on the page #{r["card"]}"
+      assert r["card"] >= 1.3, "#{theme}: edge on the page #{r["card"]}"
+      assert r["card"] < r["floating"]
       assert Enum.uniq(r["borders"]) == [r["card"]]
       assert r["nested"] == r["border"]
       assert r["in_dialog"] == r["border"]
