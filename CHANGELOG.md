@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-31
+
+In dark mode, a card has an edge you can see.
+
+### Changed
+
+- **Cards in dark** get a 1px ring at 22% of the foreground, the edge menus and
+  dialogs have. A card is barely lighter than the page in dark and its shadow
+  doesn't show there, so it blended in. A card inside a card or a dialog gets the
+  quieter border colour, so edges don't stack up. Stats, a card-style empty
+  state, the sign-in card and a phone's edge-to-edge cards have borders already,
+  and theirs match. The ring takes no room, so nothing moves. Light mode renders
+  as before.
+
+### Added
+
+- **`--card-edge`**, `--card-edge-nested` and `--card-border`: the ring, the ring
+  of a card in a card or a dialog, and the border of those other card surfaces,
+  for a brand theme to override.
+
 ## [0.58.0] - 2026-12-30
 
 A bottom drawer drags closed, as a native one does.

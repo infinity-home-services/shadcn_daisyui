@@ -45,6 +45,12 @@ Rules:
   foreground at 10%, a `*-dark` theme to 22%), `--overlay-border`, the border of
   sheets, drawers and toasts (`--border-color` in light, the edge in dark), and
   `--overlay-lift`, a shadow under the ringed ones (none in light).
+- To make cards stand out more or less, override `--card-edge`, a card's 1px ring
+  (none in light; the foreground at 22% in a `*-dark` theme), `--card-edge-nested`,
+  the ring of a card in a card or a dialog (none in light, `--border-color` in
+  dark), and `--card-border`, the border of stats, a card-style empty state, the
+  sign-in card and a phone's edge-to-edge cards (`--border-color` in light, the
+  edge in dark).
 - To tint tab rows, override `--tab-list-background` (light defaults to
   `oklch(0.922 0 0)`, a step darker than `--muted` so the white active tab stands
   out; a `*-dark` theme to its `--muted`, where the active tab has a border); it
