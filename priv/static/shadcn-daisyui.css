@@ -3581,11 +3581,8 @@
   .page-header-actions { margin-inline-start: auto; }
   /* phones: the title shares its line with the actions (they keep the first
      line's height) and stops at two lines with an ellipsis, so a long name
-     never pushes Save onto a row of its own. Once the page scrolls, the
-     pinned title shrinks to one 18px line and its badge hides, so the header
-     takes less of the screen and the title stays in sight. The space it gave
-     up stays as margin under the header (--sticky-top-shrink, measured by the
-     ShadcnStickyTop hook), so the content under it doesn't jump */
+     never pushes Save onto a row of its own. Scrolling never changes its size:
+     nothing moves but the page under it */
   @media (width < 48rem) {
     .page-header-row { flex-wrap: nowrap; align-items: flex-start; }
     .page-header-heading { min-width: 0; flex: 1 1 0%; }
@@ -3600,9 +3597,6 @@
       line-clamp: 2;
     }
     .page-header-actions { min-height: 2rem; }
-    .sticky-top[data-stuck] .page-header-title { font-size: 1.125rem; line-height: 2.25rem; -webkit-line-clamp: 1; line-clamp: 1; }
-    .sticky-top[data-stuck] .page-header-badge { display: none; }
-    .sticky-top { margin-bottom: var(--sticky-top-shrink, 0px); }
   }
 
   /* ---- Empty state (<.empty>) ---------------------------------------------

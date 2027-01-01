@@ -426,8 +426,8 @@ way. Check every page at that width (and 430) before it ships.
 - **The page header stays short.** One or two `size="sm"` actions and a ⋯
   menu; everything else goes in the menu. On phones the actions share the
   title's line, the title stops at two lines (so show the full name in the
-  page too, as a Name field), and once the page scrolls the title shrinks to
-  one line and the badge hides.
+  page too, as a Name field). The pinned header keeps its size while the
+  page scrolls: never shrink a title or hide part of a header on scroll.
 - **Fields are 16px.** Below 48rem every text field, select and textarea is
   16px (a phone zooms into smaller ones), 14px from 48rem, as in shadcn.
   Never size a field's text yourself.

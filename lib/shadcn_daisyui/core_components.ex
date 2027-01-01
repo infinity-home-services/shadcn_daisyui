@@ -437,10 +437,9 @@ defmodule ShadcnDaisyui.CoreComponents do
     * the title (inner block), `badge` beside it and `actions` on the right,
       in a row of fixed height. From 48rem, actions that don't fit beside the
       title go to their own line. On phones the actions always share the
-      title's line and the title stops at two lines with an ellipsis; once
-      the page scrolls, the pinned title shrinks to one smaller line and the
-      badge hides, so the header takes less of the screen. Keep the actions
-      short there: one or two `size="sm"` buttons and a ⋯ menu.
+      title's line and the title stops at two lines with an ellipsis. It
+      keeps its size while the page scrolls. Keep the actions short there:
+      one or two `size="sm"` buttons and a ⋯ menu.
     * `below` - what pins with the header (an edit form's section select).
 
   The crumbs usually come from your navigation; keep a thin wrapper in your
@@ -549,9 +548,8 @@ defmodule ShadcnDaisyui.CoreComponents do
       <.sticky_top id="toolbar">…</.sticky_top>
 
   On phones it pins below the shell's pinned top row; from 48rem at the very
-  top, covering `#main`'s top padding. When what it pins gets shorter once
-  stuck (a page header's title shrinks on phones), the hook keeps the
-  difference as margin under it, so the content doesn't jump.
+  top, covering `#main`'s top padding. Scrolling adds only the line and the
+  shadow: what it pins keeps its size.
   """
   attr(:id, :string, default: "sticky-top")
   attr(:class, :any, default: nil)
@@ -563,7 +561,7 @@ defmodule ShadcnDaisyui.CoreComponents do
     <div
       id={@id}
       phx-hook="ShadcnStickyTop"
-      phx-mounted={JS.ignore_attributes(["data-stuck", "style"])}
+      phx-mounted={JS.ignore_attributes(["data-stuck"])}
       data-sticky-top
       class={["sticky-top", @class]}
       {@rest}
