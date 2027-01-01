@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.1] - 2027-01-01
+
+On an iPhone, the app shell stays clear of the home indicator and the camera's
+cutout.
+
+### Fixed
+
+- **`<.app_shell>` and `<.sheet>` on phones with a safe area**: the last of a
+  page clears the dock with the home indicator under it, and on a phone turned
+  on its side the shell and a sheet's content clear the camera's cutout. Safe
+  areas are 0 until the page asks for the whole screen, so the root layout's
+  viewport needs `viewport-fit=cover`:
+  `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`.
+
 ## [0.60.0] - 2027-01-01
 
 On phones, the app shell's quick actions sit in the dock, and every page is in
