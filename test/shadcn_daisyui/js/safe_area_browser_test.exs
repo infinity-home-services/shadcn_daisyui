@@ -49,7 +49,7 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
 
   # An iPhone 430 x 932 on its side, its page `width` wide
   # with a mouse, so the sidebar; `touch` reads the theme as a phone's screen does
-  defp measure(width, touch \\ false) do
+  defp measure(width, touch \\ false, browser \\ "") do
     css =
       @root
       |> Path.join("priv/static/shadcn-daisyui.css")
@@ -63,7 +63,7 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
     <!doctype html><html data-theme="shadcn"><head><meta charset="utf-8">
     <style>*, ::before, ::after { box-sizing: border-box; } body { margin: 0; }#{css}</style>
     <script>
-    Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)" })
+    Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)#{browser}" })
     Object.defineProperty(window, "screen", { value: { width: 430, height: 932 } })
     </script></head><body>#{shell()}<script type="module">#{js}</script><script type="module">
     await new Promise((r) => setTimeout(r, 100))
@@ -122,6 +122,13 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
     assert r["main"] == 0
     # what shows beside the page looks like the sidebar
     assert r["behind"]
+  end
+
+  test "in Safari a new tab is narrow for a moment: that isn't a page kept clear" do
+    safari = " AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1"
+    r = measure(805, false, safari)
+    refute r["flagged"]
+    assert r["main"] == 59
   end
 
   test "a phone on its side gets the phone's top row and dock, clear of the cutout" do

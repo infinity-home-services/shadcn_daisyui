@@ -372,7 +372,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog.Enrichment.MorePrimitives do
             %{
               property: "Width",
               value:
-                "75% on phones; from sm, --sheet-width (sm 20rem, default 24rem, lg 32rem, xl 40rem); max-width 90vw"
+                "a bottom panel on phones; from sm, --sheet-width (sm 20rem, default 24rem, lg 32rem, xl 40rem); max-width 90vw"
             },
             %{property: "Height", value: "100dvh, anchored to the inline-end edge"},
             %{

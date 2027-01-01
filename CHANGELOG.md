@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.0] - 2027-01-01
+
+### Changed
+
+- `<.sheet>` comes up from the bottom on phones, as `<.drawer>` does: full width,
+  as tall as what's in it, and dragged down to close. With `phone="full"` it
+  fills the screen and comes up from the bottom too. Wider screens keep the
+  right panel.
+
+### Fixed
+
+- A phone on its side: `<.command>` and `phone="full"` dialogs and sheets fill
+  the screen there too, and the whole dialog scrolls, so a field stays in view
+  over the keyboard. In a `fill` page a swipe on the rows brings the list up to
+  the whole screen first, then scrolls them.
+- `<.app_shell>` in Safari on an iPhone: a page opened in a new tab with the
+  phone on its side no longer runs under the camera's cutout.
+- The dock's highlight comes back after the phone is turned while another app is
+  in front.
+
 ## [0.64.0] - 2027-01-01
 
 ### Changed
