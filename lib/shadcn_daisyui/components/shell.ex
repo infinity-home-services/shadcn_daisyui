@@ -551,6 +551,7 @@ defmodule ShadcnDaisyui.Components.Shell do
       <div class="app-shell-content">
         <main id="main" class="app-shell-main">
           <div id="phone-header" class="app-shell-phone-header">
+            <div class="app-shell-phone-edge" aria-hidden="true"></div>
             {render_slot(@phone_header)}
             <div :if={@search || @bell || @help} class="app-shell-phone-actions app-shell-glass">
               <button

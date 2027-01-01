@@ -520,6 +520,20 @@ if (typeof window !== "undefined" && window.visualViewport && !window.__shadcnVi
   }, true)
 }
 
+// The shell's page never scrolls (#main does), but an iPhone can leave it slid
+// up under the clock after it's turned with something open. Once the turn has
+// settled, put it back, unless a keyboard is holding it there.
+if (typeof window !== "undefined" && !window.__shadcnTurned) {
+  window.__shadcnTurned = true
+  window.matchMedia?.("(orientation: portrait)").addEventListener?.("change", () => {
+    for (const ms of [50, 400]) setTimeout(() => {
+      const vv = window.visualViewport
+      const keyboard = vv && vv.scale === 1 && window.innerHeight - vv.height > 120
+      if (!keyboard && document.querySelector(".app-shell")) window.scrollTo(0, 0)
+    }, ms)
+  })
+}
+
 // Sign-in page (<.sign_in_page>): the development sign-in and its sections are
 // <details data-sign-in-section="key">. Hiding one is remembered in this
 // browser (localStorage "shadcn:sign-in-hidden", the hidden keys), so a
@@ -2715,7 +2729,7 @@ function initDock(scope) {
   // ancestor of a shown row shows for context (data-context, muted; the arrow
   // keys skip it, a click still chooses it). Rows are
   // hidden with the hidden attribute (one style recalc for hundreds of rows).
-  const MENU_DRAWER = "(width < 48rem)"
+  const MENU_DRAWER = "(width < 48rem), (height < 31.25rem) and (pointer: coarse)"
   let menuConfirmClose = false
   function closeMenuOnConfirm() {
     if (menuConfirmClose) return

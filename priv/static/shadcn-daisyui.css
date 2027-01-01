@@ -420,7 +420,7 @@
   /* as shadcn's Input (text-base md:text-sm): below 48rem a field's text is
      16px, because a phone's browser zooms the page into any field it focuses
      with smaller text; from 48rem it's the 14px of every control */
-  @media (width < 48rem) {
+  @media (width < 48rem), (height < 31.25rem) and (pointer: coarse) {
     :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), textarea, select) {
       font-size: 1rem;
     }
@@ -1327,7 +1327,7 @@
   .command-menu-panel[data-mode="drawer"]:popover-open {
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     box-shadow: 0 0 0 1px var(--overlay-border), var(--overlay-lift), var(--shadow-lg);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 0 var(--safe-right) env(safe-area-inset-bottom) var(--safe-left);
   }
   .command-menu-panel[data-mode="drawer"] .command-menu-handle {
     display: block;
@@ -2977,7 +2977,7 @@
   :root:has(.app-shell-bottom) { --dock-space: calc(3.75rem + var(--dock-gap)); }
 
   /* compact: bottom toasts and flashes clear the page's bottom dock */
-  @media (width < 40rem) {
+  @media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
     :root:has(.dock, .app-shell-bottom) [data-sonner-toaster][data-y-position="bottom"] { bottom: calc(var(--offset-bottom) + var(--dock-space)); }
     :root:has(.dock, .app-shell-bottom) [data-flash][data-position^="bottom"] { bottom: calc(1rem + var(--dock-space)); }
   }
@@ -3102,7 +3102,8 @@
      (set before first paint by the root layout's script). In the rail
      .app-shell-label parts hide and the daisyUI tooltips (data-tip) show;
      otherwise the tooltips stay off. Phones: a pinned top row, the bottom
-     dock and the Menu sheet. The page itself never scrolls: #main
+     dock and the Menu sheet; a phone on its side too, however wide: a touch
+     screen under 31.25rem tall. The page itself never scrolls: #main
      (.app-shell-main) is the one scroll region. Layering inside the shell:
      pinned headers z-20, the sidebar and the phone top row z-30, so the
      account menu (in the sidebar) floats over a pinned page header. */
@@ -3114,7 +3115,7 @@
   /* what a browser shows beside a page it keeps clear of a phone's cutout: the
      fill of what's next to it, so there's no strip of another colour */
   :root:has(.app-shell) { background-color: var(--page-background); }
-  @media (width >= 48rem) { :root:has(.app-shell) { background-color: var(--shell-sidebar-background); } }
+  @media (width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse))) { :root:has(.app-shell) { background-color: var(--shell-sidebar-background); } }
   .app-shell-sidebar {
     position: relative;
     z-index: 30;
@@ -3131,7 +3132,7 @@
     transition: width 200ms ease-out;
   }
   [data-sidebar="collapsed"] .app-shell-sidebar { width: 3rem; }
-  @media (width >= 48rem) { .app-shell-sidebar { display: flex; } }
+  @media (width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse))) { .app-shell-sidebar { display: flex; } }
   @media (prefers-reduced-motion: reduce) { .app-shell-sidebar { transition: none; } }
   [data-sidebar="collapsed"] .app-shell-sidebar .app-shell-label { display: none; }
   :root:not([data-sidebar="collapsed"]) .app-shell-sidebar .tooltip:not([aria-disabled="true"])::before,
@@ -3482,7 +3483,7 @@
     padding-right: var(--safe-right);
     background-color: var(--page-background);
   }
-  @media (width < 48rem) { .app-shell-content { padding-left: var(--safe-left); } }
+  @media (width < 48rem), (height < 31.25rem) and (pointer: coarse) { .app-shell-content { padding-left: var(--safe-left); } }
   .app-shell-main {
     display: flex;
     min-height: 0;
@@ -3498,7 +3499,7 @@
      A card with none of them stops above the dock; so does a page with a
      composer of its own (a chat; not one in a card), and so does the end of a
      page that scrolls as a whole */
-  @media (width < 40rem) {
+  @media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
     .app-shell-main:has(> .app-shell-page[data-fill] .card):not(:has([data-slot="prompt-input"]:not(.card *))) {
       padding-bottom: calc(0.5rem + var(--dock-space));
     }
@@ -3515,7 +3516,7 @@
       height: calc(1rem + var(--dock-space));
     }
   }
-  @media (width >= 48rem) { .app-shell-main { padding: 1.5rem; } }
+  @media (width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse))) { .app-shell-main { padding: 1.5rem; } }
   /* narrow pages keep their content to a reading width; the page header
      (data-sticky-top) still spans the page so its actions line up. Zero
      specificity, so a child's own width (a max-w-md form) wins. Modals
@@ -3548,7 +3549,22 @@
   }
   .app-shell-phone-header > * { pointer-events: auto; }
   .app-shell-main:has(.sticky-top:not(.sticky-top-loose)) > .app-shell-phone-header { background-color: var(--page-background); }
-  @media (width >= 48rem) { .app-shell-phone-header { display: none; } }
+  @media (width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse))) { .app-shell-phone-header { display: none; } }
+  /* Opened from an iPhone's Home Screen, iOS fades the top of a page into the
+     clock, over the glass too, unless something pinned there has a fill: this,
+     above the glass. WebKit looks for one over 10px tall and as wide as the page. */
+  .app-shell-phone-edge { display: none; }
+  @media (display-mode: standalone) {
+    .app-shell-phone-edge {
+      position: fixed;
+      inset: 0 0 auto;
+      display: block;
+      height: 0.875rem;
+      background-color: var(--page-background);
+      -webkit-mask-image: linear-gradient(#000 40%, transparent);
+      mask-image: linear-gradient(#000 40%, transparent);
+    }
+  }
   /* a <.command_menu> in the row (a brand and location picker) fills it, on
      glass, its chevron at the end */
   .app-shell-phone-header > .command-menu { display: flex; min-width: 0; flex: 1 1 0%; }
@@ -3742,7 +3758,7 @@
       box-shadow: 0 0 0 1px var(--control-border), 0 4px 14px rgb(0 0 0 / 0.14);
     }
   }
-  @media (width >= 48rem) { .app-shell-bottom { display: none; } }
+  @media (width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse))) { .app-shell-bottom { display: none; } }
   .app-shell-handle {
     flex: none;   /* a Menu sheet taller than the screen squeezed it to nothing */
     width: 3rem;
@@ -3792,16 +3808,16 @@
     background-color: var(--page-background);
     padding: 0.5rem 1rem;
   }
-  @media (width >= 48rem) {
+  @media (width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse))) {
     .sticky-top { top: -1.5rem; margin: -1.5rem -1.5rem 0; padding: 1.5rem 1.5rem 0.5rem; }
   }
   .sticky-top[data-stuck] { border-bottom-color: var(--border-color); box-shadow: var(--shadow-sm); }
   /* phones: a page header with no actions and nothing under its title scrolls
      away, and the page shows through the glass of the top row */
-  @media (width < 48rem) { .sticky-top-loose, .sticky-top-loose[data-stuck] { position: static; border-bottom-color: transparent; box-shadow: none; } }
+  @media (width < 48rem), (height < 31.25rem) and (pointer: coarse) { .sticky-top-loose, .sticky-top-loose[data-stuck] { position: static; border-bottom-color: transparent; box-shadow: none; } }
   .page-header { display: flex; flex-direction: column; gap: 0.25rem; }
   .page-header-crumbs.breadcrumbs { display: none; height: 1.25rem; overflow: visible; padding-block: 0; line-height: calc(1.25 / 0.875); }
-  @media (width >= 48rem) { .page-header-crumbs.breadcrumbs { display: flex; } }
+  @media (width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse))) { .page-header-crumbs.breadcrumbs { display: flex; } }
   .page-header-crumbs button { cursor: pointer; }
   .page-header-crumbs :is(a, button):hover { color: var(--foreground); }
   /* the title row. From 48rem the title is one line whenever it fits and
@@ -3839,7 +3855,7 @@
      line's height) and stops at two lines with an ellipsis, so a long name
      never pushes Save onto a row of its own. Scrolling never changes its size:
      nothing moves but the page under it */
-  @media (width < 48rem) {
+  @media (width < 48rem), (height < 31.25rem) and (pointer: coarse) {
     .page-header-row { flex-wrap: nowrap; align-items: flex-start; }
     .page-header-heading { min-width: 0; flex: 1 1 0%; }
     .page-header-title {
@@ -3853,6 +3869,19 @@
       line-clamp: 2;
     }
     .page-header-actions { min-height: 2rem; }
+  }
+
+  /* a phone on its side: the shell is the phone's, but there's no height to
+     spare. The top row scrolls away where a page header pins (at the very top
+     then), and a `fill` page is a screen and its header tall, so #main scrolls
+     until the list's rows have the whole screen. */
+  @media (height < 31.25rem) and (pointer: coarse) {
+    .app-shell-main:has(.sticky-top:not(.sticky-top-loose), > .app-shell-page[data-fill]) > .app-shell-phone-header { position: static; }
+    .sticky-top { top: -1.5rem; }
+    .app-shell-page[data-fill] { flex: none; height: calc(100dvh + 4rem); }
+    .app-shell-page[data-fill] > .sticky-top { position: static; }
+    .app-shell-bottom { justify-content: center; }
+    .app-shell-dock.dock { max-width: 26rem; }
   }
 
   /* ---- Empty state (<.empty>) ---------------------------------------------
@@ -4871,7 +4900,7 @@
     margin-inline: -1rem;
     padding-inline: 1rem;
   }
-  @media (width >= 48rem) {
+  @media (width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse))) {
     .sticky-top:has(> :is(.record-tabs, .record-tabs-bar):last-child) > :is(.record-tabs, .record-tabs-bar):last-child {
       margin-inline: -1.5rem;
       padding-inline: 1.5rem;

@@ -48,12 +48,14 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
   end
 
   # An iPhone 430 x 932 on its side, its page `width` wide
-  defp measure(width) do
+  # with a mouse, so the sidebar; `touch` reads the theme as a phone's screen does
+  defp measure(width, touch \\ false) do
     css =
       @root
       |> Path.join("priv/static/shadcn-daisyui.css")
       |> File.read!()
       |> String.replace(~r/env\(safe-area-inset-(left|right), 0px\)/, "59px")
+      |> then(&if(touch, do: String.replace(&1, "(pointer: coarse)", "(width > 0px)"), else: &1))
 
     js = File.read!(Path.join(@root, "priv/static/shadcn-daisyui.js"))
 
@@ -70,6 +72,8 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
       sidebar: [box(".app-shell-sidebar").left, box(".app-shell-sidebar").width],
       fill: getComputedStyle(document.querySelector(".app-shell-sidebar")).boxShadow,
       rows: box("#nav-home").left,
+      shown: [".app-shell-sidebar", ".app-shell-phone-header", ".app-shell-bottom"].map((s) => getComputedStyle(document.querySelector(s)).display !== "none"),
+      dock: [box(".app-shell-bottom").left, window.innerWidth - box(".app-shell-bottom").right],
       main: window.innerWidth - box("#main").right,
       flagged: document.documentElement.hasAttribute("data-page-inset"),
       behind: getComputedStyle(document.documentElement).backgroundColor === getComputedStyle(document.querySelector(".app-shell-sidebar")).backgroundColor
@@ -118,5 +122,12 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
     assert r["main"] == 0
     # what shows beside the page looks like the sidebar
     assert r["behind"]
+  end
+
+  test "a phone on its side gets the phone's top row and dock, clear of the cutout" do
+    r = measure(932, true)
+    assert r["shown"] == [false, true, true]
+    assert r["dock"] == [75, 75]
+    assert measure(932)["shown"] == [true, false, false]
   end
 end

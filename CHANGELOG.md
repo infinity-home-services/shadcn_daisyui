@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.0] - 2027-01-01
+
+### Changed
+
+- `<.app_shell>` on a phone on its side (a touch screen under 31.25rem tall) is
+  the phone layout: the glass top row, the dock and the Menu sheet, not the
+  sidebar. The top row scrolls away where a page header pins, a `fill` page
+  scrolls until its list has the whole screen, and `<.command_menu>` opens as
+  a drawer. An app's own rule that goes with the shell takes the same query:
+  `(width >= 48rem) and (not ((height < 31.25rem) and (pointer: coarse)))`.
+
+### Fixed
+
+- `<.app_shell>` opened from an iPhone's Home Screen: the glass top row is no
+  longer faded under the clock on a page whose title scrolls away.
+- `<.app_shell>` on an iPhone: a page left slid up under the clock after the
+  phone is turned goes back to its place.
+
 ## [0.63.0] - 2027-01-01
 
 On phones `<.app_shell>`'s dock holds only pages, and the top row floats on

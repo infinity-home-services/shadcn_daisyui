@@ -167,6 +167,8 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       refute html =~ "Search"
       # the phone row still renders (the page header pins below it)
       assert html =~ ~s(id="phone-header")
+      # filled, so iOS doesn't fade the glass under the clock
+      assert top_row(html) =~ "app-shell-phone-edge"
     end
 
     test "the environment badge shows only when given" do
@@ -302,7 +304,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       refute side =~ ~s(<kbd class="kbd kbd-sm app-shell-label">⌘K</kbd>)
 
       assert side =~
-               ~r{<a href="/notifications" data-phx-link="redirect" data-phx-link-state="push" id="notifications-open" class="btn btn-outline btn-sm btn-square tooltip tooltip-right app-shell-notifications" aria-label="Notifications" data-tip="Notifications">}
+               ~r{<a href="/notifications" data-phx-link="redirect" data-phx-link-state="push" id="notifications-open" class="btn btn-outline btn-sm btn-square tooltip tooltip-right app-shell-notifications"(?=[^>]* aria-label="Notifications")(?=[^>]* data-tip="Notifications")[^>]*>}
 
       assert side =~ ~s(<span class="hero-bell size-4 shrink-0" aria-hidden="true">)
       refute html =~ "notifications-badge"
@@ -438,7 +440,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert side =~ ~s[data-tip="Search (⌘K)"]
 
       assert side =~
-               ~r{<a href="/appointments" data-phx-link="redirect" data-phx-link-state="push" id="calendar-open" class="btn btn-outline btn-sm tooltip tooltip-right app-shell-calendar" aria-label="Calendar" data-tip="Calendar">}
+               ~r{<a href="/appointments" data-phx-link="redirect" data-phx-link-state="push" id="calendar-open" class="btn btn-outline btn-sm tooltip tooltip-right app-shell-calendar"(?=[^>]* aria-label="Calendar")(?=[^>]* data-tip="Calendar")[^>]*>}
 
       assert side =~ ~s(<span class="hero-calendar size-4 shrink-0" aria-hidden="true">)
 
@@ -507,7 +509,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
                ~r{id="environment-badge".*<div class="app-shell-requests-row">\s*<a[^>]*id="requests-open".*id="help-open".*</div>\s*<button[^>]*id="sidebar-toggle"}s
 
       assert side =~
-               ~r{<a href="/requests" data-phx-link="redirect" data-phx-link-state="push" id="requests-open" class="tooltip tooltip-right app-shell-item app-shell-requests" aria-label="My requests" data-tip="My requests">}
+               ~r{<a href="/requests" data-phx-link="redirect" data-phx-link-state="push" id="requests-open" class="tooltip tooltip-right app-shell-item app-shell-requests"(?=[^>]* aria-label="My requests")(?=[^>]* data-tip="My requests")[^>]*>}
 
       assert side =~ ~s(<span class="hero-inbox size-4 shrink-0" aria-hidden="true">)
       assert side =~ ~s(<span class="app-shell-label app-shell-grow">My requests</span>)
@@ -517,7 +519,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       refute html =~ "requests-badge"
 
       assert side =~
-               ~r{<button type="button" id="help-open" class="btn btn-outline btn-sm btn-square tooltip tooltip-right app-shell-help"[^>]*aria-label="Get help" data-tip="Get help"}
+               ~r{<button type="button" id="help-open" class="btn btn-outline btn-sm btn-square tooltip tooltip-right app-shell-help"(?=[^>]* aria-label="Get help")(?=[^>]* data-tip="Get help")}
 
       assert side =~
                ~s(<span class="hero-question-mark-circle size-4 shrink-0" aria-hidden="true">)
