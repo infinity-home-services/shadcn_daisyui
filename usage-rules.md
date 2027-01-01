@@ -246,7 +246,8 @@ menu already has one.
 ### App shell
 
 - A signed-in app renders `<.app_shell>` in its `Layouts.app/1` (the signed-out
-  pages keep a plain centered column). Wide screens (from 48rem): a 16rem sidebar
+  pages keep a plain centered column). Wide screens (from 48rem;
+  a phone on its side gets the phone layout, however wide): a 16rem sidebar
   that collapses to a 3rem icon rail (`data-sidebar` on `<html>`, Cmd/Ctrl+B, the
   grab strip and the "Collapse sidebar" row; remembered). The sidebar's footer,
   top to bottom: the `<:footer_item>`s, the `environment` badge, My requests
@@ -447,7 +448,7 @@ way. Check every page at that width (and 430) before it ships.
   page too, as a Name field). The pinned header keeps its size while the
   page scrolls: never shrink a title or hide part of a header on scroll.
 - **Fields are 16px.** Below 48rem every text field, select and textarea is
-  16px (a phone zooms into smaller ones), 14px from 48rem, as in shadcn.
+  16px (a phone zooms into smaller ones; so on its side), 14px from 48rem, as in shadcn.
   Never size a field's text yourself.
 - **Tabs keep their names.** `<.record_tabs>` never shrink; a switch for the
   open tab goes in `<:trailing>`, which folds into one menu button. Never add

@@ -2729,7 +2729,7 @@ function initDock(scope) {
   // ancestor of a shown row shows for context (data-context, muted; the arrow
   // keys skip it, a click still chooses it). Rows are
   // hidden with the hidden attribute (one style recalc for hundreds of rows).
-  const MENU_DRAWER = "(width < 48rem)"
+  const MENU_DRAWER = "(width < 48rem), (height < 31.25rem) and (pointer: coarse)"
   let menuConfirmClose = false
   function closeMenuOnConfirm() {
     if (menuConfirmClose) return
