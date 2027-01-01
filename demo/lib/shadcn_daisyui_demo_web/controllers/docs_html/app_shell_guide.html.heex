@@ -33,9 +33,10 @@
     <section class="space-y-3">
       <h2 class="text-xl font-semibold tracking-tight">Phone</h2>
       <p class="text-sm text-muted-foreground">
-        The same app below 48rem: the top row (your app's slot, then the Get help circle) stays pinned and the page header pins under it; the dock holds
-        Search, Calendar, Chat, Notifications and Menu, which opens every page, the footer items,
-        My requests, What's new and the account.
+        The same app below 48rem: the top row (your app's slot, then Search, Notifications and Get help in one group) stays pinned. The dock holds
+        pages: Home, Calendar, Chat, and the page you're on when it's another one, which slides in beside them. Menu, apart from it,
+        opens every page, the footer items, My requests, What's new and the account. A page header with actions or
+        something below its title pins under the top row; any other scrolls away with the page.
       </p>
       <div class="flex justify-center">
         <div class="overflow-hidden rounded-[2rem] border-8 border-base-300 shadow-sm">
@@ -70,6 +71,7 @@
             wide={@wide}
             fill={@fill}
             search="search"
+            home={%{navigate: ~p"/", active: @active == "home"}}
             notifications={%{navigate: ~p"/notifications", unread: @unread_count}}
             environment={Application.get_env(:my_app, :environment_label)}
             person={%{name: @current_scope.user.name, email: @current_scope.user.email}}
@@ -78,8 +80,7 @@
               <.app_shell_heading id="app-heading" icon="hero-cube" title="Acme" subtitle="Operations" tip="Acme · Operations" />
             </:header>
             <:phone_header>
-              <span class="app-shell-tile"><.icon name="hero-cube" /></span>
-              <span class="text-sm font-semibold">Acme</span>
+              <.app_shell_phone_title icon="hero-cube" title="Acme" subtitle="Operations" />
             </:phone_header>
             <:footer_item id="whats-new-open" icon="hero-megaphone" label="What's new" phx-click={show_modal("whats-new")} />
             <:account_item id="account" icon="hero-user-circle" navigate={~p"/account"}>Account</:account_item>
@@ -133,7 +134,7 @@
         puts a bell button beside Search, where people see it: the open sidebar shows the two
         in one row (Search fills the rest and drops its <kbd class="kbd kbd-sm">⌘K</kbd>
         hint; the shortcut still works), the rail stacks them, and phones get it in the
-        dock. <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">unread</code>
+        top row. <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">unread</code>
         above 0 shows the count on the button's corner ("99+" above 99) and a ringing bell, and
         the button's label says it ("Notifications, 3 unread"). Assign a new count and the
         patch updates it. It's a link (<code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">navigate</code>, <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">patch</code>, <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">href</code>) or a button
@@ -160,7 +161,7 @@
         in the item's map (Orders 3 and Quotes 7 in the previews above). It's a small pill at
         the row's end in the open sidebar and the Menu sheet, in the tab count's look; on the
         current row it takes the page's fill. The rail keeps it quiet, a dot on the
-        icon's corner (the dock's Menu has one too), with the number in the rail's tooltip ("Quotes (7)"). The item's label
+        icon's corner (the phone's Menu has one too), with the number in the rail's tooltip ("Quotes (7)"). The item's label
         says it ("Quotes, 7"). Nothing shows at 0 or without a count, and above 99 it reads
         "99+". Assign a new count and the patch updates it. It's work waiting, not an alert:
         unread messages go on the bell or My requests.

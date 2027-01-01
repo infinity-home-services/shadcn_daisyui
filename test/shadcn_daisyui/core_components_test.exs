@@ -510,13 +510,27 @@ defmodule ShadcnDaisyui.CoreComponentsTest do
       html = render(~H|<.page_header>Orders</.page_header>|)
 
       assert html =~
-               ~r{<div id="page-header" phx-hook="ShadcnStickyTop" phx-mounted="[^"]+" data-sticky-top class="sticky-top ?">}
+               ~r{<div id="page-header" phx-hook="ShadcnStickyTop" phx-mounted="[^"]+" data-sticky-top class="sticky-top sticky-top-loose">}
 
       assert html =~ ~s(<h1 class="page-header-title">Orders</h1>)
       # no crumbs, no breadcrumb (and no Esc back)
       refute html =~ "Breadcrumb"
       refute html =~ "page-header-badge"
       refute html =~ "page-header-actions"
+    end
+
+    test "phones: pinned with actions or something below, or as told" do
+      assigns = %{}
+      loose? = &(&1 =~ "sticky-top-loose")
+
+      refute loose?.(render(~H|<.page_header>A<:actions>Save</:actions></.page_header>|))
+      refute loose?.(render(~H|<.page_header>A<:below>Tabs</:below></.page_header>|))
+
+      assert loose?.(
+               render(~H|<.page_header pinned={false}>A<:below>Text</:below></.page_header>|)
+             )
+
+      refute loose?.(render(~H|<.page_header pinned>A</.page_header>|))
     end
 
     test "crumbs: group as text, the last crumb with a path is the back link, the page is current" do

@@ -724,11 +724,23 @@ defmodule ShadcnDaisyui.JS.AppShellBrowserTest do
   end
 
   test "on a phone: no sidebar; the pinned top row, the dock and the page header below the row" do
-    assigns = %{}
+    assert phone_header_at("Save") == %{"phoneHeader" => 0, "pageHeader" => 72}
+
+    # with no actions and nothing below its title, the header scrolls away
+    loose = phone_header_at(nil)
+    assert loose["phoneHeader"] == 0
+    assert loose["pageHeader"] < -300
+  end
+
+  defp phone_header_at(action) do
+    assigns = %{action: action}
 
     header =
       render(~H"""
-      <.page_header crumbs={[%{label: "Orders", path: "#"}, %{label: "#1042"}]}>#1042</.page_header>
+      <.page_header crumbs={[%{label: "Orders", path: "#"}, %{label: "#1042"}]}>
+        #1042
+        <:actions :if={@action}><button class="btn btn-sm">{@action}</button></:actions>
+      </.page_header>
       <div style="height: 3000px">Long page</div>
       """)
 
@@ -759,6 +771,6 @@ defmodule ShadcnDaisyui.JS.AppShellBrowserTest do
       )
 
     assert r["display"] == %{"sidebar" => "none", "phoneHeader" => "flex", "crumbs" => "none"}
-    assert r["pinned"] == %{"phoneHeader" => 0, "pageHeader" => 72}
+    r["pinned"]
   end
 end

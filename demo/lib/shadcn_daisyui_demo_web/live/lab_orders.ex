@@ -6,7 +6,8 @@ defmodule ShadcnDaisyuiDemoWeb.LabOrders do
   """
   use Phoenix.Component
 
-  import ShadcnDaisyui.Components.Shell, only: [app_shell: 1, app_shell_heading: 1]
+  import ShadcnDaisyui.Components.Shell,
+    only: [app_shell: 1, app_shell_heading: 1, app_shell_phone_title: 1]
 
   alias ShadcnDaisyui.DataTable.State
 
@@ -159,10 +160,7 @@ defmodule ShadcnDaisyuiDemoWeb.LabOrders do
         />
       </:header>
       <:phone_header>
-        <span class="app-shell-tile">
-          <span class="hero-beaker size-4" aria-hidden="true"></span>
-        </span>
-        <span class="text-sm font-semibold">Lab</span>
+        <.app_shell_phone_title icon="hero-beaker" title="Lab" />
       </:phone_header>
       <:account_item id="docs" icon="hero-book-open" href="/docs">Docs</:account_item>
       {render_slot(@inner_block)}

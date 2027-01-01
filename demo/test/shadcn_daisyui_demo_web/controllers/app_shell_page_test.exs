@@ -78,7 +78,7 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
       assert html =~ ~r{id="requests-open-phone".*id="whats-new-open-phone".*id="account-phone"}s
     end
 
-    test "Orders and Quotes show how many wait: pills in the sidebar, a dot on the dock's Menu",
+    test "Orders and Quotes show how many wait: pills in the sidebar, a dot on Menu",
          %{
            conn: conn
          } do

@@ -17,7 +17,8 @@ decorates.
 - Easing: `ease` / `ease-out`. No bounces, springs with overshoot, or custom
   cubic-beziers. **One exception, the phone dock's highlight**: it follows a
   finger and slides to the next button on a light spring (about 400ms, a 2-3%
-  overshoot), as a native tab bar does; it jumps under reduced motion. [web]
+  overshoot), as a native tab bar does; it jumps under reduced motion. A page that takes a
+  place in the dock slides in beside the others (380ms, no overshoot). [web]
   `<.app_shell>` has it built in. [ios] The system `TabView`.
 - Animate only `opacity` and `transform`/`translate` - never layout properties
   (width, height, top/left, margin) and never color *transitions* on theme

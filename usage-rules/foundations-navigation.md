@@ -13,10 +13,11 @@ Where navigation lives at each window size class, and how deep structures travel
     `<.sidebar_layout>` for a plain layout. [ios] `NavigationSplitView`.
 - Bottom navigation holds **3-5 items**, each with icon + label, always
   visible; never scroll a tab bar. Two shapes: an app of up to five sections
-  puts the sections there; an app of many pages (`<.app_shell>`) puts the
-  actions everyone uses there (search, calendar, chat, notifications), then a
-  labelled **Menu** that opens every page in a bottom sheet. Never mix pages
-  into the second.
+  puts the sections there; an app of many pages (`<.app_shell>`) keeps its
+  two or three everyday pages there (home, calendar, chat), shows the current
+  page beside them when it's another one, and has a labelled **Menu** apart
+  from them that opens every page in a bottom sheet. Only pages go in it:
+  search, notifications and help sit together in the top row.
 - Never hide navigation behind an unlabelled hamburger at the top on compact:
   Menu sits in the bottom bar, in reach of the thumb.
 - One primary navigation surface per screen. Tabs within a page are for peer

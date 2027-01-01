@@ -35,7 +35,7 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
 
   @base """
   *, ::before, ::after { box-sizing: border-box; } body { margin: 0; }
-  .dock { position: fixed; display: flex; }
+  .dock { display: flex; }
   .dock > * { display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .size-5 { width: 20px; height: 20px; }
   """
@@ -55,6 +55,7 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
       nav={@nav}
       active="calendar"
       search="search"
+      home={%{"phx-click": "home"}}
       calendar={%{"phx-click": "calendar", active: true}}
       chat={%{disabled: true, tip: "Coming soon"}}
       notifications={%{"phx-click": "bell", unread: 2}}
@@ -91,16 +92,16 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
     await wait(100)
     out.start = at()
     send("pointerdown", "calendar-open-phone", mid("calendar-open-phone"))
-    for (let i = 1; i <= 10; i++) { send("pointermove", "calendar-open-phone", mid("calendar-open-phone") + (mid("notifications-open-phone") - mid("calendar-open-phone")) * i / 10); await wait(16) }
+    for (let i = 1; i <= 10; i++) { send("pointermove", "calendar-open-phone", mid("calendar-open-phone") + (mid("home-open-phone") - mid("calendar-open-phone")) * i / 10); await wait(16) }
     await wait(500)
     out.lift = lift()
     out.dragged = at()
-    send("pointerup", "calendar-open-phone", mid("notifications-open-phone"))
+    send("pointerup", "calendar-open-phone", mid("home-open-phone"))
     out.pressed = [...pressed]
     await wait(1500)
     out.nothing_opened = at()
     q("#search").showModal()
-    q("#search-open-phone").click()
+    q("#bar-menu").click()
     await wait(900)
     out.search = at()
     q("#search").close()
@@ -110,13 +111,13 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
     await wait(900)
     out.disabled = at()
     // a page loads: its dock replaces this one while the highlight is moving
-    q("#notifications-open-phone").click()
+    q("#home-open-phone").click()
     window.dispatchEvent(new CustomEvent("phx:page-loading-start", { detail: { kind: "redirect" } }))
     await wait(60)
     const next = q("#bottom-bar").cloneNode(true)
     next.querySelectorAll("[data-under]").forEach((b) => b.removeAttribute("data-under"))
     next.querySelector(".dock-active").classList.remove("dock-active")
-    next.querySelector("#notifications-open-phone").classList.add("dock-active")
+    next.querySelector("#home-open-phone").classList.add("dock-active")
     const mark = next.querySelector(".app-shell-dock-highlight")
     mark.removeAttribute("style"); mark.removeAttribute("data-on"); mark.removeAttribute("data-ready")
     q("#bottom-bar").replaceWith(next)
@@ -125,6 +126,21 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
     window.dispatchEvent(new CustomEvent("phx:page-loading-stop"))
     await wait(900)
     out.landed = at()
+    // a page with no button of its own there: one slides in, the others make room
+    const was = mid("home-open-phone")
+    const other = q("#bottom-bar").cloneNode(true)
+    other.querySelector(".dock-active").classList.remove("dock-active")
+    const more = other.querySelector("#calendar-open-phone").cloneNode(true)
+    more.id = "page-open-phone"; more.classList.add("dock-active")
+    other.querySelector(".app-shell-dock").append(more)
+    q("#bottom-bar").replaceWith(other)
+    window.dispatchEvent(new CustomEvent("phx:page-loading-stop"))
+    await wait(0)
+    out.sliding = [...document.querySelectorAll(".app-shell-dock > button")].filter((b) => b.getAnimations().length).map((b) => b.id)
+    out.from = Math.abs(mid("home-open-phone") - was)
+    await wait(1200)
+    out.page = at()
+    out.moved = was - mid("home-open-phone")
   } catch (e) { errors.push(String(e && e.stack || e)) }
   parent.__result = JSON.stringify({ errors, out })
   """
@@ -169,16 +185,20 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
 
     assert out["start"] == calendar
     assert out["lift"] > 0.9
-    assert out["dragged"]["filled"] == ["notifications-open-phone"]
-    assert out["pressed"] == ["notifications-open-phone"]
+    assert out["dragged"]["filled"] == ["home-open-phone"]
+    assert out["pressed"] == ["home-open-phone"]
     assert out["nothing_opened"] == calendar
-    assert out["search"]["under"] == "search-open-phone"
-    assert out["search"]["filled"] == ["search-open-phone"]
+    # Menu is apart from the dock: the highlight stays on the page
+    assert out["search"] == calendar
     assert out["closed"] == calendar
     assert out["disabled"] == calendar
     # there at once, not fading in
     assert out["swapped_on"] == 1
-    assert out["landed"]["under"] == "notifications-open-phone"
-    assert out["landed"]["filled"] == ["notifications-open-phone"]
+    assert out["landed"]["under"] == "home-open-phone"
+    assert out["landed"]["filled"] == ["home-open-phone"]
+    assert "page-open-phone" in out["sliding"] and "home-open-phone" in out["sliding"]
+    # from where it was, not jumping to its new place
+    assert out["from"] < out["moved"]
+    assert out["page"]["under"] == "page-open-phone"
   end
 end

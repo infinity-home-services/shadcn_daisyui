@@ -229,6 +229,28 @@ if (typeof window !== "undefined" && !window.__shadcnShell) {
   }
 }
 
+// A phone on its side, with viewport-fit=cover: Safari runs the page behind the
+// camera's cutout and says how much to leave. Chrome on an iPhone keeps the page
+// clear of it and still says so, and leaving it again makes a wide empty strip.
+// So when the page is already short of the screen's long side by that much,
+// <html> gets data-page-inset, and --safe-left and --safe-right are 0.
+if (typeof window !== "undefined" && /iPhone/.test(navigator.userAgent) && !window.__shadcnPageInset) {
+  window.__shadcnPageInset = true
+  const inset = () => {
+    const root = document.documentElement
+    root.removeAttribute("data-page-inset")
+    const style = getComputedStyle(root)
+    const px = (side) => parseFloat(style.getPropertyValue("--safe-" + side)) || 0
+    const cut = Math.max(px("left"), px("right"))
+    const wide = Math.max(screen.width, screen.height)
+    root.toggleAttribute("data-page-inset", cut > 0 && window.innerWidth + cut <= wide + 1)
+  }
+  inset()
+  window.addEventListener("resize", inset, { passive: true })
+  // the styles may land after this script
+  window.addEventListener("load", inset)
+}
+
 // App shell's dock: the highlight under the current button moves as an iPhone
 // app's tab bar does, on two springs (where it is, and how far it's lifted).
 //   - A finger on the dock lifts it into a small lens and it follows the
@@ -236,9 +258,11 @@ if (typeof window !== "undefined" && !window.__shadcnShell) {
 //   - It stretches with its speed, and lands with a slight overshoot.
 //   - It goes on the tap, not when the page lands: a page that loads replaces
 //     the dock mid-slide, so the springs live here and the new dock picks them up.
-//   - A button that opens something (Search, Menu) keeps it until that closes;
-//     then it slides back to the page's own button. A page with no button of
-//     its own fades it out.
+//   - A page with no button of its own there slides one in after the others,
+//     and they make room for it; on the way out they close up again. Each page's
+//     dock is a new one, so it starts from where the last one's buttons were.
+//   - A button that opens something keeps it until that closes; then it slides
+//     back to the page's own button. No page to show fades it out.
 //   - The button it's over has data-under: its icon fills in before the page lands.
 //   - Reduced motion: it moves without the slide or the lift.
 if (typeof window !== "undefined" && !window.__shadcnDock) {
@@ -406,6 +430,8 @@ if (typeof window !== "undefined" && !window.__shadcnDock) {
   window.addEventListener("phx:page-loading-start", () => { loading = true })
   window.addEventListener("phx:page-loading-stop", () => {
     loading = false
+    // the same dock, patched: its buttons may have changed
+    if (mark(dock())) reseat(dock())
     if (!open()) requestAnimationFrame(() => settle())
   })
   // neither bubbles: listen in the capture phase
@@ -413,12 +439,30 @@ if (typeof window !== "undefined" && !window.__shadcnDock) {
   document.addEventListener("toggle", (e) => {
     if (e.target instanceof HTMLElement && e.target.popover !== null && e.newState === "closed" && !loading && !open()) settle()
   }, true)
-  window.addEventListener("resize", () => settle(true), { passive: true })
+  window.addEventListener("resize", () => {
+    settle(true)
+    if (mark(dock())) reseat(dock(), true)
+  }, { passive: true })
+
+  // where each button's middle was; a new one comes in from the end
+  let seats = new Map()
+  function reseat(nav, jump) {
+    const was = seats
+    seats = new Map(items(nav).map((i) => [i.id, i.offsetLeft + i.offsetWidth / 2]))
+    if (jump || !was.size || still()) return
+    const ease = { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    for (const i of items(nav)) {
+      const from = was.get(i.id)
+      if (from === undefined) i.animate([{ opacity: 0, transform: "translateX(2rem) scale(0.85)" }, { opacity: 1, transform: "none" }], ease)
+      else if (Math.abs(from - seats.get(i.id)) > 0.5) i.animate([{ transform: `translateX(${from - seats.get(i.id)}px)` }, { transform: "none" }], ease)
+    }
+  }
 
   const newDock = () => {
     const nav = dock()
     if (!nav || nav.__sdDock || !mark(nav)) return
     nav.__sdDock = true
+    reseat(nav)
     if (!placed) return settle(true)
     drag = null
     lift.to = 0
