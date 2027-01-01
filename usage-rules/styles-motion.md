@@ -15,7 +15,10 @@ decorates.
     A bottom drawer under a finger has no duration: it follows 1:1, and let go
     it finishes at the flick's own speed (120-300ms).
 - Easing: `ease` / `ease-out`. No bounces, springs with overshoot, or custom
-  cubic-beziers.
+  cubic-beziers. **One exception, the phone dock's highlight**: it follows a
+  finger and slides to the next button on a light spring (about 400ms, a 2-3%
+  overshoot), as a native tab bar does; it jumps under reduced motion. [web]
+  `<.app_shell>` has it built in. [ios] The system `TabView`.
 - Animate only `opacity` and `transform`/`translate` - never layout properties
   (width, height, top/left, margin) and never color *transitions* on theme
   switch. **One exception, the collapsing-row reveal** (next rule).
@@ -65,6 +68,7 @@ decorates.
 | micro | 150ms | ease | color, bg, border, shadow | button hover/active |
 | small surface | 180ms | ease | opacity, transform | popover, tooltip, ⌘K palette |
 | large surface | 300ms | ease | translate, backdrop | sheet, drawer |
+| dock highlight | ~400ms | spring | translate, scale, its own width | `<.app_shell>`'s dock on phones |
 | chip in/out | 150ms | ease-out | scale, opacity, translate (neighbours) | `<.chip_row>` chips |
 | chips unstack | 180ms | ease-out | translate, scale, opacity | a stacked chip's values leaving and rejoining it |
 | row reveal | 180ms | ease-out | grid-template-rows, opacity | filter chip row, inline alert, accordion, trace detail |

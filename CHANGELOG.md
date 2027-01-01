@@ -8,6 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.0] - 2027-01-01
+
+On phones, the dock is a floating glass bar whose highlight moves as a native
+app's does, and a command palette fills the screen.
+
+### Added
+
+- **`dock-scroll`**: a class for a scroll region of your own in a `fill` page (a
+  calendar's grid). It runs behind the dock on phones and ends with room to
+  scroll clear of it, as `<.data_table>` and `<.table scroll>` do on their own.
+- **`--dock-space`**: the height the dock and the safe area under it take. Put
+  something of your own fixed above the dock at `calc(1rem + var(--dock-space))`.
+
+### Changed
+
+- **`<.app_shell>`'s dock** floats above the home indicator on glass: what
+  scrolls behind it shows through, blurred. It's solid with more contrast or
+  less transparency asked for, or where the browser can't blur.
+- **The dock's highlight** lifts under a finger, follows it along the dock, and
+  slides to the button it lets go on; the button it's over has its icon filled
+  in. It carries on across a page load, goes back when what a button opened
+  closes, and moves without the slide under reduced motion.
+- **The dock's buttons** are as wide as their names, so a long one
+  ("Notifications") has the same room around it as the others.
+- **A `fill` page's card** runs behind the dock on phones, where it stopped at
+  it; a card with no table or `dock-scroll` region stops above it.
+- **`<.command>`** fills the screen on phones, with a Cancel button beside the
+  search and its results ending above the keyboard.
+
 ## [0.60.1] - 2027-01-01
 
 On an iPhone, the app shell stays clear of the home indicator and the camera's

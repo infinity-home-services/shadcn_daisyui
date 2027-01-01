@@ -229,6 +229,222 @@ if (typeof window !== "undefined" && !window.__shadcnShell) {
   }
 }
 
+// App shell's dock: the highlight under the current button moves as an iPhone
+// app's tab bar does, on two springs (where it is, and how far it's lifted).
+//   - A finger on the dock lifts it into a small lens and it follows the
+//     finger; letting go presses the button under it. A tap slides it there.
+//   - It stretches with its speed, and lands with a slight overshoot.
+//   - It goes on the tap, not when the page lands: a page that loads replaces
+//     the dock mid-slide, so the springs live here and the new dock picks them up.
+//   - A button that opens something (Search, Menu) keeps it until that closes;
+//     then it slides back to the page's own button. A page with no button of
+//     its own fades it out.
+//   - The button it's over has data-under: its icon fills in before the page lands.
+//   - Reduced motion: it moves without the slide or the lift.
+if (typeof window !== "undefined" && !window.__shadcnDock) {
+  window.__shadcnDock = true
+  const spring = (at) => ({ at, to: at, v: 0 })
+  const x = spring(0), w = spring(0), lift = spring(0)
+  let placed = false // has been put under a button once
+  let shown = false
+  let drag = null // a finger on the dock: {id, x, moved}
+  let under = null // the id of the button it's on, until the page says
+  let running = false
+  let last = 0
+  let loading = false
+  let timer = null
+  const dock = () => document.querySelector(".app-shell-dock")
+  const mark = (nav) => nav && nav.querySelector(":scope > .app-shell-dock-highlight")
+  const items = (nav) => [...nav.children].filter((c) => c !== mark(nav) && c.offsetWidth)
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches
+  const usable = (item) => item && item.getAttribute("aria-disabled") !== "true"
+  const open = () => document.querySelector("dialog[open], [popover]:popover-open:not([data-sonner-toaster])")
+
+  function paint() {
+    const el = mark(dock())
+    if (!el) return
+    const pull = Math.min(Math.abs(x.v) / 5200, 0.22)
+    const size = 1 + lift.at * 0.13
+    el.style.width = w.at + "px"
+    el.style.transform = `translateX(${x.at}px) scale(${size * (1 + pull)}, ${size * (1 - pull * 0.45)})`
+    el.style.setProperty("--dock-lift", lift.at.toFixed(3))
+    el.toggleAttribute("data-on", shown)
+    el.setAttribute("data-ready", "")
+  }
+  function ease(s, k, c, dt) {
+    s.v += (-k * (s.at - s.to) - c * s.v) * dt
+    s.at += s.v * dt
+  }
+  const rested = (s, near, slow) => Math.abs(s.at - s.to) < near && Math.abs(s.v) < slow
+  function rest() {
+    for (const s of [x, w, lift]) { s.at = s.to; s.v = 0 }
+  }
+  function step(now) {
+    const dt = Math.min(Math.max(now - last, 0) / 1000, 0.032) / 4
+    last = now
+    for (let i = 0; i < 4; i++) {
+      // tight to a finger; looser once let go, for the overshoot
+      if (drag) ease(x, 900, 52, dt)
+      else ease(x, 330, 27, dt)
+      ease(w, 420, 38, dt)
+      ease(lift, 420, 30, dt)
+    }
+    if (!drag && rested(x, 0.2, 4) && rested(w, 0.2, 4) && rested(lift, 0.004, 0.05)) {
+      rest()
+      running = false
+    } else requestAnimationFrame(step)
+    paint()
+  }
+  function run() {
+    if (still()) { lift.to = 0; rest(); return paint() }
+    if (running) return
+    running = true
+    last = performance.now()
+    requestAnimationFrame(step)
+  }
+  function over(nav, item) {
+    under = item ? item.id : null
+    items(nav).forEach((i) => i.toggleAttribute("data-under", i === item))
+  }
+  function moveTo(item, jump) {
+    if (!item.offsetWidth) return
+    x.to = item.offsetLeft
+    w.to = item.offsetWidth
+    if (jump || !placed || !shown) { x.at = x.to; w.at = w.to; x.v = w.v = 0 }
+    placed = shown = true
+    if (jump) { rest(); paint() } else run()
+  }
+  function settle(jump) {
+    clearTimeout(timer)
+    const nav = dock()
+    if (!mark(nav) || drag) return
+    over(nav, null)
+    lift.to = 0
+    const item = items(nav).find((i) => i.matches(".dock-active"))
+    if (item) moveTo(item, jump === true)
+    else { shown = false; run(); paint() }
+  }
+  // what a tap opened decides: the page it goes to, or the dialog's closing
+  const settleSoon = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => { if (!loading && !open()) settle() }, 600)
+  }
+
+  const itemAt = (nav, at) => items(nav).find((c) => {
+    const r = c.getBoundingClientRect()
+    return at >= r.left && at < r.right
+  })
+  function follow(nav, at) {
+    const r = nav.getBoundingClientRect()
+    const all = items(nav)
+    const item = itemAt(nav, at) || (at < r.left + r.width / 2 ? all[0] : all[all.length - 1])
+    if (!item) return
+    w.to = item.offsetWidth
+    x.to = Math.max(4, Math.min(r.width - w.to - 4, at - r.left - w.to / 2))
+    if (!shown) { x.at = x.to; w.at = w.to; x.v = w.v = 0 }
+    placed = shown = true
+    lift.to = 1
+    over(nav, usable(item) ? item : null)
+    run()
+  }
+  let skipClick = 0
+  window.addEventListener("click", (e) => {
+    const item = e.target instanceof Element && e.target.closest(".app-shell-dock > *")
+    if (!item) return
+    if (e.isTrusted && performance.now() < skipClick) {
+      // the press a drag began with: the button it ended on was pressed instead
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      return
+    }
+    if (!usable(item)) return
+    over(item.parentElement, item)
+    moveTo(item)
+    settleSoon()
+  }, true)
+  window.addEventListener("pointerdown", (e) => {
+    const on = e.isPrimary && e.button === 0 && e.target instanceof Element && e.target.closest(".app-shell-dock > *")
+    if (!on || !mark(dock())) return
+    clearTimeout(timer)
+    drag = { id: e.pointerId, x: e.clientX, moved: false }
+    if (usable(on)) follow(dock(), e.clientX)
+  }, { passive: true })
+  window.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return
+    if (!drag.moved && Math.abs(e.clientX - drag.x) < 10) return
+    drag.moved = true
+    const nav = dock()
+    if (nav) follow(nav, e.clientX)
+  }, { passive: true })
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return
+    const { moved } = drag
+    drag = null
+    lift.to = 0
+    const nav = dock()
+    if (!nav) return
+    if (!moved && e.type === "pointerup") { run(); return settleSoon() } // its click comes next
+    skipClick = performance.now() + 80
+    const r = nav.getBoundingClientRect()
+    const on = e.type === "pointerup" && e.clientY > r.top - 24 && e.clientY < r.bottom + 24
+    const item = on && itemAt(nav, e.clientX)
+    if (usable(item) && !(item.matches(".dock-active") && item.matches("a"))) item.click()
+    else settle()
+  }
+  window.addEventListener("pointerup", drop)
+  window.addEventListener("pointercancel", drop)
+  // a link in the dock isn't dragged out of it
+  window.addEventListener("dragstart", (e) => {
+    if (e.target instanceof Element && e.target.closest(".app-shell-dock")) e.preventDefault()
+  })
+
+  window.addEventListener("phx:page-loading-start", () => { loading = true })
+  window.addEventListener("phx:page-loading-stop", () => {
+    loading = false
+    if (!open()) requestAnimationFrame(() => settle())
+  })
+  // neither bubbles: listen in the capture phase
+  document.addEventListener("close", () => { if (!loading && !open()) settle() }, true)
+  document.addEventListener("toggle", (e) => {
+    if (e.target instanceof HTMLElement && e.target.popover !== null && e.newState === "closed" && !loading && !open()) settle()
+  }, true)
+  window.addEventListener("resize", () => settle(true), { passive: true })
+
+  const newDock = () => {
+    const nav = dock()
+    if (!nav || nav.__sdDock || !mark(nav)) return
+    nav.__sdDock = true
+    if (!placed) return settle(true)
+    drag = null
+    lift.to = 0
+    const item = under && items(nav).find((i) => i.id === under)
+    if (loading && item) over(nav, item) // on its way to this button already
+    else if (!loading) settle()
+    paint()
+    run()
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", newDock)
+  else newDock()
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => { if (document.readyState !== "loading") newDock() })
+      .observe(document.documentElement, { childList: true, subtree: true })
+  }
+}
+
+// The height above an open keyboard, for a full-screen <.command> on a phone:
+// an iPhone's 100dvh doesn't count the keyboard.
+if (typeof window !== "undefined" && window.visualViewport && !window.__shadcnVisualHeight) {
+  window.__shadcnVisualHeight = true
+  const vv = window.visualViewport
+  const measure = () => {
+    const keyboard = vv.scale === 1 && window.innerHeight - vv.height > 120
+    const style = document.documentElement.style
+    if (keyboard) style.setProperty("--visual-height", vv.height + "px")
+    else style.removeProperty("--visual-height")
+  }
+  vv.addEventListener("resize", measure, { passive: true })
+}
+
 // Sign-in page (<.sign_in_page>): the development sign-in and its sections are
 // <details data-sign-in-section="key">. Hiding one is remembered in this
 // browser (localStorage "shadcn:sign-in-hidden", the hidden keys), so a

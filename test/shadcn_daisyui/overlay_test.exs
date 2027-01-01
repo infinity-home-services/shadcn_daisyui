@@ -692,7 +692,7 @@ defmodule ShadcnDaisyui.Components.OverlayTest do
   describe "command/1 without on_search" do
     # v0.20.0's markup, rendered from the same template before server search
     # existed (test/fixtures/command_v0.20.0.html). Only blank lines may differ.
-    test "renders exactly what v0.20.0 rendered" do
+    test "renders what v0.20.0 rendered, and a phone's Cancel" do
       assigns = %{}
 
       html =
@@ -710,7 +710,8 @@ defmodule ShadcnDaisyui.Components.OverlayTest do
         """)
 
       baseline = File.read!(Path.expand("../fixtures/command_v0.20.0.html", __DIR__))
-      assert squash(html) == squash(baseline)
+      assert count(html, "command-cancel") == 2
+      assert squash(without_cancel(html)) == squash(baseline)
     end
 
     test "renders none of the server search parts" do
@@ -887,7 +888,7 @@ defmodule ShadcnDaisyui.Components.OverlayTest do
       end
 
       for gone <- ~w(phx-click data-confirm phx-value-id phx-target href= type="submit") do
-        refute html =~ gone
+        refute without_cancel(html) =~ gone
       end
     end
 
@@ -930,6 +931,10 @@ defmodule ShadcnDaisyui.Components.OverlayTest do
   end
 
   # whitespace runs collapse, and none between tags
+  # Cancel beside the search, for phones (the theme hides it from 40rem)
+  defp without_cancel(html),
+    do: String.replace(html, ~r{<button[^>]*command-cancel.*?</button>}s, "")
+
   defp squash(html) do
     html |> String.replace(~r/\s+/, " ") |> String.replace(~r/>\s+</, "><") |> String.trim()
   end

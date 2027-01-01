@@ -1,11 +1,12 @@
 defmodule ShadcnDaisyui.JS.FillDockBrowserTest do
   # A `fill` page's card in <.app_shell> on a phone, in headless Chrome with
   # the real theme CSS (same harness as the other *_browser_test files), each
-  # width an iframe (its own viewport, so the media queries apply): the card
-  # runs down to the dock with no strip of page between them, and its last row
-  # still scrolls clear of the dock. A page that scrolls as a whole, and a chat
+  # width an iframe (its own viewport, so the media queries apply): a card with
+  # a table or a .dock-scroll region runs to the bottom of the screen, behind
+  # the floating dock, and its last row scrolls clear of the dock. A card with
+  # neither stops above the dock. A page that scrolls as a whole, and a chat
   # page (its composer sits at the bottom), keep the room above the dock; a
-  # composer inside a card doesn't count. Wider screens are as they were.
+  # composer inside a card doesn't count.
   # Skipped when Node or Chrome/Chromium is missing (set CHROME to point at one).
   use ExUnit.Case, async: true
 
@@ -40,7 +41,7 @@ defmodule ShadcnDaisyui.JS.FillDockBrowserTest do
   # the bits of Tailwind and daisyUI the layout depends on
   @base """
   *, ::before, ::after { box-sizing: border-box; } body { margin: 0; } p { margin: 0; }
-  .dock { position: fixed; inset-inline: 0; bottom: 0; height: calc(4rem + env(safe-area-inset-bottom)); }
+  .dock { position: fixed; }
   .fills { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; overflow: hidden; }
   .rows { flex: 1 1 0%; min-height: 0; overflow-y: auto; }
   .row { height: 48px; }
@@ -68,7 +69,7 @@ defmodule ShadcnDaisyui.JS.FillDockBrowserTest do
     >
       <:header><.app_shell_heading icon="hero-cube" title="Acme" /></:header>
       <div class={["card", @page != "scrolls" && "fills"]}>
-        <div class="rows">
+        <div class={["rows", @page in ~w(list chat) && "dock-scroll"]}>
           <div :for={n <- 1..40} class="row">Row {n}</div>
           <div :if={@page == "card_composer"} data-slot="prompt-input">Write a comment</div>
         </div>
@@ -119,6 +120,7 @@ defmodule ShadcnDaisyui.JS.FillDockBrowserTest do
         gap: Math.round(edge - d.querySelector(".card").getBoundingClientRect().bottom),
         last_row: Math.round(edge - rows.lastElementChild.getBoundingClientRect().bottom),
         padding: frame.contentWindow.getComputedStyle(main).paddingBottom,
+        bottom: Math.round(frame.contentWindow.innerHeight - d.querySelector(".card").getBoundingClientRect().bottom),
       }
       frame.remove()
     }
@@ -144,25 +146,30 @@ defmodule ShadcnDaisyui.JS.FillDockBrowserTest do
     JSON.decode!(out)
   end
 
-  test "a fill page's card reaches the dock on a phone, its last row clear of it" do
+  test "a fill page's card runs behind the dock on a phone, its last row clear of it" do
     assert %{"errors" => [], "out" => out} = run_in_chrome()
 
-    for page <- ~w(list card_composer), width <- [375, 430] do
-      r = out["#{page} #{width}"]
+    for width <- [375, 430] do
+      r = out["list #{width}"]
       assert r["dock"], inspect(out)
-      # the card's bottom line lies under the dock's top line
-      assert r["gap"] == -1, "#{page} #{width}: #{inspect(r)}"
-      assert r["last_row"] >= -1, "#{page} #{width}: #{inspect(r)}"
+      # behind the dock, to the screen's edge
+      assert r["bottom"] in -1..0, "list #{width}: #{inspect(r)}"
+      assert r["last_row"] >= 8, "list #{width}: #{inspect(r)}"
+
+      # no scroll region of its own: it stops above the dock
+      r = out["card_composer #{width}"]
+      assert r["gap"] in 7..8, "card_composer #{width}: #{inspect(r)}"
+      assert r["last_row"] >= 7, "card_composer #{width}: #{inspect(r)}"
     end
 
     # the room above the dock stays where the page scrolls, or its composer is there
     for page <- ~w(chat scrolls),
         width <- [375, 430],
-        do: assert(out["#{page} #{width}"]["padding"] == "96px", inspect(out))
+        do: assert(out["#{page} #{width}"]["padding"] == "104px", inspect(out))
 
-    # wider screens, with the dock and with the sidebar, are as they were
+    # wider screens: with the dock, and with the sidebar
     for page <- @pages do
-      assert out["#{page} 700"]["padding"] == "96px", inspect(out)
+      assert out["#{page} 700"]["padding"] == "104px", inspect(out)
       refute out["#{page} 1024"]["dock"], inspect(out)
       assert out["#{page} 1024"]["padding"] == "24px", inspect(out)
     end

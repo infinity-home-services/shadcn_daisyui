@@ -728,7 +728,7 @@ defmodule ShadcnDaisyui.Components.Overlay do
   @doc ~S"""
   A command palette (searchable action list in a modal). Needs the
   `ShadcnCommand` hook. Opens with ⌘K (Ctrl+K) unless `shortcut` says
-  otherwise.
+  otherwise. On phones it fills the screen, with Cancel beside the search.
 
       <.command id="commands">
         <:trigger_label>Search commands…</:trigger_label>
@@ -952,6 +952,15 @@ defmodule ShadcnDaisyui.Components.Overlay do
           aria-hidden="true"
         >
         </span>
+        <button
+          type="button"
+          class="btn btn-ghost command-cancel"
+          phx-click={hide_modal(@id)}
+          commandfor={@id}
+          command="close"
+        >
+          Cancel
+        </button>
       </div>
       <ul id={"#{@id}-list"} data-command-list class="max-h-80 overflow-auto p-1">
         <%= for {group, items} <- command_groups(@item) do %>

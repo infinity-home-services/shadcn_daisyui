@@ -271,7 +271,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       html = shell(%{nav: counted_nav(%{"orders" => 3, "billing" => 12})})
 
       assert dock(html) =~
-               ~r{id="bar-menu"[^>]*aria-label="Menu, work waiting"[^>]*>\s*<span class="hero-squares-2x2 size-5" aria-hidden="true"></span>\s*<span class="app-shell-dot" aria-hidden="true"></span>}
+               ~r{id="bar-menu"[^>]*aria-label="Menu, work waiting"[^>]*>\s*<span class="hero-squares-2x2 dock-icon-outline size-5" aria-hidden="true"></span>\s*<span class="hero-squares-2x2-solid dock-icon-solid size-5" aria-hidden="true"></span>\s*<span class="app-shell-dot" aria-hidden="true"></span>}
 
       assert count(dock(html), "app-shell-dot") == 1
       refute dock(shell()) =~ "app-shell-dot"
@@ -322,7 +322,8 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert count(html, ~s(aria-label="Notifications, 3 unread")) == 2
       assert html =~ ~s[data-tip="Notifications (3 unread)"]
 
-      assert count(html, "hero-bell-alert") == 2
+      # the sidebar's, and the dock's outlined and filled ones
+      assert count(html, "hero-bell-alert") == 3
     end
 
     test "99+ above 99, nothing at 0, and a button for phx-click" do
@@ -459,8 +460,11 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert count(html, ~s(aria-label="Appointments")) == 2
       assert count(html, ~s(aria-current="page")) >= 2
       # the current page: the solid icon, on desktop and phones
-      assert count(html, ~s(<span class="hero-calendar-solid size-)) == 2
+      assert count(html, ~s(<span class="hero-calendar-solid size-)) == 1
       refute html =~ ~s(<span class="hero-calendar size-)
+      # the dock has both, and the theme shows the filled one on the current page
+      assert dock(html) =~ ~s(<span class="hero-calendar dock-icon-outline size-5")
+      assert dock(html) =~ ~s(<span class="hero-calendar-solid dock-icon-solid size-5")
       # without notifications the row is search and calendar, icons both
       assert sidebar(html) =~ ~s(<div class="app-shell-search-row" data-icons>)
       refute html =~ "notifications-open"
@@ -766,7 +770,10 @@ defmodule ShadcnDaisyui.Components.ShellTest do
     }
 
     defp dock_ids(html),
-      do: ~r{ id="([\w-]+)"} |> Regex.scan(dock(html), capture: :all_but_first) |> List.flatten()
+      do:
+        ~r{<(?:a|button)[^>]* id="([\w-]+)"}
+        |> Regex.scan(dock(html), capture: :all_but_first)
+        |> List.flatten()
 
     test "the dock holds the actions, then Menu, and no page" do
       html = dock(shell(@actions))

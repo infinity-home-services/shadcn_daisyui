@@ -137,7 +137,7 @@ Decision order:
 | `<.dropdown_menu>` | `<:trigger>` `<:label>` `<:item>` slots, `align="start\|end"`; icon-only ⋯ trigger: `trigger_class="btn btn-ghost btn-square btn-sm" chevron={false} aria-label="More actions"`; opt-in item attrs (items without them render as before): `variant="destructive"`, `confirm="Remove Acme Marketing from Pat?"` (`data-confirm`, name the object), `values={%{user_id: …}}` (one `phx-value-<key>` each, wins over `phx-value-id` for its own keys), `id`, `disabled` (`aria-disabled`, no click, 50%); opt-in menu attr `close_on_select` closes it after a choice; inside a dialog or sheet its content floats in the top layer (not clipped; Esc closes the menu, not the dialog) |
 | `<.sign_in_page>` | the sign-in page (see Sign-in page): `app_name` (req.), `org`, `tagline`, `image` (desktop panel + behind the tablet card), `icon`, `href` (`~p"/auth/entra"`), `configured`, `notice` (`Phoenix.Flash.get(@flash, :sign_in)`), `description`; slots `<:logo>`, `<:panel>`, `<:alert title variant>`, `<:development label id>` (dev and test builds only), `<:footer>` |
 | `<.app_shell>` | a signed-in app's whole shell (see App shell): `nav` groups (an item's `count`: how many wait, a pill at its end), `active`, `search` (a `<.command>` id), `calendar` (`%{navigate: path}`: a Calendar button between search and the bell; with it the row is equal icon buttons), `notifications` (`%{navigate: path, unread: n}`: a bell beside search), `requests` (`%{navigate: path, unread: n}`: a "My requests" footer row above Collapse sidebar), `help` (`%{"phx-click": show_modal("get-help")}`: a Get help button beside that row), `person` (`%{name, email, avatar}`: `avatar` a photo's URL or `nil`, drawn in the account button, the menu's heading and the Menu sheet; initials without it), `environment`, `more`, `wide`/`fill`, `collapse_row={false}` (no "Collapse sidebar" row in the open sidebar; the rail keeps Expand); slots `<:header>` (`<.app_shell_heading icon title subtitle tip chevron as="button">`), `<:phone_header>`, `<:footer_item id icon label navigate\|href\|phx-click position="top\|below_requests">` (`below_requests`: right under My requests, e.g. What's new), `<:account_item id icon navigate\|href method soon divider destructive>` (`<:account_item id="sidebar" sidebar_toggle />`: the collapse/expand toggle in the account menu) |
-| `<.command>` | `id` req. (hook), `label` (accessible name), `placeholder`, `<:trigger_label>`, `<:item id group icon shortcut>` that runs `phx-click`, or goes somewhere: `navigate`/`patch`/`href`, or `form` + `name` + `value` (submits that form); `shortcut="k"` (default, ⌘K toggles it; opening closes other dialogs) or `shortcut={nil}` (none - every palette but the search); `icon="hero-user-plus"` (the search row's heroicon, any `<.icon name>` class written out in full; default `hero-magnifying-glass`, `icon={nil}` none); `<:empty>` (default "No results found."); opt-in item attrs (items without them render as before): `description` (muted second line), `confirm` (`data-confirm`, closes only once accepted), `values={%{id: …}}`, `disabled` |
+| `<.command>` | `id` req. (hook), `label` (accessible name), `placeholder`, `<:trigger_label>`, `<:item id group icon shortcut>` that runs `phx-click`, or goes somewhere: `navigate`/`patch`/`href`, or `form` + `name` + `value` (submits that form); `shortcut="k"` (default, ⌘K toggles it; opening closes other dialogs) or `shortcut={nil}` (none - every palette but the search); `icon="hero-user-plus"` (the search row's heroicon, any `<.icon name>` class written out in full; default `hero-magnifying-glass`, `icon={nil}` none); full screen on phones, with a Cancel button beside the search (built in); `<:empty>` (default "No results found."); opt-in item attrs (items without them render as before): `description` (muted second line), `confirm` (`data-confirm`, closes only once accepted), `values={%{id: …}}`, `disabled` |
 | `<.command on_search>` | search only the server can run (a directory, a remote API, a big table): `on_search="event"` pushes `%{"id" => id, "query" => text}` (trimmed, `search_debounce={250}`), the hook stops filtering; render the results as `<:item>`s and echo the text they answer as `query={@query}` (required; nil before the first search; assign it with the results, so with `start_async` when the answer lands); `<:hint>` before typing, a spinner while pending, `<:empty>` once answered; opening pushes `""` (drop the last results); `phx-target={@myself}` for a LiveComponent (items' `phx-click` go there too). Never hand-roll a search dialog (a `phx-change` input over a result list) |
 | `<.command_menu>` | a searchable dropdown over a long grouped list (shadcn's Popover + Command): `id` (hook), `label` (req., accessible name), `placeholder`, `<:trigger>` (inside its button, `trigger_class`) or `trigger_id` (an element elsewhere, e.g. `<.app_shell_heading as="button">`), `side="bottom\|right"`, `align="start\|end"`, `class` (panel width, `w-72`), `phx-target`; `<:item id group parent icon description keywords current>` that runs `phx-click` (+ `values`), goes somewhere (`navigate`/`patch`/`href`) or submits (`form` + `name` + `value`), opt-in `confirm`, `disabled`; `parent` nests under another row's `id` (up to 4 levels; build the rows in Elixir, child after parent, one `:for` - a slot entry can't sit in a `for` block); typing filters every level (each word starts a word of the row's or its parents' text; parents show muted for context); `<:empty>`; the top layer below its trigger (flips, follows), a bottom drawer below 48rem; search focused on open (not in the drawer), arrows / Page keys / Enter / Esc |
 | `<.tabs>` | `id` req., `<:tab label="..." checked>` slots with panel content |
@@ -258,7 +258,9 @@ menu already has one.
   row (`<:phone_header>` + Get help), a bottom dock of actions (Search,
   Calendar, Chat, Notifications, each when the shell has it, then Menu, the
   same for everyone) and the Menu sheet (every page, the footer items, My requests and the
-  footer items under it, the account). Never put a page in the dock.
+  footer items under it, the account). Never put a page in the dock. The dock is
+  a floating glass bar with a highlight that follows a finger and slides to the
+  button pressed; never restyle it, or put a fill, border or strip behind it.
 - Every LiveView runs `ShadcnDaisyui.NewVersion` on mount: `mix
   shadcn_daisyui.install` (and `mix shadcn_daisyui.upgrade`) put `on_mount
   ShadcnDaisyui.NewVersion` in the app's `live_view` macro, which covers
@@ -286,8 +288,10 @@ menu already has one.
   makes the content fill the window so a table body inside it scrolls instead:
   `<.data_table>` (a list page), or `<.table scroll>` in
   `<div class="card flex min-h-0 flex-1 flex-col overflow-hidden">`. On phones
-  that card runs down to the dock: never add bottom padding or a margin to
-  clear it, and leave nothing after the card (an empty wrapper is a gap; a
+  that card runs behind the dock, and its table ends with room to scroll clear
+  of it. A scroll region of your own in a `fill` page (a calendar's grid) takes
+  the class `dock-scroll` for the same: never add bottom padding or a margin to
+  clear the dock, and leave nothing after the card (an empty wrapper is a gap; a
   LiveComponent that only holds a dialog takes `class="contents"` on its root).
 - A dialog, alert dialog, sheet, drawer or command can sit anywhere in a
   page, a direct child included: the reading width never reaches it, so it
@@ -823,7 +827,9 @@ Full rules (each file: terse `## Rules` + reference tables, `[web]`/`[ios]` tags
 - The root layout's viewport is `width=device-width, initial-scale=1,
   viewport-fit=cover`. Without `viewport-fit=cover` an iPhone reports every safe
   area as 0, and the dock sits under the home indicator. Anything of your own
-  fixed to the bottom adds `env(safe-area-inset-bottom)` to its offset.
+  fixed to the bottom of a shell page sits at `calc(1rem + var(--dock-space))`
+  (the dock and the safe area under it); elsewhere it adds
+  `env(safe-area-inset-bottom)` to its offset.
 - The root layout keeps `phx-track-static` on its own CSS and JS (`<link>` and
   `<script>`; never on a script from another host), production keeps its cache
   manifest (`cache_static_manifest` on the endpoint, from `mix phx.digest`), and
