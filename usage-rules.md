@@ -314,7 +314,11 @@ menu already has one.
 - A Chat beside them is the shell's `chat={%{navigate: ~p"/chat", unread: @unread?}}`
   (or `patch` / `href` / `phx-click`; `label`, `active`): between Calendar and
   Notifications, with a dot while something is unread (`unread` is true or
-  false; counts belong in the chat's own list). Never hand-roll a chat button.
+  false; counts belong in the chat's own list). Where it can't be used
+  (a workspace without it, or not released yet), pass `%{disabled: true, tip:
+  "Coming soon"}`: the button keeps its place, dimmed, and the tip shows on
+  hover, focus and tap; leave `chat` out for no button. Never hand-roll a chat
+  button or its tooltip.
 - Asking for help is the shell's `requests={%{navigate: ~p"/requests",
   unread: @unread_replies}}` (a "My requests" row above "Collapse sidebar",
   its count like the bell's; a row in the More sheet on phones) and

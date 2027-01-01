@@ -127,6 +127,25 @@ if (typeof window !== "undefined" && typeof MutationObserver !== "undefined" && 
 // at --shell-tip-x/y on <html> (the hovered row's right edge and middle),
 // which this sets as the pointer enters a row and as the nav scrolls under it.
 // On <html>, not the row, so a LiveView patch of the row can't drop them.
+//
+// A disabled button in the shell (Chat, where it isn't on) says why in its
+// tooltip: a tap or click opens it (daisyUI's .tooltip-open) for two seconds,
+// since a phone has no hover and iOS Safari doesn't focus a tapped button.
+const TAP_TIP = '.app-shell .tooltip[aria-disabled="true"]'
+const TAP_TIP_MS = 2000
+let tapTip = null
+function openTapTip(item) {
+  closeTapTip()
+  if (!item) return
+  item.classList.add("tooltip-open")
+  tapTip = { item, timer: setTimeout(closeTapTip, TAP_TIP_MS) }
+}
+function closeTapTip() {
+  if (!tapTip) return
+  clearTimeout(tapTip.timer)
+  tapTip.item.classList.remove("tooltip-open")
+  tapTip = null
+}
 const SIDEBAR_KEY = "shadcn:sidebar"
 const NAV_SCROLL_KEY = "shadcn:sidebar-scroll"
 const FIELD = "input, textarea, select, [contenteditable]"
@@ -180,6 +199,7 @@ if (typeof window !== "undefined" && !window.__shadcnShell) {
     root.dataset.sidebar = saved === "collapsed" ? "collapsed" : "open"
   }
   window.addEventListener("shadcn:toggle-sidebar", toggleSidebar)
+  window.addEventListener("click", (e) => openTapTip(e.target instanceof Element && e.target.closest(TAP_TIP)))
   window.addEventListener("pointerover", (e) => {
     const item = e.target instanceof Element && e.target.closest(".app-shell-nav .tooltip")
     if (item) placeRailTip(item)

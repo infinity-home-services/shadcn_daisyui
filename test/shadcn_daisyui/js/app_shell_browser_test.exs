@@ -291,6 +291,44 @@ defmodule ShadcnDaisyui.JS.AppShellBrowserTest do
     assert r["cmdB"] == "open"
   end
 
+  test "a disabled Chat's tooltip opens on a click, for two seconds or until the next one elsewhere" do
+    assigns = %{nav: @nav}
+
+    body =
+      render(~H"""
+      <.app_shell nav={@nav} active="orders" person={%{name: "Pat Lee"}} chat={%{disabled: true, tip: "Coming soon"}}>
+        <p id="page">Page</p>
+      </.app_shell>
+      """)
+
+    r =
+      run_in_chrome(
+        page(body, ~S"""
+        initShadcnDaisyui()
+        const click = (sel) => document.querySelector(sel).dispatchEvent(new MouseEvent("click", { bubbles: true }))
+        const open = () => [...document.querySelectorAll(".tooltip-open")].map((el) => el.id)
+        click("#chat-open-phone > span")
+        out.phone = open()
+        click("#chat-open")
+        out.sidebar = open()
+        click("#page")
+        out.elsewhere = open()
+        click("#chat-open-phone")
+        await wait(2200)
+        out.later = open()
+        // shown in the open sidebar, where the other tooltips stay off
+        out.display = getComputedStyle(document.getElementById("chat-open"), "::before").display
+        window.__result = JSON.stringify(out)
+        """)
+      )
+
+    assert r["phone"] == ["chat-open-phone"]
+    assert r["sidebar"] == ["chat-open"]
+    assert r["elsewhere"] == []
+    assert r["later"] == []
+    refute r["display"] == "none"
+  end
+
   test "an item's count: a pill at the row's end that never truncates, a dot on the icon in the rail" do
     nav = [
       %{
