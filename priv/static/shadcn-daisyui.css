@@ -5350,7 +5350,7 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
 /* ---------------------------------------------------------------------------
    phone="full" - a <.dialog> or <.sheet> that fills a phone's screen. Its box
    runs on behind an open keyboard and its content ends above it
-   (--visual-height and --safe-bottom, set by shadcn-daisyui.js). Only the body
+   (--visual-height, --visual-top and --safe-bottom, set by shadcn-daisyui.js). Only the body
    scrolls, and always by a pixel: with the keyboard open, an iPhone scrolls the
    whole screen away under a body that can't scroll. Unlayered, so a width
    class for wider screens doesn't narrow it here.
@@ -5365,8 +5365,8 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
     max-height: none;
     border-radius: 0;
     box-shadow: none;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: calc(100dvh - var(--visual-height, 100dvh));
+    padding-top: calc(env(safe-area-inset-top) + var(--visual-top, 0px));
+    padding-bottom: max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px)));
     opacity: 1;
     scale: 1;
     translate: 0 100%;
@@ -5394,19 +5394,27 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
     padding: 0.75rem 1rem calc(0.75rem + var(--safe-bottom, env(safe-area-inset-bottom)));
     background-color: var(--popover);
   }
-  dialog.phone-full > .modal-box > .dialog-body:has(.modal-action) { padding-bottom: 0; }
+  dialog.phone-full > .modal-box > .dialog-body:has(.modal-action) {
+    padding-bottom: 0;
+    scroll-padding-bottom: 5rem;   /* a field being typed in clears those buttons */
+  }
   dialog.sheet.phone-full {
     width: 100%;
     max-width: none;
     border-inline: 0;
-    padding-bottom: calc(100dvh - var(--visual-height, 100dvh));
+    padding-top: var(--visual-top, 0px);
+    padding-bottom: max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px)));
   }
   dialog.sheet.phone-full > .sheet-header { padding: calc(1rem + env(safe-area-inset-top)) 1rem 0.75rem; }
   dialog.sheet.phone-full > .sheet-body { padding-inline: 1rem; }
   dialog.sheet.phone-full > .sheet-footer {
     padding: 0.75rem 1rem calc(0.75rem + var(--safe-bottom, env(safe-area-inset-bottom)));
   }
-  dialog.phone-full :is(.dialog-body, .sheet-body) { position: relative; touch-action: pan-y; }
+  dialog.phone-full :is(.dialog-body, .sheet-body) {
+    position: relative;
+    touch-action: pan-y;
+    scroll-padding-block: 2.5rem 1rem;   /* the field being typed in, with its label */
+  }
   dialog.phone-full :is(.dialog-body, .sheet-body)::after {
     content: "";
     position: absolute;

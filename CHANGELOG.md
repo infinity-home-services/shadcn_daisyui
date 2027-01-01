@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.1] - 2027-01-01
+
+A fix for a phone's full-screen dialogs.
+
+### Fixed
+
+- **`phone="full"` on an iPhone**: tapping a low field slid the whole dialog up,
+  its title and close button off the screen. The body now scrolls to the field
+  instead, clear of buttons a form keeps in the body.
+
 ## [0.62.0] - 2027-01-01
 
 Long forms and side panels can fill a phone's screen.
