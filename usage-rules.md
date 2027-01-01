@@ -820,6 +820,10 @@ Full rules (each file: terse `## Rules` + reference tables, `[web]`/`[ios]` tags
   (`"collapsed"` or `"open"`), so the first paint already has the right theme and
   sidebar. `mix shadcn_daisyui.install` / `mix shadcn_daisyui.upgrade` add the
   sidebar line.
+- The root layout's viewport is `width=device-width, initial-scale=1,
+  viewport-fit=cover`. Without `viewport-fit=cover` an iPhone reports every safe
+  area as 0, and the dock sits under the home indicator. Anything of your own
+  fixed to the bottom adds `env(safe-area-inset-bottom)` to its offset.
 - The root layout keeps `phx-track-static` on its own CSS and JS (`<link>` and
   `<script>`; never on a script from another host), production keeps its cache
   manifest (`cache_static_manifest` on the endpoint, from `mix phx.digest`), and
