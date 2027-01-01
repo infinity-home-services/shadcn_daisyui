@@ -952,6 +952,15 @@ defmodule ShadcnDaisyui.Components.Overlay do
           aria-hidden="true"
         >
         </span>
+        <button
+          type="button"
+          class="btn btn-ghost command-cancel"
+          phx-click={hide_modal(@id)}
+          commandfor={@id}
+          command="close"
+        >
+          Cancel
+        </button>
       </div>
       <ul id={"#{@id}-list"} data-command-list class="max-h-80 overflow-auto p-1">
         <%= for {group, items} <- command_groups(@item) do %>

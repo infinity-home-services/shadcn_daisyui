@@ -540,6 +540,12 @@ defmodule ShadcnDaisyui.Components.Shell do
       </div>
 
       <nav id="bottom-bar" aria-label="Main" class="dock app-shell-dock">
+        <span
+          id="bottom-bar-highlight"
+          class="app-shell-dock-highlight"
+          aria-hidden="true"
+          phx-update="ignore"
+        ></span>
         <button
           :if={@search}
           type="button"
