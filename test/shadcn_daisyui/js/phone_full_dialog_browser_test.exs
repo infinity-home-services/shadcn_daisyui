@@ -120,6 +120,11 @@ defmodule ShadcnDaisyui.JS.PhoneFullDialogBrowserTest do
           close: !!close && close.getBoundingClientRect().width > 0 }
         d.documentElement.style.setProperty("--visual-height", "450px")
         r.button_over_keyboard = bottom()
+        // an iPhone that slid the page up 200px: the header and actions follow
+        d.documentElement.style.setProperty("--visual-top", "200px")
+        const title = dialog.querySelector("h3")
+        r.slid = [Math.round(title.getBoundingClientRect().top), bottom()]
+        d.documentElement.style.removeProperty("--visual-top")
         d.documentElement.style.removeProperty("--visual-height")
         dialog.close()
         at[id] = r
@@ -162,6 +167,16 @@ defmodule ShadcnDaisyui.JS.PhoneFullDialogBrowserTest do
       assert r[id]["scrolls"], id
       assert r[id]["button"] in 700..800, "#{id}: #{inspect(r[id])}"
       assert r[id]["button_over_keyboard"] in 380..450, "#{id}: #{inspect(r[id])}"
+    end
+  end
+
+  test "when the page has slid up behind the keyboard, its title and actions are still in view",
+       %{
+         r: %{"375" => r}
+       } do
+    for id <- ~w(full inside sheet-full) do
+      assert [title, button] = r[id]["slid"]
+      assert title in 200..260 and button in 580..650, "#{id}: #{inspect(r[id]["slid"])}"
     end
   end
 

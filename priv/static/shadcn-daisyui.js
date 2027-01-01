@@ -436,26 +436,44 @@ if (typeof window !== "undefined" && !window.__shadcnDock) {
   }
 }
 
-// The height above an open keyboard, for what fills a phone's screen (<.command>,
-// a dialog or sheet with phone="full"): an iPhone's 100dvh doesn't count the
-// keyboard. The field being typed in stays in view as the body gets shorter.
+// The part of the page above an open keyboard, for what fills a phone's screen
+// (<.command>, a dialog or sheet with phone="full"): an iPhone's 100dvh doesn't
+// count the keyboard. --visual-top is how far the iPhone has slid the page up
+// behind it, so the dialog's header and actions stay on screen even then.
 if (typeof window !== "undefined" && window.visualViewport && !window.__shadcnVisualHeight) {
   window.__shadcnVisualHeight = true
   const vv = window.visualViewport
-  const measure = () => {
+  const phoneField = (el) =>
+    window.innerWidth < 640 && el?.matches?.("input, textarea") && el.closest("dialog.phone-full") ? el : null
+  const reveal = (field) => field?.isConnected && field.scrollIntoView({ block: "nearest" })
+  const measure = (e) => {
     const keyboard = vv.scale === 1 && window.innerHeight - vv.height > 120
     const style = document.documentElement.style
     if (keyboard) {
       style.setProperty("--visual-height", vv.height + "px")
+      style.setProperty("--visual-top", Math.max(0, vv.offsetTop) + "px")
       style.setProperty("--safe-bottom", "0px")
-      const field = document.activeElement
-      if (field?.closest?.("dialog.phone-full")) field.scrollIntoView({ block: "nearest" })
+      if (e?.type === "resize") reveal(phoneField(document.activeElement))
     } else {
-      style.removeProperty("--visual-height")
-      style.removeProperty("--safe-bottom")
+      for (const name of ["--visual-height", "--visual-top", "--safe-bottom"]) style.removeProperty(name)
     }
   }
   vv.addEventListener("resize", measure, { passive: true })
+  vv.addEventListener("scroll", measure, { passive: true })
+  // An iPhone slides the whole page up to a low field as it's focused, before
+  // the dialog has made room. For that one frame the field is out of the way, so
+  // there is nothing to slide to; then the dialog's own body scrolls to it.
+  const types = ["button", "checkbox", "color", "file", "hidden", "radio", "range", "reset", "submit"]
+  document.addEventListener("focusin", (e) => {
+    const field = phoneField(e.target)
+    if (!field || types.includes(field.type) || !window.matchMedia("(pointer: coarse)").matches) return
+    const transform = field.style.transform
+    field.style.transform = "translateY(-2000px)"
+    requestAnimationFrame(() => {
+      field.style.transform = transform
+      requestAnimationFrame(() => reveal(field))
+    })
+  }, true)
 }
 
 // Sign-in page (<.sign_in_page>): the development sign-in and its sections are
