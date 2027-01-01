@@ -386,7 +386,7 @@ defmodule ShadcnDaisyui.Components.Navigation do
 
   For a signed-in app use `<.app_shell>` instead
   (`ShadcnDaisyui.Components.Shell.app_shell/1`): the collapsible sidebar,
-  the phone dock and More sheet, search and the account menu, with `#main`
+  the phone dock and Menu sheet, search and the account menu, with `#main`
   as the one scroll region. `sidebar_layout` stays for simple layouts (a docs
   page, an admin tool) that need none of that.
 

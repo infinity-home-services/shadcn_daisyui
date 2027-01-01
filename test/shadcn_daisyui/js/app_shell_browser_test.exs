@@ -415,7 +415,7 @@ defmodule ShadcnDaisyui.JS.AppShellBrowserTest do
     assert r["rail"]["inside"] == true
   end
 
-  test "the account menu's rows are 4px apart, as the sidebar's; the More sheet's sit flush" do
+  test "the account menu's rows are 4px apart, as the sidebar's; the Menu sheet's sit flush" do
     assigns = %{nav: @nav}
 
     body =

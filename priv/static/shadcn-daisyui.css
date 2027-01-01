@@ -3087,7 +3087,7 @@
      (set before first paint by the root layout's script). In the rail
      .app-shell-label parts hide and the daisyUI tooltips (data-tip) show;
      otherwise the tooltips stay off. Phones: a pinned top row, the bottom
-     dock and the More sheet. The page itself never scrolls: #main
+     dock and the Menu sheet. The page itself never scrolls: #main
      (.app-shell-main) is the one scroll region. Layering inside the shell:
      pinned headers z-20, the sidebar and the phone top row z-30, so the
      account menu (in the sidebar) floats over a pinned page header. */
@@ -3180,21 +3180,21 @@
   :is(.app-shell-calendar, .app-shell-chat).btn { position: relative; }
   /* the current page (aria-current): filled and borderless like the selected
      sidebar item, no shadow; hover keeps the fill */
-  :is(.app-shell-calendar, .app-shell-phone-calendar, .app-shell-chat, .app-shell-phone-chat).btn[aria-current="page"],
-  :is(.app-shell-calendar, .app-shell-phone-calendar, .app-shell-chat, .app-shell-phone-chat).btn[aria-current="page"]:hover {
+  :is(.app-shell-calendar, .app-shell-chat).btn[aria-current="page"],
+  :is(.app-shell-calendar, .app-shell-chat).btn[aria-current="page"]:hover {
     background-color: var(--shell-current-button);
     border-color: transparent;
     box-shadow: none;
   }
   /* a disabled Chat keeps its place: only the icon dims, so its tooltip, which
      says why, stays readable; nothing on hover or press */
-  :is(.app-shell-chat, .app-shell-phone-chat).btn[aria-disabled="true"] { cursor: default; box-shadow: none; }
-  :is(.app-shell-chat, .app-shell-phone-chat).btn[aria-disabled="true"]:is(:hover, :active) {
+  .app-shell-chat.btn[aria-disabled="true"] { cursor: default; box-shadow: none; }
+  .app-shell-chat.btn[aria-disabled="true"]:is(:hover, :active) {
     background-color: var(--outline-background);
     color: var(--foreground);
     translate: none;
   }
-  :is(.app-shell-chat, .app-shell-phone-chat).btn[aria-disabled="true"] > span { opacity: 0.4; }
+  .app-shell-chat.btn[aria-disabled="true"] > span { opacity: 0.4; }
   /* its tooltip shows in the open sidebar too, below the button, and on
      keyboard focus (daisyUI's shows on hover; the JS opens it on a tap) */
   :root:not([data-sidebar="collapsed"]) .app-shell-chat[aria-disabled="true"]::before {
@@ -3205,7 +3205,7 @@
     inset: var(--tt-tail) auto auto 50%;
     transform: translateX(-50%) translateY(var(--tt-pos, -0.25rem)) rotate(180deg);
   }
-  :is(.app-shell-chat, .app-shell-phone-chat)[aria-disabled="true"]:is(:focus-visible, .tooltip-open)::before,
+  .app-shell-chat[aria-disabled="true"]:is(:focus-visible, .tooltip-open)::before,
   .app-shell-chat[aria-disabled="true"]:is(:focus-visible, .tooltip-open)::after { opacity: 1; --tt-pos: 0rem; }
   [data-sidebar="collapsed"] .app-shell-search-row[data-icons] > .btn { width: 100%; flex: none; }
   /* the unread count: a pill on the button's top-end corner, ringed in the
@@ -3228,7 +3228,6 @@
     text-align: center;
     pointer-events: none;
   }
-  .app-shell-phone-notifications .app-shell-count { border-color: var(--page-background); }
   /* something unread in Chat: the count's corner and colour, no number */
   .app-shell-unread {
     position: absolute;
@@ -3241,8 +3240,7 @@
     background-color: var(--destructive);
     pointer-events: none;
   }
-  .app-shell-phone-chat .app-shell-unread { border-color: var(--page-background); }
-  /* in a row (the open sidebar's My requests, the More sheet's) the count
+  /* in a row (the open sidebar's My requests, the Menu sheet's) the count
      sits at the row's end: no corner, no ring */
   :root:not([data-sidebar="collapsed"]) .app-shell-requests .app-shell-count,
   .app-shell-sheet-row .app-shell-count {
@@ -3339,6 +3337,23 @@
     --app-shell-dot-ring: var(--color-base-100);
     inset-inline-start: calc(50% + 0.625rem - 0.25rem);
   }
+  /* the dock's unread marks, on the same corner: the bell's count, Chat's dot */
+  .app-shell-dock :is(.app-shell-count, .app-shell-unread) {
+    top: 0.1875rem;
+    inset-inline: calc(50% + 0.625rem - 0.5rem) auto;
+    border-color: var(--color-base-100);
+  }
+  .app-shell-dock .app-shell-unread { top: 0.25rem; }
+  /* a disabled Chat in the dock: dimmed in its place, still takes the tap that
+     shows its tooltip above it (daisyUI's dock gives a disabled item none).
+     The dock draws its current-page bar with ::after, so the tooltip has no tail */
+  .app-shell-dock > [aria-disabled="true"] { pointer-events: auto; cursor: default; color: inherit; }
+  .app-shell-dock > [aria-disabled="true"]:is(:hover, :active) { opacity: 1; }
+  .app-shell-dock > [aria-disabled="true"] > span { opacity: 0.4; }
+  .app-shell-dock > .tooltip::after { display: none; }
+  .app-shell-dock > .tooltip:is(:focus-visible, .tooltip-open)::before { opacity: 1; --tt-pos: 0rem; }
+  /* a tapped button stays :hover on a touch screen: the tip goes with its two seconds */
+  @media (hover: none) { .app-shell-dock > .tooltip:not(:focus-visible, .tooltip-open)::before { opacity: 0; } }
   .app-shell-item:focus-visible,
   .app-shell-account-trigger:focus-visible,
   .app-shell-menu-row:focus-visible,
@@ -3420,7 +3435,7 @@
   .app-shell-menu .app-shell-menu-row { height: 2rem; }
   /* 4px between rows, as in the sidebar (.app-shell-nav ul), the theme row
      included; a separator keeps its own margin, so no gap doubles up there.
-     The More sheet's 44px rows sit flush, as its navigation rows do. */
+     The Menu sheet's 44px rows sit flush, as its navigation rows do. */
   .app-shell-menu .app-shell-menu-row + .app-shell-menu-row { margin-top: 0.25rem; }
   .app-shell-more .app-shell-menu-row { min-height: 2.75rem; }
   :is(a, button).app-shell-menu-row:hover { background-color: var(--accent); color: var(--accent-foreground); }
@@ -3488,33 +3503,18 @@
     padding: 1.5rem 1rem 1rem;
   }
   @media (width >= 48rem) { .app-shell-phone-header { display: none; } }
-  .app-shell-phone-search.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
-  .app-shell-phone-search.btn::after { content: ""; position: absolute; inset: -0.375rem; }   /* 48px hit area */
-  /* the notifications circle: right of search (0.75rem apart, so the two
-     48px hit areas meet without overlapping), or on its own at the end */
-  .app-shell-phone-notifications.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
-  :is(.app-shell-phone-search, .app-shell-phone-calendar, .app-shell-phone-chat).btn + .app-shell-phone-notifications.btn { margin-inline-start: 0.25rem; }
-  .app-shell-phone-notifications.btn::after { content: ""; position: absolute; inset: -0.375rem; }
-  /* the calendar circle: between search and notifications, the same way */
-  .app-shell-phone-calendar.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
-  .app-shell-phone-search.btn + .app-shell-phone-calendar.btn { margin-inline-start: 0.25rem; }
-  .app-shell-phone-calendar.btn::after { content: ""; position: absolute; inset: -0.375rem; }
-  /* the chat circle: between calendar and notifications, the same way */
-  .app-shell-phone-chat.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
-  :is(.app-shell-phone-search, .app-shell-phone-calendar).btn + .app-shell-phone-chat.btn { margin-inline-start: 0.25rem; }
-  .app-shell-phone-chat.btn::after { content: ""; position: absolute; inset: -0.375rem; }
-  /* disabled, that 44px area stays: it takes ::after, so the tooltip has no tail */
-  .app-shell-phone-chat.btn.tooltip::after { width: auto; height: auto; background: none; mask: none; transform: none; opacity: 1; pointer-events: auto; }
-  /* the Get help circle: after search and notifications, the same way */
+  /* a <.command_menu> in the row (a brand and location picker) fills it, its
+     chevron at the end; the Get help circle keeps its size */
+  .app-shell-phone-header > .command-menu > [data-command-menu-trigger] { min-width: 0; flex: 1 1 0%; }
+  .app-shell-phone-header > .command-menu > [data-command-menu-trigger] > :last-child:not(:first-child) { margin-inline-start: auto; }
   .app-shell-phone-help.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
-  :is(.app-shell-phone-search, .app-shell-phone-calendar, .app-shell-phone-chat, .app-shell-phone-notifications).btn + .app-shell-phone-help.btn { margin-inline-start: 0.25rem; }
-  .app-shell-phone-help.btn::after { content: ""; position: absolute; inset: -0.375rem; }
+  .app-shell-phone-help.btn::after { content: ""; position: absolute; inset: -0.375rem; }   /* 48px hit area */
 
-  /* phones: the dock, and the More sheet */
+  /* phones: the dock, and the Menu sheet */
   .app-shell-dock.dock { z-index: 20; border-top: 1px solid var(--border-color); }
   @media (width >= 48rem) { .app-shell-dock.dock { display: none; } }
   .app-shell-handle {
-    flex: none;   /* a More sheet taller than the screen squeezed it to nothing */
+    flex: none;   /* a Menu sheet taller than the screen squeezed it to nothing */
     width: 3rem;
     height: 0.375rem;
     margin: 0 auto 1rem;

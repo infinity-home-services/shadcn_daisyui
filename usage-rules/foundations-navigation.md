@@ -11,11 +11,14 @@ Where navigation lives at each window size class, and how deep structures travel
   - **expanded** → sidebar. [web] `<.app_shell>` (16rem sidebar collapsing to a
     3rem icon rail; it shows from 48rem and the dock below that), or
     `<.sidebar_layout>` for a plain layout. [ios] `NavigationSplitView`.
-- Bottom navigation holds **3-5 destinations**, each with icon + label, always
-  visible. More than 5 → rethink the IA or move items behind a "More"
-  destination; never scroll a tab bar.
-- Primary destinations are never hidden behind a hamburger on compact. A drawer
-  may hold secondary items (settings, account) - not the main sections.
+- Bottom navigation holds **3-5 items**, each with icon + label, always
+  visible; never scroll a tab bar. Two shapes: an app of up to five sections
+  puts the sections there; an app of many pages (`<.app_shell>`) puts the
+  actions everyone uses there (search, calendar, chat, notifications), then a
+  labelled **Menu** that opens every page in a bottom sheet. Never mix pages
+  into the second.
+- Never hide navigation behind an unlabelled hamburger at the top on compact:
+  Menu sits in the bottom bar, in reach of the thumb.
 - One primary navigation surface per screen. Tabs within a page are for peer
   content views, not navigation - and never nest tab bars.
 - In-page rows of link tabs (saved views, filters, settings sections) are
@@ -38,11 +41,11 @@ Where navigation lives at each window size class, and how deep structures travel
 
 | Class | Primary nav | Secondary nav | Detail |
 |---|---|---|---|
-| compact | bottom dock / `TabView`, 3-5 items | drawer for overflow (settings etc.) | push / full-screen |
+| compact | bottom dock / `TabView`, 3-5 items | Menu sheet, or a drawer for settings etc. | push / full-screen |
 | medium | navbar (or carried-over bottom nav) | dropdown menus in navbar | push / dialog |
 | expanded | sidebar 16rem (3rem rail), grouped sections | sidebar groups + collapsible | content pane / dialog |
 
-Web recipes: a signed-in app's sidebar, dock and More sheet are `<.app_shell>`;
+Web recipes: a signed-in app's sidebar, dock and Menu sheet are `<.app_shell>`;
 otherwise bottom dock `<div class="dock">…`, navbar `<div class="navbar">…`,
 a plain sidebar via `<.sidebar_layout>` with `<.sidebar_group>` sections,
 breadcrumbs `<.breadcrumb>` (last item = current page, no link).

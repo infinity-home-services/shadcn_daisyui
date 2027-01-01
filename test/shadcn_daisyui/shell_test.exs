@@ -14,7 +14,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
     html |> String.split(substring) |> length() |> Kernel.-(1)
   end
 
-  # The part of the page between two ids' elements (sidebar, dock, More sheet…).
+  # The part of the page between two ids' elements (sidebar, dock, Menu sheet…).
   defp section(html, from, to) do
     [_, rest] = String.split(html, ~s(id="#{from}"), parts: 2)
     [part | _] = String.split(rest, ~s(id="#{to}"), parts: 2)
@@ -33,7 +33,6 @@ defmodule ShadcnDaisyui.Components.ShellTest do
         %{
           id: "orders",
           label: "Orders",
-          short: "Ord",
           path: "/orders",
           icon: "hero-shopping-cart"
         },
@@ -58,7 +57,6 @@ defmodule ShadcnDaisyui.Components.ShellTest do
     render(~H"""
     <.app_shell
       nav={@nav}
-      bar={assigns[:bar]}
       more={assigns[:more]}
       active={@active}
       search={@search}
@@ -202,7 +200,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ "hero-chevron-up-down"
     end
 
-    test "with an avatar, the account button, the menu and the More sheet show the photo" do
+    test "with an avatar, the account button, the menu and the Menu sheet show the photo" do
       html = shell(%{person: Map.put(@person, :avatar, "/people/me/photo")})
 
       assert count(sidebar(html), ~s(<img src="/people/me/photo" alt="">)) == 2
@@ -269,13 +267,14 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ ~s(aria-label="Quotes, 99+")
     end
 
-    test "phones: a dot in the dock, the pill in the More sheet" do
+    test "phones: a dot on the dock's Menu, the pill in the Menu sheet" do
       html = shell(%{nav: counted_nav(%{"orders" => 3, "billing" => 12})})
 
       assert dock(html) =~
-               ~r{id="bar-orders"[^>]*aria-label="Orders, 3"[^>]*>\s*<span class="hero-shopping-cart size-5" aria-hidden="true"></span>\s*<span class="app-shell-dot" aria-hidden="true"></span>}
+               ~r{id="bar-menu"[^>]*aria-label="Menu, work waiting"[^>]*>\s*<span class="hero-squares-2x2 size-5" aria-hidden="true"></span>\s*<span class="app-shell-dot" aria-hidden="true"></span>}
 
       assert count(dock(html), "app-shell-dot") == 1
+      refute dock(shell()) =~ "app-shell-dot"
 
       assert more(html) =~
                ~r{href="/billing"[^>]*aria-label="Billing, 12"[^>]*>.*<span class="app-shell-grow">Billing</span>\s*<span class="tab-count" aria-hidden="true">\s*12\s*</span>}s
@@ -307,10 +306,8 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       refute html =~ "notifications-badge"
       refute html =~ "hero-bell-alert"
 
-      # phones: a circle beside the search circle
-      phone = section(html, "phone-header", "main")
-      assert phone =~ ~r{id="search-open-phone".*id="notifications-open-phone"}s
-      assert phone =~ "btn btn-outline btn-sm btn-circle app-shell-phone-notifications"
+      # phones: in the dock, after search
+      assert dock(html) =~ ~r{id="search-open-phone".*id="notifications-open-phone"}s
     end
 
     test "unread shows a count on the corner, the alert bell, and says it" do
@@ -380,6 +377,16 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ ~r{<button[^>]*id="chat-open-phone"[^>]*>}
       refute html =~ ~s(/chat")
       refute html =~ ~s(id="chat-dot)
+
+      # in the phone's dock too, under its own name, the tip opening above it
+      [_, dock] =
+        Regex.run(
+          ~r{<nav id="bottom-bar".*?(<button[^>]*id="chat-open-phone".*?</button>)}s,
+          html
+        )
+
+      assert dock =~ "tooltip tooltip-top"
+      assert dock =~ ~r{class="dock-label">\s*Chat\s*<}
     end
 
     test "sits between calendar and the bell, with a dot only while unread" do
@@ -391,7 +398,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ ~s(id="chat-dot-phone")
       assert count(html, ~s(aria-label="Chat, unread")) == 2
 
-      assert section(html, "phone-header", "main") =~
+      assert dock(html) =~
                ~r{id="calendar-open-phone".*id="chat-open-phone".*id="notifications-open-phone"}s
 
       quiet = shell(Map.put(extra, :chat, %{navigate: "/chat", unread: false, active: true}))
@@ -433,13 +440,9 @@ defmodule ShadcnDaisyui.Components.ShellTest do
 
       assert side =~ ~s(<span class="hero-calendar size-4 shrink-0" aria-hidden="true">)
 
-      # phones: a circle between search and notifications
-      phone = section(html, "phone-header", "main")
-
-      assert phone =~
+      # phones: in the dock, between search and notifications
+      assert dock(html) =~
                ~r{id="search-open-phone".*id="calendar-open-phone".*id="notifications-open-phone"}s
-
-      assert phone =~ "btn btn-outline btn-sm btn-circle app-shell-phone-calendar"
     end
 
     test "a label, active, and a button for phx-click" do
@@ -456,8 +459,8 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert count(html, ~s(aria-label="Appointments")) == 2
       assert count(html, ~s(aria-current="page")) >= 2
       # the current page: the solid icon, on desktop and phones
-      assert count(html, ~s(<span class="hero-calendar-solid size-4)) == 2
-      refute html =~ ~s(<span class="hero-calendar size-4)
+      assert count(html, ~s(<span class="hero-calendar-solid size-)) == 2
+      refute html =~ ~s(<span class="hero-calendar size-)
       # without notifications the row is search and calendar, icons both
       assert sidebar(html) =~ ~s(<div class="app-shell-search-row" data-icons>)
       refute html =~ "notifications-open"
@@ -517,7 +520,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ "#help-dialog"
     end
 
-    test "phones: Get help is a circle after search and the bell, My requests a More row" do
+    test "phones: Get help is a circle in the top row, My requests a Menu row" do
       html =
         shell(%{
           notifications: %{navigate: "/n"},
@@ -525,10 +528,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
           help: %{"phx-click": JS.dispatch("x")}
         })
 
-      phone = section(html, "phone-header", "main")
-
-      assert phone =~
-               ~r{id="search-open-phone".*id="notifications-open-phone".*id="help-open-phone"}s
+      phone = section(html, "phone-header", "page-content")
 
       assert phone =~
                ~r{<button type="button" id="help-open-phone" class="btn btn-outline btn-sm btn-circle app-shell-phone-help"[^>]*aria-label="Get help"}
@@ -636,7 +636,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
 
       assert count(side, ~s(id="whats-new-open")) == 1
 
-      # the More sheet follows: top items, My requests, then the item under it
+      # the Menu sheet follows: top items, My requests, then the item under it
       assert more(html) =~
                ~r{id="docs-phone".*id="status-phone".*id="requests-open-phone".*id="whats-new-open-phone" class="app-shell-sheet-row".*id="account-phone"}s
     end
@@ -668,7 +668,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
   end
 
   describe "app_shell/1 footer and account items" do
-    test "footer items render in the sidebar and in the More sheet" do
+    test "footer items render in the sidebar and in the Menu sheet" do
       html = shell()
 
       assert sidebar(html) =~
@@ -684,7 +684,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert count(html, "#whats-new") == 2
     end
 
-    test "account items render in the menu and the More sheet, theme row after the first section" do
+    test "account items render in the menu and the Menu sheet, theme row after the first section" do
       html = shell()
       menu = section(html, "user-menu", "main")
       sheet = more(html)
@@ -758,28 +758,59 @@ defmodule ShadcnDaisyui.Components.ShellTest do
   end
 
   describe "app_shell/1 phones" do
-    test "the dock shows the first four items of more, then More" do
-      html = dock(shell())
+    @actions %{
+      calendar: %{navigate: "/calendar"},
+      chat: %{navigate: "/chat", unread: true},
+      notifications: %{navigate: "/n", unread: 3},
+      help: %{"phx-click": JS.dispatch("x")}
+    }
 
-      assert Regex.scan(~r{id="bar-([\w-]+)"}, html, capture: :all_but_first) ==
-               [["home"], ["orders"], ["customers"], ["quotes"], ["more"]]
+    defp dock_ids(html),
+      do: ~r{ id="([\w-]+)"} |> Regex.scan(dock(html), capture: :all_but_first) |> List.flatten()
 
-      # the short label when there is one
-      assert html =~ ~s(<span class="dock-label">Ord</span>)
-      assert html =~ ~s(<span class="dock-label">Customers</span>)
-      assert html =~ ~r{id="bar-orders" class="dock-active" aria-current="page"}
-      assert html =~ ~r{<button type="button" id="bar-more" aria-haspopup="dialog"}
+    test "the dock holds the actions, then Menu, and no page" do
+      html = dock(shell(@actions))
+
+      assert Regex.scan(~r{<span class="dock-label">([^<]+)</span>}, html,
+               capture: :all_but_first
+             ) == [["Search"], ["Calendar"], ["Chat"], ["Notifications"], ["Menu"]]
+
+      assert html =~ ~r{<button type="button" id="bar-menu" [^>]*aria-haspopup="dialog"}
       assert html =~ "&quot;to&quot;:&quot;#more-nav&quot;"
+      assert html =~ "&quot;to&quot;:&quot;#search&quot;"
+      refute html =~ "/orders"
     end
 
-    test "bar and more can be given, and the dock never holds more than four" do
+    test "an action the shell doesn't have leaves the dock, and the rest keep their order" do
+      assert dock_ids(shell()) == ~w(search-open-phone bar-menu)
+
+      assert dock_ids(shell(%{search: nil, notifications: %{navigate: "/n"}})) ==
+               ~w(notifications-open-phone bar-menu)
+    end
+
+    test "the dock lights the current action, or Menu on a page the Menu holds" do
+      lit = ~r{id="([\w-]+)"[^>]*class="dock-active"}
+
+      assert Regex.scan(lit, dock(shell(@actions)), capture: :all_but_first) == [["bar-menu"]]
+
+      on_calendar =
+        shell(
+          %{@actions | calendar: %{navigate: "/calendar", active: true}}
+          |> Map.put(:active, "cal")
+        )
+
+      assert Regex.scan(lit, dock(on_calendar), capture: :all_but_first) == [
+               ["calendar-open-phone"]
+             ]
+
+      on_requests = shell(%{active: "x", requests: %{navigate: "/r", active: true}})
+      assert Regex.scan(lit, dock(on_requests), capture: :all_but_first) == [["bar-menu"]]
+      assert Regex.scan(lit, dock(shell(%{active: nil})), capture: :all_but_first) == []
+    end
+
+    test "more can be given" do
       more = [%{label: "Phone", items: Enum.flat_map(@nav, & &1.items) |> Enum.drop(1)}]
-      bar = Enum.flat_map(@nav, & &1.items)
-
-      html = shell(%{more: more, bar: bar})
-
-      assert Regex.scan(~r{id="bar-([\w-]+)"}, dock(html), capture: :all_but_first) ==
-               [["home"], ["orders"], ["customers"], ["quotes"], ["more"]]
+      html = shell(%{more: more})
 
       sheet = more(html)
       assert sheet =~ ~s(<div class="app-shell-more-label">Phone</div>)
@@ -789,19 +820,21 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert sidebar(html) =~ ~s(id="nav-home")
     end
 
-    test "the More sheet lists the groups, the footer items and the account" do
+    test "the Menu sheet lists the groups, the footer items and the account" do
       html = more(shell())
 
-      assert html =~ ~s(class="drawer-bottom app-shell-more" aria-label="More")
+      assert html =~ ~s(class="drawer-bottom app-shell-more" aria-label="Menu")
       assert html =~ ~s(<div class="app-shell-more-label">Sales</div>)
       assert count(html, ~s(class="app-shell-sheet-row")) == 6 + 2
       assert html =~ ~r{href="/orders"[^>]*class="app-shell-sheet-row" aria-current="page"}
       assert html =~ "Pat Lee"
     end
 
-    test "the phone header holds the slot, then search" do
-      html = section(shell(), "phone-header", "search-open-phone")
-      assert html =~ ~s(<span id="phone-title">Acme</span>)
+    test "the phone header holds the slot, then Get help, and no other button" do
+      html = section(shell(@actions), "phone-header", "page-content")
+      assert html =~ ~r{<span id="phone-title">Acme</span>.*id="help-open-phone"}s
+      assert count(html, "<button") == 1
+      refute html =~ "calendar-open-phone"
     end
   end
 
@@ -904,7 +937,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert count(menu, ~s(class="app-shell-sep")) == 3
     end
 
-    test "the More sheet leaves the sidebar toggle out and keeps its divider" do
+    test "the Menu sheet leaves the sidebar toggle out and keeps its divider" do
       sheet = more(menu_shell(false))
 
       refute sheet =~ "account-phone-sidebar"
