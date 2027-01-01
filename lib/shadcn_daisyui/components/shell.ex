@@ -115,7 +115,10 @@ defmodule ShadcnDaisyui.Components.Shell do
   everyone. Menu opens the sheet: the `more` groups, the `:footer_item`s, the
   `requests` row, the `below_requests` footer items, then the account section.
   It's lit on a page the sheet holds, and shows a dot while an item's `count`
-  is above 0. The `:phone_header` gives way to the help circle: put `min-w-0`
+  is above 0. The dock floats above the home indicator on glass: what scrolls
+  behind it shows through, blurred, and it's solid for people who ask for more
+  contrast. Its highlight lifts under a finger, follows it along the dock and
+  slides to the button it lets go on (`shadcn-daisyui.js`). The `:phone_header` gives way to the help circle: put `min-w-0`
   and `truncate` on its text so it shortens.
 
   **Notifications** (opt-in): `notifications={%{navigate: ~p"/notifications",
@@ -181,7 +184,9 @@ defmodule ShadcnDaisyui.Components.Shell do
   content to a reading width (48rem) and the page header still spans the
   page; `wide` uses the full width (tables), `fill` makes the content fill the
   window so a table body inside it scrolls instead (on phones its card runs
-  down to the dock). Dialogs (dialog, alert
+  behind the dock, and a `<.data_table>`, a `<.table scroll>` or a scroll
+  region of your own with the class `dock-scroll` ends with room to scroll
+  clear of it). Dialogs (dialog, alert
   dialog, sheet, drawer, command) can sit anywhere in the page: the reading
   width never reaches them, so they open over the whole window.
 
@@ -540,6 +545,12 @@ defmodule ShadcnDaisyui.Components.Shell do
       </div>
 
       <nav id="bottom-bar" aria-label="Main" class="dock app-shell-dock">
+        <span
+          id="bottom-bar-highlight"
+          class="app-shell-dock-highlight"
+          aria-hidden="true"
+          phx-update="ignore"
+        ></span>
         <button
           :if={@search}
           type="button"
@@ -547,7 +558,7 @@ defmodule ShadcnDaisyui.Components.Shell do
           aria-haspopup="dialog"
           phx-click={JS.dispatch("shadcn:show-dialog", to: "##{@search}")}
         >
-          <span class="hero-magnifying-glass size-5" aria-hidden="true"></span>
+          <.dock_icon name="hero-magnifying-glass" solid="hero-magnifying-glass-solid" />
           <span class="dock-label">Search</span>
         </button>
         <.shell_action
@@ -558,7 +569,7 @@ defmodule ShadcnDaisyui.Components.Shell do
           aria-current={@calendar.active && "page"}
           class={@calendar.active && "dock-active"}
         >
-          <span class={[calendar_icon(@calendar), "size-5"]} aria-hidden="true"></span>
+          <.dock_icon name="hero-calendar" solid="hero-calendar-solid" />
           <span class="dock-label">{@calendar.label}</span>
         </.shell_action>
         <.shell_action
@@ -571,7 +582,10 @@ defmodule ShadcnDaisyui.Components.Shell do
           aria-disabled={@chat.disabled && "true"}
           class={[@chat.active && "dock-active", @chat.disabled && "tooltip tooltip-top"]}
         >
-          <span class={[chat_icon(@chat), "size-5"]} aria-hidden="true"></span>
+          <.dock_icon
+            name="hero-chat-bubble-left-right"
+            solid="hero-chat-bubble-left-right-solid"
+          />
           <span
             :if={@chat.unread}
             id="chat-dot-phone"
@@ -586,7 +600,7 @@ defmodule ShadcnDaisyui.Components.Shell do
           id="notifications-open-phone"
           aria-label={@bell.aria}
         >
-          <span class={[@bell.icon, "size-5"]} aria-hidden="true"></span>
+          <.dock_icon name={@bell.icon} solid={@bell.solid_icon} />
           <span
             :if={@bell.count}
             id="notifications-badge-phone"
@@ -605,7 +619,7 @@ defmodule ShadcnDaisyui.Components.Shell do
           class={@menu.active && "dock-active"}
           phx-click={JS.dispatch("shadcn:show-dialog", to: "#more-nav")}
         >
-          <span class="hero-squares-2x2 size-5" aria-hidden="true"></span>
+          <.dock_icon name="hero-squares-2x2" solid="hero-squares-2x2-solid" />
           <span :if={@menu.waiting} class="app-shell-dot" aria-hidden="true"></span>
           <span class="dock-label">Menu</span>
         </button>
@@ -672,6 +686,18 @@ defmodule ShadcnDaisyui.Components.Shell do
         </div>
       </dialog>
     </div>
+    """
+  end
+
+  attr(:name, :string, required: true)
+  attr(:solid, :string, required: true)
+
+  # A dock button's icon, outlined and filled: the theme shows the filled one on
+  # the button the highlight is over.
+  defp dock_icon(assigns) do
+    ~H"""
+    <span class={[@name, "dock-icon-outline size-5"]} aria-hidden="true"></span>
+    <span class={[@solid, "dock-icon-solid size-5"]} aria-hidden="true"></span>
     """
   end
 
@@ -843,7 +869,13 @@ defmodule ShadcnDaisyui.Components.Shell do
 
   defp notifications(%{} = n) do
     counted = counted(n, "Notifications")
-    Map.put(counted, :icon, if(counted.count, do: "hero-bell-alert", else: "hero-bell"))
+
+    {icon, solid} =
+      if counted.count,
+        do: {"hero-bell-alert", "hero-bell-alert-solid"},
+        else: {"hero-bell", "hero-bell-solid"}
+
+    Map.merge(counted, %{icon: icon, solid_icon: solid})
   end
 
   # The Calendar button's parts.
