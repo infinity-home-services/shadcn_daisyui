@@ -6,6 +6,12 @@
   wide={@preview.kind == :table}
   fill={@preview.kind == :table}
   search="search"
+  home={
+    %{
+      navigate: ShadcnDaisyuiDemoWeb.ShellPreview.path("home"),
+      active: @preview.active == "home"
+    }
+  }
   calendar={%{"phx-click": show_modal("calendar")}}
   chat={%{"phx-click": show_modal("notifications"), unread: true}}
   notifications={%{"phx-click": show_modal("notifications"), unread: 3}}
@@ -25,8 +31,7 @@
     />
   </:header>
   <:phone_header>
-    <span class="app-shell-tile"><.icon name="hero-cube" class="size-4" /></span>
-    <span class="min-w-0 truncate text-sm font-semibold">Acme Operations</span>
+    <.app_shell_phone_title icon="hero-cube" title="Acme" subtitle="Operations" />
   </:phone_header>
   <:footer_item
     id="whats-new-open"

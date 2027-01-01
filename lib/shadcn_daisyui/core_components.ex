@@ -441,6 +441,9 @@ defmodule ShadcnDaisyui.CoreComponents do
       keeps its size while the page scrolls. Keep the actions short there:
       one or two `size="sm"` buttons and a ⋯ menu.
     * `below` - what pins with the header (an edit form's section select).
+    * on phones a header with neither `actions` nor `below` scrolls away with
+      the page; `pinned` decides it yourself (a `below` that's only a line of
+      text: `pinned={false}`).
 
   The crumbs usually come from your navigation; keep a thin wrapper in your
   app's `CoreComponents` that computes them and calls this one:
@@ -460,6 +463,12 @@ defmodule ShadcnDaisyui.CoreComponents do
   attr(:esc_back, :boolean,
     default: true,
     doc: "Esc goes back; off where it would drop what's being typed"
+  )
+
+  attr(:pinned, :boolean,
+    default: nil,
+    doc:
+      "phones: whether it stays under the top row while the page scrolls; by default only with `actions` or `below`"
   )
 
   slot(:inner_block, required: true)
@@ -482,11 +491,16 @@ defmodule ShadcnDaisyui.CoreComponents do
       assign(assigns,
         crumbs: Enum.with_index(crumbs),
         back_index: back && elem(back, 1),
-        last_index: last
+        last_index: last,
+        pinned:
+          if(is_nil(assigns[:pinned]),
+            do: assigns.actions != [] or assigns.below != [],
+            else: assigns.pinned
+          )
       )
 
     ~H"""
-    <.sticky_top id={@id}>
+    <.sticky_top id={@id} class={!@pinned && "sticky-top-loose"}>
       <div class="page-header">
         <nav
           :if={@crumbs != []}

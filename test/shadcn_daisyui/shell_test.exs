@@ -22,6 +22,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
   end
 
   defp sidebar(html), do: section(html, "sidebar", "main")
+  defp top_row(html), do: section(html, "phone-header", "page-content")
   defp dock(html), do: section(html, "bottom-bar", "more-nav")
   defp more(html), do: html |> String.split(~s(id="more-nav"), parts: 2) |> List.last()
 
@@ -58,6 +59,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
     <.app_shell
       nav={@nav}
       more={assigns[:more]}
+      home={assigns[:home]}
       active={@active}
       search={@search}
       calendar={assigns[:calendar]}
@@ -306,8 +308,8 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       refute html =~ "notifications-badge"
       refute html =~ "hero-bell-alert"
 
-      # phones: in the dock, after search
-      assert dock(html) =~ ~r{id="search-open-phone".*id="notifications-open-phone"}s
+      # phones: in the top row, after search
+      assert top_row(html) =~ ~r{id="search-open-phone".*id="notifications-open-phone"}s
     end
 
     test "unread shows a count on the corner, the alert bell, and says it" do
@@ -322,8 +324,8 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert count(html, ~s(aria-label="Notifications, 3 unread")) == 2
       assert html =~ ~s[data-tip="Notifications (3 unread)"]
 
-      # the sidebar's, and the dock's outlined and filled ones
-      assert count(html, "hero-bell-alert") == 3
+      # the sidebar's and the phone's
+      assert count(html, "hero-bell-alert") == 2
     end
 
     test "99+ above 99, nothing at 0, and a button for phx-click" do
@@ -399,8 +401,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ ~s(id="chat-dot-phone")
       assert count(html, ~s(aria-label="Chat, unread")) == 2
 
-      assert dock(html) =~
-               ~r{id="calendar-open-phone".*id="chat-open-phone".*id="notifications-open-phone"}s
+      assert dock(html) =~ ~r{id="calendar-open-phone".*id="chat-open-phone"}s
 
       quiet = shell(Map.put(extra, :chat, %{navigate: "/chat", unread: false, active: true}))
       refute quiet =~ "chat-dot"
@@ -441,9 +442,9 @@ defmodule ShadcnDaisyui.Components.ShellTest do
 
       assert side =~ ~s(<span class="hero-calendar size-4 shrink-0" aria-hidden="true">)
 
-      # phones: in the dock, between search and notifications
-      assert dock(html) =~
-               ~r{id="search-open-phone".*id="calendar-open-phone".*id="notifications-open-phone"}s
+      # phones: a page, so in the dock
+      assert dock(html) =~ ~s(id="calendar-open-phone")
+      refute top_row(html) =~ "calendar-open-phone"
     end
 
     test "a label, active, and a button for phx-click" do
@@ -524,7 +525,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ "#help-dialog"
     end
 
-    test "phones: Get help is a circle in the top row, My requests a Menu row" do
+    test "phones: Get help ends the top row, My requests a Menu row" do
       html =
         shell(%{
           notifications: %{navigate: "/n"},
@@ -535,7 +536,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       phone = section(html, "phone-header", "page-content")
 
       assert phone =~
-               ~r{<button type="button" id="help-open-phone" class="btn btn-outline btn-sm btn-circle app-shell-phone-help"[^>]*aria-label="Get help"}
+               ~r{id="notifications-open-phone".*<button type="button" id="help-open-phone"[^>]*aria-label="Get help"}s
 
       sheet = more(html)
 
@@ -763,6 +764,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
 
   describe "app_shell/1 phones" do
     @actions %{
+      home: %{navigate: "/"},
       calendar: %{navigate: "/calendar"},
       chat: %{navigate: "/chat", unread: true},
       notifications: %{navigate: "/n", unread: 3},
@@ -775,44 +777,79 @@ defmodule ShadcnDaisyui.Components.ShellTest do
         |> Regex.scan(dock(html), capture: :all_but_first)
         |> List.flatten()
 
-    test "the dock holds the actions, then Menu, and no page" do
-      html = dock(shell(@actions))
+    defp labels(html),
+      do:
+        ~r{<span class="dock-label">([^<]+)</span>}
+        |> Regex.scan(dock(html), capture: :all_but_first)
+        |> List.flatten()
 
-      assert Regex.scan(~r{<span class="dock-label">([^<]+)</span>}, html,
-               capture: :all_but_first
-             ) == [["Search"], ["Calendar"], ["Chat"], ["Notifications"], ["Menu"]]
+    test "the dock holds Home, Calendar and Chat, then the page shown; Menu is apart" do
+      html = shell(@actions)
+      assert labels(html) == ["Home", "Calendar", "Chat", "Orders", "Menu"]
 
-      assert html =~ ~r{<button type="button" id="bar-menu" [^>]*aria-haspopup="dialog"}
-      assert html =~ "&quot;to&quot;:&quot;#more-nav&quot;"
-      assert html =~ "&quot;to&quot;:&quot;#search&quot;"
-      refute html =~ "/orders"
+      # Menu comes after the dock closes, and opens the sheet
+      assert dock(html) =~ ~r{id="page-open-phone".*</a>\s*</div>\s*<button[^>]*id="bar-menu"}s
+      assert dock(html) =~ ~r{<button type="button" id="bar-menu" [^>]*aria-haspopup="dialog"}
+      assert dock(html) =~ "&quot;to&quot;:&quot;#more-nav&quot;"
+
+      # search and the bell aren't pages
+      refute dock(html) =~ "search-open"
+      refute dock(html) =~ "notifications-open"
     end
 
-    test "an action the shell doesn't have leaves the dock, and the rest keep their order" do
-      assert dock_ids(shell()) == ~w(search-open-phone bar-menu)
+    test "the page shown takes its short name and filled icon, and keeps its full name" do
+      nav = [
+        %{
+          label: nil,
+          items: [
+            %{
+              id: "results",
+              label: "Appointment results",
+              short: "Results",
+              path: "/results",
+              icon: "hero-check-badge",
+              solid_icon: "hero-check-badge-solid"
+            }
+          ]
+        }
+      ]
 
-      assert dock_ids(shell(%{search: nil, notifications: %{navigate: "/n"}})) ==
-               ~w(notifications-open-phone bar-menu)
+      html = shell(Map.merge(@actions, %{nav: nav, active: "results"}))
+      assert List.delete(labels(html), "Menu") == ["Home", "Calendar", "Chat", "Results"]
+      assert dock(html) =~ ~r{href="/results"[^>]*id="page-open-phone"}
+      assert dock(html) =~ ~s(aria-label="Appointment results")
+      assert dock(html) =~ "hero-check-badge-solid"
     end
 
-    test "the dock lights the current action, or Menu on a page the Menu holds" do
-      lit = ~r{id="([\w-]+)"[^>]*class="dock-active"}
+    test "one page is lit: its own button, or the one that slid in" do
+      lit = fn html ->
+        ~r{id="([\w-]+)"[^>]*class="[^"]*dock-active}
+        |> Regex.scan(dock(html), capture: :all_but_first)
+        |> List.flatten()
+      end
 
-      assert Regex.scan(lit, dock(shell(@actions)), capture: :all_but_first) == [["bar-menu"]]
+      assert lit.(shell(@actions)) == ["page-open-phone"]
 
-      on_calendar =
-        shell(
-          %{@actions | calendar: %{navigate: "/calendar", active: true}}
-          |> Map.put(:active, "cal")
-        )
+      for {key, id} <- [home: "home-open-phone", calendar: "calendar-open-phone"] do
+        html =
+          shell(
+            %{@actions | key => Map.put(@actions[key], :active, true)}
+            |> Map.put(:active, "x")
+          )
 
-      assert Regex.scan(lit, dock(on_calendar), capture: :all_but_first) == [
-               ["calendar-open-phone"]
-             ]
+        assert lit.(html) == [id]
+        refute html =~ "page-open-phone"
+      end
 
       on_requests = shell(%{active: "x", requests: %{navigate: "/r", active: true}})
-      assert Regex.scan(lit, dock(on_requests), capture: :all_but_first) == [["bar-menu"]]
-      assert Regex.scan(lit, dock(shell(%{active: nil})), capture: :all_but_first) == []
+      assert lit.(on_requests) == ["page-open-phone"]
+      assert labels(on_requests) == ["My requests", "Menu"]
+      refute shell(%{active: nil}) =~ "page-open-phone"
+    end
+
+    test "with no page to hold there's no dock, just Menu" do
+      assert dock_ids(shell(%{active: nil})) == ["bar-menu"]
+      refute shell(%{active: nil}) =~ "app-shell-dock "
     end
 
     test "more can be given" do
@@ -837,11 +874,32 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       assert html =~ "Pat Lee"
     end
 
-    test "the phone header holds the slot, then Get help, and no other button" do
-      html = section(shell(@actions), "phone-header", "page-content")
-      assert html =~ ~r{<span id="phone-title">Acme</span>.*id="help-open-phone"}s
-      assert count(html, "<button") == 1
+    test "the top row holds the slot, then Search, Notifications and Get help in one group" do
+      html = top_row(shell(@actions))
+
+      assert html =~
+               ~r{<span id="phone-title">Acme</span>.*app-shell-phone-actions.*id="search-open-phone".*id="notifications-open-phone".*id="help-open-phone"}s
+
+      assert html =~ "&quot;to&quot;:&quot;#search&quot;"
       refute html =~ "calendar-open-phone"
+      refute top_row(shell(%{search: nil})) =~ "app-shell-phone-actions"
+    end
+
+    test "app_shell_phone_title/1: two lines, a chevron when it opens something" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.app_shell_phone_title id="t" icon="hero-cube" title="Acme" subtitle="North" chevron />
+        """)
+
+      assert html =~ ~r{<span class="app-shell-phone-title" id="t">}
+      assert html =~ ~r{<span>Acme</span>\s*<span>North</span>}
+      assert html =~ "hero-chevron-down"
+
+      refute render(~H"""
+             <.app_shell_phone_title icon="hero-cube" title="Acme" />
+             """) =~ "hero-chevron-down"
     end
   end
 

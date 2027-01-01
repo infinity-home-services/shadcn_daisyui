@@ -8,6 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.63.0] - 2027-01-01
+
+On phones `<.app_shell>`'s dock holds only pages, and the top row floats on
+glass. Nothing changes from 48rem up.
+
+### Added
+- `home` on `<.app_shell>`: a Home button that starts the dock. Pass it, or the
+  dock starts at Calendar.
+- The page shown slides into the dock when it isn't Home, Calendar or Chat,
+  under its nav item's `short` name and with its `solid_icon`, both optional.
+- `<.app_shell_phone_title>`: an icon, a name and a line under it for
+  `<:phone_header>`, alone or in a `<.command_menu>`'s trigger.
+
+### Changed
+- **Breaking (phones):** Search and Notifications moved from the dock to the top
+  row, in one glass group with Get help. Their ids are the same.
+- **Breaking (phones):** Menu is a round button apart from the dock.
+- A `<.command_menu>` in `<:phone_header>` is glass and 44px tall: drop border,
+  fill and height classes of your own from its trigger.
+- On phones a `<.page_header>` with no actions and no `<:below>` scrolls away
+  with the page; one with either stays pinned,
+  unless it says otherwise with the new `pinned`.
+
 ## [0.62.1] - 2027-01-01
 
 A fix for a phone's full-screen dialogs.

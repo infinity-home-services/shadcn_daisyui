@@ -41,7 +41,7 @@ defmodule ShadcnDaisyui.JS.FillDockBrowserTest do
   # the bits of Tailwind and daisyUI the layout depends on
   @base """
   *, ::before, ::after { box-sizing: border-box; } body { margin: 0; } p { margin: 0; }
-  .dock { position: fixed; }
+  .dock { display: flex; }
   .fills { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; overflow: hidden; }
   .rows { flex: 1 1 0%; min-height: 0; overflow-y: auto; }
   .row { height: 48px; }
