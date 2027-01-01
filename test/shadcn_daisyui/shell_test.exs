@@ -271,7 +271,7 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       html = shell(%{nav: counted_nav(%{"orders" => 3, "billing" => 12})})
 
       assert dock(html) =~
-               ~r{id="bar-menu"[^>]*aria-label="Menu, work waiting"[^>]*>\s*<span class="hero-squares-2x2 dock-icon-outline size-5" aria-hidden="true"></span>\s*<span class="hero-squares-2x2-solid dock-icon-solid size-5" aria-hidden="true"></span>\s*<span class="app-shell-dot" aria-hidden="true"></span>}
+               ~r{id="bar-menu"[^>]*aria-label="Menu, work waiting"[^>]*>\s*<span class="dock-icon" aria-hidden="true">\s*<span class="hero-squares-2x2 dock-icon-outline size-5"></span>\s*<span class="hero-squares-2x2-solid dock-icon-solid size-5"></span>\s*</span>\s*<span class="app-shell-dot" aria-hidden="true"></span>}
 
       assert count(dock(html), "app-shell-dot") == 1
       refute dock(shell()) =~ "app-shell-dot"

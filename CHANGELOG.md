@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.1] - 2027-01-01
+
+Fixes to the phone's dock and full-screen command palette.
+
+### Fixed
+
+- **`<.command>` on an iPhone**: with few results and the keyboard open, a swipe
+  on them scrolled the search and Cancel off the screen.
+- **The dock's highlight** no longer fades out and back when a page lands, and a
+  button's filled icon isn't blank for a frame the first time.
+
 ## [0.61.0] - 2027-01-01
 
 On phones, the dock is a floating glass bar whose highlight moves as a native

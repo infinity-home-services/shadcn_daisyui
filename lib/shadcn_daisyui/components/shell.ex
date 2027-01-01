@@ -696,8 +696,10 @@ defmodule ShadcnDaisyui.Components.Shell do
   # the button the highlight is over.
   defp dock_icon(assigns) do
     ~H"""
-    <span class={[@name, "dock-icon-outline size-5"]} aria-hidden="true"></span>
-    <span class={[@solid, "dock-icon-solid size-5"]} aria-hidden="true"></span>
+    <span class="dock-icon" aria-hidden="true">
+      <span class={[@name, "dock-icon-outline size-5"]}></span>
+      <span class={[@solid, "dock-icon-solid size-5"]}></span>
+    </span>
     """
   end
 
