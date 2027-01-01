@@ -229,6 +229,28 @@ if (typeof window !== "undefined" && !window.__shadcnShell) {
   }
 }
 
+// A phone on its side, with viewport-fit=cover: Safari runs the page behind the
+// camera's cutout and says how much to leave. Chrome on an iPhone keeps the page
+// clear of it and still says so, and leaving it again makes a wide empty strip.
+// So when the page is already short of the screen's long side by that much,
+// <html> gets data-page-inset, and --safe-left and --safe-right are 0.
+if (typeof window !== "undefined" && /iPhone/.test(navigator.userAgent) && !window.__shadcnPageInset) {
+  window.__shadcnPageInset = true
+  const inset = () => {
+    const root = document.documentElement
+    root.removeAttribute("data-page-inset")
+    const style = getComputedStyle(root)
+    const px = (side) => parseFloat(style.getPropertyValue("--safe-" + side)) || 0
+    const cut = Math.max(px("left"), px("right"))
+    const wide = Math.max(screen.width, screen.height)
+    root.toggleAttribute("data-page-inset", cut > 0 && window.innerWidth + cut <= wide + 1)
+  }
+  inset()
+  window.addEventListener("resize", inset, { passive: true })
+  // the styles may land after this script
+  window.addEventListener("load", inset)
+}
+
 // App shell's dock: the highlight under the current button moves as an iPhone
 // app's tab bar does, on two springs (where it is, and how far it's lifted).
 //   - A finger on the dock lifts it into a small lens and it follows the

@@ -844,7 +844,10 @@ Full rules (each file: terse `## Rules` + reference tables, `[web]`/`[ios]` tags
   area as 0, and the dock sits under the home indicator. Anything of your own
   fixed to the bottom of a shell page sits at `calc(1rem + var(--dock-space))`
   (the dock and the safe area under it); elsewhere it adds
-  `env(safe-area-inset-bottom)` to its offset.
+  `env(safe-area-inset-bottom)` to its offset. At the sides use
+  `var(--safe-left)` / `var(--safe-right)`, never `env(safe-area-inset-left)` /
+  `-right`: some browsers keep the page clear of a sideways phone's cutout
+  themselves, and these are 0 there.
 - The root layout keeps `phx-track-static` on its own CSS and JS (`<link>` and
   `<script>`; never on a script from another host), production keeps its cache
   manifest (`cache_static_manifest` on the endpoint, from `mix phx.digest`), and

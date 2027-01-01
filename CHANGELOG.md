@@ -31,6 +31,14 @@ glass. Nothing changes from 48rem up.
   with the page; one with either stays pinned,
   unless it says otherwise with the new `pinned`.
 
+### Fixed
+- A phone on its side: `<.app_shell>`'s sidebar fill runs behind the camera's
+  cutout instead of starting after an empty strip, and a browser that keeps the
+  page clear of the cutout itself (Chrome on iPhones) no longer gets that room
+  twice. Bottom drawers, toasts and the sign-in page stay clear of it too.
+  `--safe-left` and `--safe-right` hold what's left to leave: use them in place
+  of `env(safe-area-inset-left)` / `-right`.
+
 ## [0.62.1] - 2027-01-01
 
 A fix for a phone's full-screen dialogs.
