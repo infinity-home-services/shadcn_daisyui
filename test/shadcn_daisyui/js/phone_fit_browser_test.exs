@@ -56,6 +56,7 @@ defmodule ShadcnDaisyui.JS.PhoneFitBrowserTest do
     <div class="app-shell-main">
       <.page_header id="header">
         Sales Representative with a fairly long profile name for a phone
+        <:badge><span id="badge" class="badge">Active</span></:badge>
         <:actions>
           <button class="btn btn-sm">Retire</button><button class="btn btn-sm btn-primary">Save</button>
         </:actions>
@@ -115,7 +116,16 @@ defmodule ShadcnDaisyui.JS.PhoneFitBrowserTest do
       const style = (sel) => frame.contentWindow.getComputedStyle(d.querySelector(sel))
       const title = rect("#header .page-header-title")
       const card = d.querySelector("#issues")
+      // the pinned header before the page scrolls, and once it has
+      const header = () => ["#header", "#header .page-header-title", "#badge", "#field"]
+        .map(rect).map((b) => [b.top, b.width, b.height])
+      const at_top = header()
+      d.querySelector("#header").toggleAttribute("data-stuck", true)
+      const scrolled = header()
+      d.querySelector("#header").toggleAttribute("data-stuck", false)
       out.push({
+        at_top,
+        scrolled,
         width: frame.contentWindow.innerWidth,
         header_actions_on_title_line: Math.abs(rect("#header .page-header-actions").top - title.top) < 2,
         header_title_lines: Math.round(title.height / parseFloat(style("#header .page-header-title").lineHeight)),
@@ -164,6 +174,9 @@ defmodule ShadcnDaisyui.JS.PhoneFitBrowserTest do
     assert phone["header_actions_on_title_line"], inspect(phone)
     assert phone["header_title_lines"] <= 2, inspect(phone)
     assert desktop["header_title_lines"] == 1, inspect(desktop)
+
+    # scrolling changes nothing's size or place: the title, its badge, what's under the header
+    for r <- [phone, desktop], do: assert(r["scrolled"] == r["at_top"], inspect(r))
 
     # a card's header: the actions move under the title rather than squeeze it
     assert phone["card_actions_under_title"], inspect(phone)

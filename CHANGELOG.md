@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.2] - 2027-01-01
+
+The page title keeps its size when a phone scrolls.
+
+### Changed
+
+- **The pinned page header on phones** (below 48rem) no longer shrinks its title
+  to one smaller line or hides its badge once the page scrolls: the space it
+  saved wasn't worth the shift. Scrolling adds only the line and shadow under
+  the header. The title still stops at two lines, beside its actions.
+
+### Removed
+
+- `--sticky-top-shrink`, the margin `<.sticky_top>`'s hook kept for the height
+  the title gave up. Nothing gives up height now.
+
 ## [0.59.1] - 2026-12-31
 
 A card's edge in dark mode is softer.
