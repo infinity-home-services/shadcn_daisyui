@@ -116,6 +116,16 @@ defmodule ShadcnDaisyui.Components.Overlay do
   sheet. Menus and pickers in the body float above the dialog and follow
   their trigger as it scrolls.
 
+  ## On phones
+
+  `phone="full"` fills the screen below 40rem: a close button joins the title,
+  the body takes the height between the header and `:actions`, and the actions
+  stay above an open keyboard. Use it for a form of three or more fields, a
+  list to search or tick, or a page of detail; leave a question and a quick
+  one- or two-field form as a window. Wider screens don't change.
+
+      <.dialog id="new-contact" phone="full">…</.dialog>
+
   Clicking the backdrop closes it. Open from LiveView with
   `phx-click={show_modal("confirm")}`, or from the server with
   `push_show_modal/2` or `show` (see "Opening from the server"). A
@@ -123,6 +133,12 @@ defmodule ShadcnDaisyui.Components.Overlay do
   """
   attr(:id, :string, required: true)
   attr(:class, :any, default: nil)
+
+  attr(:phone, :string,
+    default: "window",
+    values: ~w(window full),
+    doc: "`full` fills the screen on phones (see On phones)"
+  )
 
   attr(:show, :boolean,
     default: false,
@@ -148,7 +164,7 @@ defmodule ShadcnDaisyui.Components.Overlay do
     </span>
     <dialog
       id={@id}
-      class={["modal", @class]}
+      class={["modal", @phone == "full" && "phone-full", @class]}
       data-show={@show}
       phx-mounted={keep_open_scrolled(@show)}
       {@rest}
@@ -156,6 +172,15 @@ defmodule ShadcnDaisyui.Components.Overlay do
       <.close_action :if={@on_close} on_close={@on_close} />
       <div class="modal-box dialog-box">
         <div :if={@title != [] or @description != []} class="dialog-header space-y-2">
+          <button
+            :if={@phone == "full"}
+            type="button"
+            class="dialog-close btn btn-ghost btn-square btn-sm"
+            aria-label="Close"
+            phx-click={hide_modal(@id)}
+          >
+            <span class="hero-x-mark size-4" aria-hidden="true"></span>
+          </button>
           <h3 :if={@title != []} class="text-lg font-semibold">{render_slot(@title)}</h3>
           <p :if={@description != []} class="text-sm text-muted-foreground">
             {render_slot(@description)}
@@ -366,12 +391,21 @@ defmodule ShadcnDaisyui.Components.Overlay do
   (`class="sm:w-[28rem]"`) or `class="[--sheet-width:28rem]"` also works.
 
       <.sheet id="filters" size="lg">…</.sheet>
+
+  `phone="full"` makes it fill the screen on phones, above an open keyboard: a
+  form, or a page of detail. Short filters stay a panel.
   """
   @sheet_sizes %{"sm" => "sheet-sm", "default" => nil, "lg" => "sheet-lg", "xl" => "sheet-xl"}
 
   attr(:id, :string, required: true)
   attr(:size, :string, default: "default", values: Map.keys(@sheet_sizes))
   attr(:class, :any, default: nil)
+
+  attr(:phone, :string,
+    default: "panel",
+    values: ~w(panel full),
+    doc: "`full` fills the screen on phones (see On phones)"
+  )
 
   attr(:show, :boolean,
     default: false,
@@ -400,7 +434,7 @@ defmodule ShadcnDaisyui.Components.Overlay do
     </span>
     <dialog
       id={@id}
-      class={["sheet", @size_class, @class]}
+      class={["sheet", @size_class, @phone == "full" && "phone-full", @class]}
       data-show={@show}
       phx-mounted={keep_open_scrolled(@show)}
       {@rest}
