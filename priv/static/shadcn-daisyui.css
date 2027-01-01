@@ -3549,6 +3549,21 @@
   .app-shell-phone-header > * { pointer-events: auto; }
   .app-shell-main:has(.sticky-top:not(.sticky-top-loose)) > .app-shell-phone-header { background-color: var(--page-background); }
   @media (width >= 48rem) { .app-shell-phone-header { display: none; } }
+  /* Opened from an iPhone's Home Screen, iOS fades the top of a page into the
+     clock, over the glass too, unless something pinned there has a fill: this,
+     above the glass. WebKit looks for one over 10px tall and as wide as the page. */
+  .app-shell-phone-edge { display: none; }
+  @media (display-mode: standalone) {
+    .app-shell-phone-edge {
+      position: fixed;
+      inset: 0 0 auto;
+      display: block;
+      height: 0.875rem;
+      background-color: var(--page-background);
+      -webkit-mask-image: linear-gradient(#000 40%, transparent);
+      mask-image: linear-gradient(#000 40%, transparent);
+    }
+  }
   /* a <.command_menu> in the row (a brand and location picker) fills it, on
      glass, its chevron at the end */
   .app-shell-phone-header > .command-menu { display: flex; min-width: 0; flex: 1 1 0%; }

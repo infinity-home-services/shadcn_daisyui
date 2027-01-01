@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.63.1] - 2027-01-01
+
+### Fixed
+
+- `<.app_shell>` opened from an iPhone's Home Screen: the glass top row is no
+  longer faded under the clock on a page whose title scrolls away.
+- `<.app_shell>` on an iPhone: a page left slid up under the clock after the
+  phone is turned goes back to its place.
+
 ## [0.63.0] - 2027-01-01
 
 On phones `<.app_shell>`'s dock holds only pages, and the top row floats on

@@ -167,6 +167,8 @@ defmodule ShadcnDaisyui.Components.ShellTest do
       refute html =~ "Search"
       # the phone row still renders (the page header pins below it)
       assert html =~ ~s(id="phone-header")
+      # filled, so iOS doesn't fade the glass under the clock
+      assert top_row(html) =~ "app-shell-phone-edge"
     end
 
     test "the environment badge shows only when given" do
