@@ -359,6 +359,29 @@ defmodule ShadcnDaisyui.Components.ShellTest do
   end
 
   describe "app_shell/1 chat" do
+    test "disabled, keeps its place with no link, click or dot, and says why" do
+      html =
+        shell(%{
+          calendar: %{navigate: "/a"},
+          notifications: %{navigate: "/n"},
+          chat: %{
+            disabled: true,
+            tip: "Coming soon",
+            navigate: "/chat",
+            unread: true
+          }
+        })
+
+      assert sidebar(html) =~ ~r{id="calendar-open".*id="chat-open".*id="notifications-open"}s
+      assert count(html, ~s(aria-disabled="true")) == 2
+      assert count(html, ~s(aria-label="Chat, Coming soon")) == 2
+      assert count(html, ~s(data-tip="Coming soon")) == 2
+      assert html =~ ~r{<button[^>]*id="chat-open"[^>]*>}
+      assert html =~ ~r{<button[^>]*id="chat-open-phone"[^>]*>}
+      refute html =~ ~s(/chat")
+      refute html =~ ~s(id="chat-dot)
+    end
+
     test "sits between calendar and the bell, with a dot only while unread" do
       extra = %{calendar: %{navigate: "/a"}, notifications: %{navigate: "/n"}}
       html = shell(Map.put(extra, :chat, %{navigate: "/chat", unread: true}))

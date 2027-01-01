@@ -255,7 +255,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   attr(:chat, :map,
     default: nil,
     doc:
-      "a Chat button between calendar and notifications: `%{navigate: path, unread: true}` (or `patch` / `href` / `phx-click`; optional `label`, default \"Chat\", `active`); `unread` is a dot, not a number; nil for none"
+      "a Chat button between calendar and notifications: `%{navigate: path, unread: true}` (or `patch` / `href` / `phx-click`; optional `label`, default \"Chat\", `active`; `unread` is a dot, not a number; `disabled: true` keeps the button in its place, dimmed, with no link or dot, and `tip: \"Coming soon\"` shows on hover, focus and tap); nil for none"
   )
 
   attr(:requests, :map,
@@ -402,6 +402,7 @@ defmodule ShadcnDaisyui.Components.Shell do
               data-tip={@chat.tip}
               aria-label={@chat.aria}
               aria-current={@chat.active && "page"}
+              aria-disabled={@chat.disabled && "true"}
               class="btn btn-outline btn-sm tooltip tooltip-right app-shell-chat"
             >
               <span class={[chat_icon(@chat), "size-4 shrink-0"]} aria-hidden="true"></span>
@@ -556,9 +557,14 @@ defmodule ShadcnDaisyui.Components.Shell do
               :if={@chat}
               item={@chat.item}
               id="chat-open-phone"
+              data-tip={@chat.disabled && @chat.tip}
               aria-label={@chat.aria}
               aria-current={@chat.active && "page"}
-              class="btn btn-outline btn-sm btn-circle app-shell-phone-chat"
+              aria-disabled={@chat.disabled && "true"}
+              class={[
+                "btn btn-outline btn-sm btn-circle app-shell-phone-chat",
+                @chat.disabled && "tooltip tooltip-bottom"
+              ]}
             >
               <span class={[chat_icon(@chat), "size-4"]} aria-hidden="true"></span>
               <span
@@ -871,7 +877,24 @@ defmodule ShadcnDaisyui.Components.Shell do
   defp calendar_icon(_calendar), do: "hero-calendar"
 
   # The Chat button's parts: something unread is a dot and a word, not a number.
+  # Disabled, it has nowhere to go and says nothing of what's unread. It stays
+  # focusable (aria-disabled), so its tip, which says why, can be reached; the JS
+  # shows the tip on a tap too.
   defp chat(nil), do: nil
+
+  defp chat(%{disabled: true} = c) do
+    label = c[:label] || "Chat"
+    tip = c[:tip]
+
+    %{
+      item: %{},
+      active: false,
+      unread: false,
+      disabled: true,
+      aria: if(tip, do: "#{label}, #{tip}", else: label),
+      tip: tip || label
+    }
+  end
 
   defp chat(%{} = c) do
     label = c[:label] || "Chat"
@@ -879,9 +902,9 @@ defmodule ShadcnDaisyui.Components.Shell do
 
     %{
       item: c,
-      label: label,
       active: c[:active] == true,
       unread: unread,
+      disabled: false,
       aria: if(unread, do: "#{label}, unread", else: label),
       tip: if(unread, do: "#{label} (unread)", else: label)
     }

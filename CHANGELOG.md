@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.3] - 2027-01-01
+
+The shell's Chat button can be disabled in place, with a tooltip that says why.
+
+### Added
+
+- **`<.app_shell chat={%{disabled: true, tip: "Coming soon"}}>`** keeps the
+  Chat button where it is, dimmed, with no link or unread dot, in the sidebar
+  and on phones. Its tooltip shows on hover, on keyboard focus and for two
+  seconds after a tap or click, in the open sidebar too, and screen readers
+  hear it with the name ("Chat, Coming soon"). The button no longer has to come
+  and go as someone moves between workspaces with and without Chat. Without
+  `disabled`, Chat renders as before.
+
 ## [0.59.2] - 2027-01-01
 
 The page title keeps its size when a phone scrolls.

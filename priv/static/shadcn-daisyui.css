@@ -3107,8 +3107,8 @@
   @media (width >= 48rem) { .app-shell-sidebar { display: flex; } }
   @media (prefers-reduced-motion: reduce) { .app-shell-sidebar { transition: none; } }
   [data-sidebar="collapsed"] .app-shell-sidebar .app-shell-label { display: none; }
-  :root:not([data-sidebar="collapsed"]) .app-shell-sidebar .tooltip::before,
-  :root:not([data-sidebar="collapsed"]) .app-shell-sidebar .tooltip::after { display: none; }
+  :root:not([data-sidebar="collapsed"]) .app-shell-sidebar .tooltip:not([aria-disabled="true"])::before,
+  :root:not([data-sidebar="collapsed"]) .app-shell-sidebar .tooltip:not([aria-disabled="true"])::after { display: none; }
   .app-shell-grow { flex: 1 1 0%; min-width: 0; text-align: start; }
   .app-shell-muted { color: var(--muted-foreground); }
 
@@ -3186,6 +3186,27 @@
     border-color: transparent;
     box-shadow: none;
   }
+  /* a disabled Chat keeps its place: only the icon dims, so its tooltip, which
+     says why, stays readable; nothing on hover or press */
+  :is(.app-shell-chat, .app-shell-phone-chat).btn[aria-disabled="true"] { cursor: default; box-shadow: none; }
+  :is(.app-shell-chat, .app-shell-phone-chat).btn[aria-disabled="true"]:is(:hover, :active) {
+    background-color: var(--outline-background);
+    color: var(--foreground);
+    translate: none;
+  }
+  :is(.app-shell-chat, .app-shell-phone-chat).btn[aria-disabled="true"] > span { opacity: 0.4; }
+  /* its tooltip shows in the open sidebar too, below the button, and on
+     keyboard focus (daisyUI's shows on hover; the JS opens it on a tap) */
+  :root:not([data-sidebar="collapsed"]) .app-shell-chat[aria-disabled="true"]::before {
+    inset: var(--tt-off) auto auto 50%;
+    transform: translateX(-50%) translateY(var(--tt-pos, -0.25rem));
+  }
+  :root:not([data-sidebar="collapsed"]) .app-shell-chat[aria-disabled="true"]::after {
+    inset: var(--tt-tail) auto auto 50%;
+    transform: translateX(-50%) translateY(var(--tt-pos, -0.25rem)) rotate(180deg);
+  }
+  :is(.app-shell-chat, .app-shell-phone-chat)[aria-disabled="true"]:is(:focus-visible, .tooltip-open)::before,
+  .app-shell-chat[aria-disabled="true"]:is(:focus-visible, .tooltip-open)::after { opacity: 1; --tt-pos: 0rem; }
   [data-sidebar="collapsed"] .app-shell-search-row[data-icons] > .btn { width: 100%; flex: none; }
   /* the unread count: a pill on the button's top-end corner, ringed in the
      surface it sits on so it reads against the button's border */
@@ -3482,6 +3503,8 @@
   .app-shell-phone-chat.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
   :is(.app-shell-phone-search, .app-shell-phone-calendar).btn + .app-shell-phone-chat.btn { margin-inline-start: 0.25rem; }
   .app-shell-phone-chat.btn::after { content: ""; position: absolute; inset: -0.375rem; }
+  /* disabled, that 44px area stays: it takes ::after, so the tooltip has no tail */
+  .app-shell-phone-chat.btn.tooltip::after { width: auto; height: auto; background: none; mask: none; transform: none; opacity: 1; pointer-events: auto; }
   /* the Get help circle: after search and notifications, the same way */
   .app-shell-phone-help.btn { position: relative; flex-shrink: 0; margin-inline-start: auto; }
   :is(.app-shell-phone-search, .app-shell-phone-calendar, .app-shell-phone-chat, .app-shell-phone-notifications).btn + .app-shell-phone-help.btn { margin-inline-start: 0.25rem; }
