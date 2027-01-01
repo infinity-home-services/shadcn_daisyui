@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.0] - 2027-01-01
+
+Long forms and side panels can fill a phone's screen.
+
+### Added
+
+- **`phone="full"`** on `<.dialog>` and `<.sheet>`: below 40rem it fills the
+  screen, with a close button beside a dialog's title, the actions above an open
+  keyboard (buttons a form keeps in the body stay in reach too) and only the body
+  scrolling. Opt in: without it, and on wider screens, nothing changes.
+
 ## [0.61.1] - 2027-01-01
 
 Fixes to the phone's dock and full-screen command palette.

@@ -436,16 +436,24 @@ if (typeof window !== "undefined" && !window.__shadcnDock) {
   }
 }
 
-// The height above an open keyboard, for a full-screen <.command> on a phone:
-// an iPhone's 100dvh doesn't count the keyboard.
+// The height above an open keyboard, for what fills a phone's screen (<.command>,
+// a dialog or sheet with phone="full"): an iPhone's 100dvh doesn't count the
+// keyboard. The field being typed in stays in view as the body gets shorter.
 if (typeof window !== "undefined" && window.visualViewport && !window.__shadcnVisualHeight) {
   window.__shadcnVisualHeight = true
   const vv = window.visualViewport
   const measure = () => {
     const keyboard = vv.scale === 1 && window.innerHeight - vv.height > 120
     const style = document.documentElement.style
-    if (keyboard) style.setProperty("--visual-height", vv.height + "px")
-    else style.removeProperty("--visual-height")
+    if (keyboard) {
+      style.setProperty("--visual-height", vv.height + "px")
+      style.setProperty("--safe-bottom", "0px")
+      const field = document.activeElement
+      if (field?.closest?.("dialog.phone-full")) field.scrollIntoView({ block: "nearest" })
+    } else {
+      style.removeProperty("--visual-height")
+      style.removeProperty("--safe-bottom")
+    }
   }
   vv.addEventListener("resize", measure, { passive: true })
 }
