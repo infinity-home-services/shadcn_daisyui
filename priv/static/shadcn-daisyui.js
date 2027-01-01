@@ -263,6 +263,11 @@ if (typeof window !== "undefined" && !window.__shadcnDock) {
   function paint() {
     const el = mark(dock())
     if (!el) return
+    if (!el.hasAttribute("data-ready")) {
+      // a new page's dock has it there at once; its fade is for coming and going
+      el.style.transition = "none"
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = "" }))
+    }
     const pull = Math.min(Math.abs(x.v) / 5200, 0.22)
     const size = 1 + lift.at * 0.13
     el.style.width = w.at + "px"

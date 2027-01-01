@@ -3587,12 +3587,16 @@
   /* the button the highlight is on (data-under while it moves, else the page's
      own) has its icon filled in and a heavier name; the stroke thickens the
      name without moving its neighbours */
-  .app-shell-dock .dock-icon-solid { display: none; }
-  .app-shell-dock > :is([data-under], .dock-active) .dock-icon-solid { display: block; }
-  .app-shell-dock > :is([data-under], .dock-active) .dock-icon-outline { display: none; }
+  /* both icons are drawn, one see-through: one that wasn't drawn yet is blank
+     for a frame the first time */
+  .app-shell-dock .dock-icon { display: grid; }
+  .app-shell-dock .dock-icon > * { grid-area: 1 / 1; }
+  .app-shell-dock .dock-icon-solid { opacity: 0; }
+  .app-shell-dock > :is([data-under], .dock-active) .dock-icon-solid { opacity: 1; }
+  .app-shell-dock > :is([data-under], .dock-active) .dock-icon-outline { opacity: 0; }
   .app-shell-dock > :is([data-under], .dock-active) .dock-label { -webkit-text-stroke: 0.25px currentColor; }
-  .app-shell-dock:has(> [data-under]) > .dock-active:not([data-under]) .dock-icon-solid { display: none; }
-  .app-shell-dock:has(> [data-under]) > .dock-active:not([data-under]) .dock-icon-outline { display: block; }
+  .app-shell-dock:has(> [data-under]) > .dock-active:not([data-under]) .dock-icon-solid { opacity: 0; }
+  .app-shell-dock:has(> [data-under]) > .dock-active:not([data-under]) .dock-icon-outline { opacity: 1; }
   .app-shell-dock:has(> [data-under]) > .dock-active:not([data-under]) .dock-label { -webkit-text-stroke: 0; }
   /* the highlight: under the current button, sliding to the next one
      (shadcn-daisyui.js); without the script the button itself is filled */
@@ -5309,17 +5313,35 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
     border-radius: 0;
     box-shadow: none;
     transform: translateY(1rem);
+    touch-action: none;   /* only the results scroll: see below */
   }
   dialog.command-dialog[open] { display: flex; }
   @starting-style { dialog.command-dialog[open] { transform: translateY(1rem); } }
   dialog.command-dialog > div:has(> [data-command-search]) { flex: none; padding: 0.5rem 0.5rem 0.5rem 1rem; }
   dialog.command-dialog [data-command-search] { height: 2.75rem; font-size: 1rem; }
+  /* the results always take the rest of the screen and always scroll, by a
+     pixel when they're few: with the keyboard open, an iPhone scrolls the whole
+     screen away under a list that can't scroll. What's said in their place
+     (nothing found, a hint) comes before them */
   dialog.command-dialog > [data-command-list] {
-    flex: 0 1 auto;
+    position: relative;
+    order: 1;
+    flex: 1 1 0%;
     min-height: 0;
     max-height: none;
+    overflow-y: auto;
+    touch-action: pan-y;
     overscroll-behavior: contain;
     padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+  }
+  dialog.command-dialog > [data-command-list]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: calc(100% + 1px);
+    pointer-events: none;
   }
   dialog.command-dialog .command-item { min-height: 2.75rem; }
   .command-cancel { display: inline-flex; }

@@ -80,7 +80,7 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
       const o = b.getBoundingClientRect()
       return Math.abs(o.x - r.x) < 1.5 && Math.abs(o.width - r.width) < 1.5
     })
-    return { on: el.hasAttribute("data-on"), under: under && under.id, filled: [...document.querySelectorAll(".dock-icon-solid")].filter((i) => getComputedStyle(i).display !== "none").map((i) => i.parentElement.id) }
+    return { on: el.hasAttribute("data-on"), under: under && under.id, filled: [...document.querySelectorAll(".dock-icon-solid")].filter((i) => getComputedStyle(i).opacity === "1").map((i) => i.closest("button").id) }
   }
   const mid = (id) => { const r = q("#" + id).getBoundingClientRect(); return r.x + r.width / 2 }
   const send = (type, id, x) => q("#" + id).dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, button: 0, clientX: x, clientY: q("#bottom-bar").getBoundingClientRect().y + 30 }))
@@ -121,7 +121,7 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
     mark.removeAttribute("style"); mark.removeAttribute("data-on"); mark.removeAttribute("data-ready")
     q("#bottom-bar").replaceWith(next)
     await wait(0)
-    out.swapped_on = at().on
+    out.swapped_on = Number(getComputedStyle(q(".app-shell-dock-highlight")).opacity)
     window.dispatchEvent(new CustomEvent("phx:page-loading-stop"))
     await wait(900)
     out.landed = at()
@@ -176,7 +176,8 @@ defmodule ShadcnDaisyui.JS.DockHighlightBrowserTest do
     assert out["search"]["filled"] == ["search-open-phone"]
     assert out["closed"] == calendar
     assert out["disabled"] == calendar
-    assert out["swapped_on"]
+    # there at once, not fading in
+    assert out["swapped_on"] == 1
     assert out["landed"]["under"] == "notifications-open-phone"
     assert out["landed"]["filled"] == ["notifications-open-phone"]
   end
