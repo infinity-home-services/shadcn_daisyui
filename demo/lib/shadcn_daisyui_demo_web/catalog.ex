@@ -2626,7 +2626,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
         title: "Sidebar",
         description: "An app navigation sidebar layout.",
         notes:
-          "A plain sidebar layout. A signed-in app's shell (the collapsible sidebar, the phone dock and More sheet, search, the account menu and one scroll region) is <.app_shell>: see the App shell guide (/docs/app-shell).",
+          "A plain sidebar layout. A signed-in app's shell (the collapsible sidebar, the phone dock and Menu sheet, search, the account menu and one scroll region) is <.app_shell>: see the App shell guide (/docs/app-shell).",
         guidance: %{
           use_when: [
             "Primary navigation on expanded screens (≥ 1024px) with grouped sections",

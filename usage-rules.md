@@ -131,12 +131,12 @@ Decision order:
 | `<.alert_dialog>` | a confirmation: `id` req., `<:title>` (req., the question) `<:description>` (the consequence), `<:action variant="default\|destructive">` (req.; a button running `phx-click`, `type="submit" form="…"`, or a link with `navigate`/`href` + `method`; choosing it closes the dialog, `close={false}` leaves that to the server) and Cancel (`cancel="Keep editing"`, focused on open); `<:trigger>`, `<:media>` (icon `class="size-8"`), `size="sm"`, `show` + `on_close`; a backdrop click doesn't close it, Esc cancels |
 | styled `data-confirm` | `initConfirmDialog()` once in `app.js` (`import { Hooks, initConfirmDialog } from "shadcn_daisyui"`; dead views: `initShadcnDaisyui({ confirm: true })`): every `data-confirm` (dropdown / command items' `confirm`, links, buttons) asks in an alert dialog, then the click runs as before; per element `data-confirm-description`, `data-confirm-action="Delete report"`, `data-confirm-cancel`, `data-confirm-variant` (a destructive item or `btn-error` button gets a destructive action); `confirmDialog(message, opts)` returns a promise of the answer |
 | opening from the server | `push_show_modal(socket, id)` / `push_hide_modal(socket, id)` (opens each time it's pushed, even after the person closed it), or `show={@open?}` + `on_close="event"` (or a JS) on `<.dialog>` / `<.alert_dialog>` / `<.sheet>` / `<.drawer>` / `<.command>`: open on mount and whenever `show` turns true; `on_close` runs when the person closes it (Esc, backdrop, a close or Cancel button) - set the assign false there; closing from the server doesn't run it |
-| `<.sheet>` / `<.drawer>` | `id` req., `<:trigger>` `<:title>` `<:description>` `<:header>` (stays put, e.g. search) + body + `<:footer>` (pinned actions: ghost "Clear all" left, primary `ml-auto grow sm:grow-0`); only the body scrolls, lines show only while content is under the header/footer - never add your own sticky header/footer, borders or shadows; right panel / bottom panel; sheet `size="sm\|default\|lg\|xl"` (20/24/32/40rem from `sm`, 75% on phones, ≤90vw), or a width class (`sm:w-[28rem]`); a drawer (and any bottom drawer: the More sheet, `<.command_menu>` on phones) drags down to close on its own, from anywhere on it once what's under the finger is scrolled to its top - never add a swipe handler of your own; something in it with its own vertical drag takes `touch-action: none` |
+| `<.sheet>` / `<.drawer>` | `id` req., `<:trigger>` `<:title>` `<:description>` `<:header>` (stays put, e.g. search) + body + `<:footer>` (pinned actions: ghost "Clear all" left, primary `ml-auto grow sm:grow-0`); only the body scrolls, lines show only while content is under the header/footer - never add your own sticky header/footer, borders or shadows; right panel / bottom panel; sheet `size="sm\|default\|lg\|xl"` (20/24/32/40rem from `sm`, 75% on phones, ≤90vw), or a width class (`sm:w-[28rem]`); a drawer (and any bottom drawer: the Menu sheet, `<.command_menu>` on phones) drags down to close on its own, from anywhere on it once what's under the finger is scrolled to its top - never add a swipe handler of your own; something in it with its own vertical drag takes `touch-action: none` |
 | `<.popover>` | `<:trigger>` + content |
 | `<.tooltip>` | `tip="..."` `position="top\|bottom\|left\|right"` wraps trigger |
 | `<.dropdown_menu>` | `<:trigger>` `<:label>` `<:item>` slots, `align="start\|end"`; icon-only ⋯ trigger: `trigger_class="btn btn-ghost btn-square btn-sm" chevron={false} aria-label="More actions"`; opt-in item attrs (items without them render as before): `variant="destructive"`, `confirm="Remove Acme Marketing from Pat?"` (`data-confirm`, name the object), `values={%{user_id: …}}` (one `phx-value-<key>` each, wins over `phx-value-id` for its own keys), `id`, `disabled` (`aria-disabled`, no click, 50%); opt-in menu attr `close_on_select` closes it after a choice; inside a dialog or sheet its content floats in the top layer (not clipped; Esc closes the menu, not the dialog) |
 | `<.sign_in_page>` | the sign-in page (see Sign-in page): `app_name` (req.), `org`, `tagline`, `image` (desktop panel + behind the tablet card), `icon`, `href` (`~p"/auth/entra"`), `configured`, `notice` (`Phoenix.Flash.get(@flash, :sign_in)`), `description`; slots `<:logo>`, `<:panel>`, `<:alert title variant>`, `<:development label id>` (dev and test builds only), `<:footer>` |
-| `<.app_shell>` | a signed-in app's whole shell (see App shell): `nav` groups (an item's `count`: how many wait, a pill at its end), `active`, `search` (a `<.command>` id), `calendar` (`%{navigate: path}`: a Calendar button between search and the bell; with it the row is equal icon buttons), `notifications` (`%{navigate: path, unread: n}`: a bell beside search), `requests` (`%{navigate: path, unread: n}`: a "My requests" footer row above Collapse sidebar), `help` (`%{"phx-click": show_modal("get-help")}`: a Get help button beside that row), `person` (`%{name, email, avatar}`: `avatar` a photo's URL or `nil`, drawn in the account button, the menu's heading and the More sheet; initials without it), `environment`, `bar`/`more`, `wide`/`fill`, `collapse_row={false}` (no "Collapse sidebar" row in the open sidebar; the rail keeps Expand); slots `<:header>` (`<.app_shell_heading icon title subtitle tip chevron as="button">`), `<:phone_header>`, `<:footer_item id icon label navigate\|href\|phx-click position="top\|below_requests">` (`below_requests`: right under My requests, e.g. What's new), `<:account_item id icon navigate\|href method soon divider destructive>` (`<:account_item id="sidebar" sidebar_toggle />`: the collapse/expand toggle in the account menu) |
+| `<.app_shell>` | a signed-in app's whole shell (see App shell): `nav` groups (an item's `count`: how many wait, a pill at its end), `active`, `search` (a `<.command>` id), `calendar` (`%{navigate: path}`: a Calendar button between search and the bell; with it the row is equal icon buttons), `notifications` (`%{navigate: path, unread: n}`: a bell beside search), `requests` (`%{navigate: path, unread: n}`: a "My requests" footer row above Collapse sidebar), `help` (`%{"phx-click": show_modal("get-help")}`: a Get help button beside that row), `person` (`%{name, email, avatar}`: `avatar` a photo's URL or `nil`, drawn in the account button, the menu's heading and the Menu sheet; initials without it), `environment`, `more`, `wide`/`fill`, `collapse_row={false}` (no "Collapse sidebar" row in the open sidebar; the rail keeps Expand); slots `<:header>` (`<.app_shell_heading icon title subtitle tip chevron as="button">`), `<:phone_header>`, `<:footer_item id icon label navigate\|href\|phx-click position="top\|below_requests">` (`below_requests`: right under My requests, e.g. What's new), `<:account_item id icon navigate\|href method soon divider destructive>` (`<:account_item id="sidebar" sidebar_toggle />`: the collapse/expand toggle in the account menu) |
 | `<.command>` | `id` req. (hook), `label` (accessible name), `placeholder`, `<:trigger_label>`, `<:item id group icon shortcut>` that runs `phx-click`, or goes somewhere: `navigate`/`patch`/`href`, or `form` + `name` + `value` (submits that form); `shortcut="k"` (default, ⌘K toggles it; opening closes other dialogs) or `shortcut={nil}` (none - every palette but the search); `icon="hero-user-plus"` (the search row's heroicon, any `<.icon name>` class written out in full; default `hero-magnifying-glass`, `icon={nil}` none); `<:empty>` (default "No results found."); opt-in item attrs (items without them render as before): `description` (muted second line), `confirm` (`data-confirm`, closes only once accepted), `values={%{id: …}}`, `disabled` |
 | `<.command on_search>` | search only the server can run (a directory, a remote API, a big table): `on_search="event"` pushes `%{"id" => id, "query" => text}` (trimmed, `search_debounce={250}`), the hook stops filtering; render the results as `<:item>`s and echo the text they answer as `query={@query}` (required; nil before the first search; assign it with the results, so with `start_async` when the answer lands); `<:hint>` before typing, a spinner while pending, `<:empty>` once answered; opening pushes `""` (drop the last results); `phx-target={@myself}` for a LiveComponent (items' `phx-click` go there too). Never hand-roll a search dialog (a `phx-change` input over a result list) |
 | `<.command_menu>` | a searchable dropdown over a long grouped list (shadcn's Popover + Command): `id` (hook), `label` (req., accessible name), `placeholder`, `<:trigger>` (inside its button, `trigger_class`) or `trigger_id` (an element elsewhere, e.g. `<.app_shell_heading as="button">`), `side="bottom\|right"`, `align="start\|end"`, `class` (panel width, `w-72`), `phx-target`; `<:item id group parent icon description keywords current>` that runs `phx-click` (+ `values`), goes somewhere (`navigate`/`patch`/`href`) or submits (`form` + `name` + `value`), opt-in `confirm`, `disabled`; `parent` nests under another row's `id` (up to 4 levels; build the rows in Elixir, child after parent, one `:for` - a slot entry can't sit in a `for` block); typing filters every level (each word starts a word of the row's or its parents' text; parents show muted for context); `<:empty>`; the top layer below its trigger (flips, follows), a bottom drawer below 48rem; search focused on open (not in the drawer), arrows / Page keys / Enter / Esc |
@@ -255,9 +255,10 @@ menu already has one.
   restyle the account trigger). Its navigation keeps
   its scroll position from page to page and shows the active item - never save
   or restore the sidebar's scroll yourself. Phones: a pinned top
-  row (`<:phone_header>` + search), a bottom dock of four destinations plus More,
-  and the More sheet (everything, the footer items, My requests and the
-  footer items under it, the account). Never a hamburger.
+  row (`<:phone_header>` + Get help), a bottom dock of actions (Search,
+  Calendar, Chat, Notifications, each when the shell has it, then Menu, the
+  same for everyone) and the Menu sheet (every page, the footer items, My requests and the
+  footer items under it, the account). Never put a page in the dock.
 - Every LiveView runs `ShadcnDaisyui.NewVersion` on mount: `mix
   shadcn_daisyui.install` (and `mix shadcn_daisyui.upgrade`) put `on_mount
   ShadcnDaisyui.NewVersion` in the app's `live_view` macro, which covers
@@ -271,13 +272,12 @@ menu already has one.
   banner or toast of your own).
 - `nav` is the navigation as your `Navigation` module returns it, already filtered
   by what the person may open: `[%{label: "Sales" | nil, items: [%{id: "orders",
-  label: "Orders", short: "Orders", path: ~p"/orders", icon: "hero-shopping-cart"}]}]`
-  (`short` = the dock label). `active` is this page's item id. `more` = the groups
-  the More sheet lists (leave desktop-only pages out; default `nav`), `bar` = the
-  dock's items (default: the first four of `more`).
+  label: "Orders", path: ~p"/orders", icon: "hero-shopping-cart"}]}]`
+  `active` is this page's item id. `more` = the groups the Menu sheet lists
+  (leave desktop-only pages out; default `nav`).
 - How many wait on a page (a review queue, approvals) is the item's `count: n`
-  in `nav`: a pill at the row's end (a dot on the icon in the rail and the
-  dock), nothing at 0, "99+" above 99, said in the item's label. Pass the
+  in `nav`: a pill at the row's end (a dot on the icon in the rail,
+  and on the dock's Menu), nothing at 0, "99+" above 99, said in the item's label. Pass the
   number, never `0` as text or a badge of your own in the label; unread
   messages go on `notifications` / `requests`, not a nav count.
 - `#main` is the page's one scroll region: the page itself never scrolls. Pages
@@ -302,7 +302,7 @@ menu already has one.
   pages, then records.
 - Notifications are the shell's `notifications={%{navigate: ~p"/notifications",
   unread: @unread}}` (or `patch` / `href` / `phx-click`): a bell beside Search
-  (stacked in the rail, a circle on phones) with the unread count on its corner
+  (stacked in the rail, in the dock on phones) with the unread count on its corner
   ("99+" above 99, nothing at 0) and in its label; assign a new count and it
   updates. Never put Notifications in the account menu or hand-roll a bell or
   badge. Other palettes take `shortcut={nil}`.
@@ -310,7 +310,7 @@ menu already has one.
   (or `patch` / `href` / `phx-click`; `label`, `active`: on its own page it's
   filled like the selected row, with the solid icon): Search, Calendar and
   Notifications become three icon buttons of equal width (stacked in the rail,
-  circles on phones). Never hand-roll a calendar button or put it in the nav.
+  in the dock on phones). Never hand-roll a calendar button or put it in the nav.
 - A Chat beside them is the shell's `chat={%{navigate: ~p"/chat", unread: @unread?}}`
   (or `patch` / `href` / `phx-click`; `label`, `active`): between Calendar and
   Notifications, with a dot while something is unread (`unread` is true or
@@ -321,11 +321,11 @@ menu already has one.
   button or its tooltip.
 - Asking for help is the shell's `requests={%{navigate: ~p"/requests",
   unread: @unread_replies}}` (a "My requests" row above "Collapse sidebar",
-  its count like the bell's; a row in the More sheet on phones) and
+  its count like the bell's; a row in the Menu sheet on phones) and
   `help={%{"phx-click": show_modal("get-help")}}` (a square question-mark
-  button right of it; a circle after search and the bell on phones). Your
+  button right of it; a circle at the end of the top row on phones). Your
   app builds the Get help dialog. Give the `:phone_header`'s text `min-w-0
-  truncate` so it shortens for the circles. Never hand-roll a help button, a
+  truncate` so it shortens for the circle (a `<.command_menu>` there fills the row). Never hand-roll a help button, a
   requests row or their badge, or put them in the account menu.
 - A switcher in the sidebar header over a long list (brands and their
   locations) is `<.app_shell_heading id="…" as="button" chevron>` opening a
@@ -341,7 +341,7 @@ menu already has one.
 - The sidebar toggle in the account menu instead of the footer:
   `collapse_row={false}` plus a self-closing `<:account_item id="sidebar"
   sidebar_toggle />` (worded "Collapse sidebar" / "Expand sidebar" by state, ⌘B
-  hint, left out of the phone's More sheet). The collapsed rail keeps its Expand
+  hint, left out of the phone's Menu sheet). The collapsed rail keeps its Expand
   button; never hide the row with CSS or put your own `toggle_sidebar()` item in
   the menu (it would read "Collapse" in the rail and show on phones).
 - Open the shell's dialogs with `JS.dispatch("shadcn:show-dialog", to: "#id")` or
@@ -772,9 +772,9 @@ Platform-portable rules (web + native iOS/iPadOS). Load-bearing values:
   Mobile-first: unprefixed = compact, enhance with `sm:`/`lg:`. One column on compact.
 - Content widths: shell `max-w-7xl`, prose ~65ch, forms `max-w-md`-`max-w-lg`.
   Gutters `px-4 sm:px-6 lg:px-8`.
-- Navigation: compact = bottom dock (3-5 destinations), wider = sidebar (`<.app_shell>`:
+- Navigation: compact = bottom dock (3-5 items), wider = sidebar (`<.app_shell>`:
   16rem from 48rem, collapsing to a 3rem rail).
-  Primary destinations never hide behind a hamburger. Breadcrumbs ≥ medium only.
+  Never an unlabelled hamburger: the dock's labelled Menu opens every page. Breadcrumbs ≥ medium only.
 - Touch targets: 44pt / 2.75rem minimum effective hit area on touch surfaces.
   `h-9` controls are desktop-fine; compact primary actions use `btn-lg` full-width;
   checkboxes/radios always wrapped in a tappable label row.

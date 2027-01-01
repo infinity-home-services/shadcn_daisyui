@@ -69,7 +69,7 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
       assert html =~ ~r{id="activity-all"[^>]*phx-click="[^"]*activity-log}
     end
 
-    test "What's new sits under My requests, in the sidebar and the More sheet", %{conn: conn} do
+    test "What's new sits under My requests, in the sidebar and the Menu sheet", %{conn: conn} do
       html = conn |> get(~p"/docs/app-shell/preview/home") |> html_response(200)
 
       assert html =~
@@ -78,14 +78,15 @@ defmodule ShadcnDaisyuiDemoWeb.AppShellPageTest do
       assert html =~ ~r{id="requests-open-phone".*id="whats-new-open-phone".*id="account-phone"}s
     end
 
-    test "Orders and Quotes show how many wait: pills in the sidebar, dots in the dock", %{
-      conn: conn
-    } do
+    test "Orders and Quotes show how many wait: pills in the sidebar, a dot on the dock's Menu",
+         %{
+           conn: conn
+         } do
       html = conn |> get(~p"/docs/app-shell/preview/orders") |> html_response(200)
       assert html =~ ~r{id="nav-count-orders"[^>]*>\s*3\s*</span>}
       assert html =~ ~r{id="nav-count-quotes"[^>]*>\s*7\s*</span>}
       refute html =~ "nav-count-customers"
-      assert html =~ ~r{id="bar-quotes"[^>]*aria-label="Quotes, 7"}
+      assert html =~ ~r{id="bar-menu"[^>]*aria-label="Menu, work waiting"}
 
       guide = conn |> get(~p"/docs/app-shell") |> html_response(200)
       assert guide =~ "Counts on items"

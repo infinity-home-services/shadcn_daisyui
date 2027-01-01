@@ -178,7 +178,6 @@ defmodule ShadcnDaisyuiDemoWeb.LabOrders do
           %{
             id: "orders",
             label: "Orders",
-            short: "Orders",
             path: "/lab/data-table",
             icon: "hero-shopping-cart",
             # how many wait: the overdue orders, a pill at the row's end
@@ -187,21 +186,18 @@ defmodule ShadcnDaisyuiDemoWeb.LabOrders do
           %{
             id: "search",
             label: "Server search",
-            short: "Search",
             path: "/lab/command-search",
             icon: "hero-magnifying-glass"
           },
           %{
             id: "chat",
             label: "Assistant",
-            short: "Assistant",
             path: "/lab/chat",
             icon: "hero-sparkles"
           },
           %{
             id: "csp",
             label: "CSP + patches",
-            short: "CSP",
             path: "/lab/csp",
             icon: "hero-shield-check"
           }

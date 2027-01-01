@@ -7,22 +7,22 @@ defmodule ShadcnDaisyuiDemoWeb.ShellPreview do
   use ShadcnDaisyuiDemoWeb, :verified_routes
 
   @groups [
-    {nil, [{"home", "Home", "Home", "hero-home"}]},
+    {nil, [{"home", "Home", "hero-home"}]},
     {"Sales",
      [
-       {"orders", "Orders", "Orders", "hero-shopping-cart"},
-       {"customers", "Customers", "People", "hero-users"},
-       {"quotes", "Quotes", "Quotes", "hero-document-text"}
+       {"orders", "Orders", "hero-shopping-cart"},
+       {"customers", "Customers", "hero-users"},
+       {"quotes", "Quotes", "hero-document-text"}
      ]},
     {"Catalog",
      [
-       {"products", "Products", "Products", "hero-cube"},
-       {"price-lists", "Price lists", "Prices", "hero-currency-dollar"}
+       {"products", "Products", "hero-cube"},
+       {"price-lists", "Price lists", "hero-currency-dollar"}
      ]},
     {"Settings",
      [
-       {"team", "Team", "Team", "hero-user-group"},
-       {"billing", "Billing", "Billing", "hero-credit-card"}
+       {"team", "Team", "hero-user-group"},
+       {"billing", "Billing", "hero-credit-card"}
      ]}
   ]
 
@@ -50,11 +50,10 @@ defmodule ShadcnDaisyuiDemoWeb.ShellPreview do
       %{
         label: label,
         items:
-          for {id, item_label, short, icon} <- items do
+          for {id, item_label, icon} <- items do
             %{
               id: id,
               label: item_label,
-              short: short,
               path: path(id),
               icon: icon,
               count: @counts[id]

@@ -8,6 +8,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.0] - 2027-01-01
+
+On phones, the app shell's quick actions sit in the dock, and every page is in
+its Menu.
+
+### Changed
+
+- **Breaking: `<.app_shell>`'s phone dock holds actions, not pages**: Search,
+  Calendar, Chat, Notifications (each when the shell has it) and Menu, in that
+  order, within a thumb's reach. They were circles at the top of the screen.
+  Their ids (`search-open-phone`, `calendar-open-phone`, `chat-open-phone`,
+  `notifications-open-phone` and the badges) are unchanged. Menu opens the sheet
+  More did, with every page; it's lit on a page the sheet holds and shows a dot
+  while an item's `count` is above 0. Its id is `bar-menu` (was `bar-more`).
+- **A disabled Chat** keeps its place in the dock, dimmed, and a tap shows its
+  `tip` above it.
+- **The phone's top row** is the `:phone_header` and, at its end, the Get help
+  circle. A `<.command_menu>` in it (a brand and location picker) fills the row,
+  its chevron at the end.
+
+### Removed
+
+- **Breaking: `<.app_shell>`'s `bar`** and the `short` label of a navigation
+  item: no page sits in the dock. Delete `bar={…}` from your layout; a leftover
+  `short` is ignored.
+
 ## [0.59.3] - 2027-01-01
 
 The shell's Chat button can be disabled in place, with a tooltip that says why.

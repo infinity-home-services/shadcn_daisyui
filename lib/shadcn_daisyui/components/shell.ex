@@ -4,7 +4,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   of its sidebar, and `toggle_sidebar/1`.
 
   On wide screens (from 48rem) a sidebar that collapses to an icon rail; on
-  phones a pinned top row, a bottom dock and a More sheet. `#main` is the
+  phones a pinned top row, a bottom dock and a Menu sheet. `#main` is the
   page's one scroll region, and every page inside it starts with
   `<.page_header>` (from your app's `CoreComponents`). The theme toggle in its
   account menu is `ShadcnDaisyui.Components.theme_toggle/1`.
@@ -25,8 +25,6 @@ defmodule ShadcnDaisyui.Components.Shell do
   use Phoenix.Component
 
   alias Phoenix.LiveView.JS
-
-  @bar_slots 4
 
   @doc """
   Returns a `Phoenix.LiveView.JS` command that collapses or expands the
@@ -82,16 +80,16 @@ defmodule ShadcnDaisyui.Components.Shell do
       </.command>
 
   `nav` is the navigation as groups, in order:
-  `[%{label: "Sales" | nil, items: [%{id: "orders", label: "Orders", short: "Orders", path: "/orders", icon: "hero-shopping-cart"}]}]`
-  (`short` is the dock label, optional). `active` is the id of this page's
+  `[%{label: "Sales" | nil, items: [%{id: "orders", label: "Orders", path: "/orders", icon: "hero-shopping-cart"}]}]`
+  `active` is the id of this page's
   item.
 
   **A count on an item**: `count: 7` on an item shows how many wait on its
   page ("Review queue 7"). Nothing shows at 0, when it's `nil` or when it's
-  left out; above 99 it reads "99+". The open sidebar and the More sheet show
-  it as a small pill at the row's end (the tab count's look); the rail and
-  the dock keep it quiet, a dot on the icon's corner, with the number in the
-  rail's tooltip ("Review queue (7)"). The item's label says it ("Review
+  left out; above 99 it reads "99+". The open sidebar and the Menu sheet show
+  it as a small pill at the row's end (the tab count's look); the rail keeps
+  it quiet, a dot on the icon's corner (the phone dock's Menu has the same
+  dot while any item has a count), with the number in the rail's tooltip ("Review queue (7)"). The item's label says it ("Review
   queue, 7"). Assign a new count and the patch updates it in place. It's a
   count of work waiting, not an alert: for unread messages use
   `notifications` or `requests`.
@@ -111,18 +109,20 @@ defmodule ShadcnDaisyui.Components.Shell do
   order, the toggle as its Expand button.
 
   **Phones**: a top row pinned while the page scrolls (`:phone_header`, then
-  the search, calendar, chat, notifications and help buttons), a bottom dock with up to four
-  of `bar` plus More, and the More sheet: the `more` groups, the
-  `:footer_item`s, the `requests` row, the `below_requests` footer items,
-  then the account section. No
-  hamburger. The circles keep their size and the `:phone_header` gives way:
-  put `min-w-0` and `truncate` on its text so it shortens.
+  the help circle; a `<.command_menu>` there fills the row), a bottom dock of actions, and the Menu
+  sheet with every page. The dock holds Search, Calendar, Chat, Notifications
+  (each when the shell has it) and Menu, in that order, the same for
+  everyone. Menu opens the sheet: the `more` groups, the `:footer_item`s, the
+  `requests` row, the `below_requests` footer items, then the account section.
+  It's lit on a page the sheet holds, and shows a dot while an item's `count`
+  is above 0. The `:phone_header` gives way to the help circle: put `min-w-0`
+  and `truncate` on its text so it shortens.
 
   **Notifications** (opt-in): `notifications={%{navigate: ~p"/notifications",
   unread: @unread}}` puts a square bell button right of Search (which then
   fills the rest of the row and drops its ⌘K hint; the shortcut still works
-  and the tooltip still names it), stacked under Search in the rail and a
-  circle beside the search circle on phones. `unread` above 0 shows a count
+  and the tooltip still names it), stacked under Search in the rail and in
+  the dock on phones. `unread` above 0 shows a count
   pill on the button's corner ("99+" above 99) and the `hero-bell-alert`
   icon; the button's label says it ("Notifications, 3 unread"). Assign a new
   count and the patch updates it in place. It's a link (`navigate` / `patch`
@@ -135,8 +135,8 @@ defmodule ShadcnDaisyui.Components.Shell do
   and on phones). With it the row is
   icon buttons of equal width: Search shows only its magnifying glass (the
   tooltip and label still name it and its shortcut), then Calendar, then the
-  bell. The rail stacks them in that order, and on phones it's a circle
-  between the search and notifications circles. A link (`navigate` / `patch`
+  bell. The rail stacks them in that order, and on phones it's in the
+  dock after Search. A link (`navigate` / `patch`
   / `href`) or a button (`phx-click`).
 
   **Chat** (opt-in): `chat={%{navigate: ~p"/chat", unread: @unread?}}` puts a
@@ -155,12 +155,11 @@ defmodule ShadcnDaisyui.Components.Shell do
   icon's corner in the rail, "99+" above 99) and the row's label says it
   ("My requests, 2 unread"). `help={%{"phx-click": show_modal("help")}}` puts
   a square Get help button (a question mark, styled like the bell) right of
-  that row, stacked under it in the rail; on phones it's a circle after the
-  search and notifications circles, and My requests is a row in the More
-  sheet. Both are links (`navigate` / `patch` / `href`) or buttons
+  that row, stacked under it in the rail; on phones it's a circle at the end of
+  the top row, and My requests is a row in the Menu sheet. Both are links (`navigate` / `patch` / `href`) or buttons
   (`phx-click`); the app builds the dialog Get help opens. A `:footer_item`
   with `position="below_requests"` (What's new) goes right under the row, in
-  the sidebar, the rail and the More sheet; without `requests` it takes the
+  the sidebar, the rail and the Menu sheet; without `requests` it takes the
   row's place, above "Collapse sidebar".
 
   **Account menu**: the person's photo or initials, name and email, then the
@@ -168,10 +167,10 @@ defmodule ShadcnDaisyui.Components.Shell do
   is a link (`navigate` / `patch` / `href` + `method`) or a button
   (`phx-click`); `soon` marks one not built yet (muted, "Soon", no action),
   `divider` puts a line above it, `destructive` styles it destructive (sign
-  out goes last). Rows are 32px in the menu, 44px in the More sheet.
+  out goes last). Rows are 32px in the menu, 44px in the Menu sheet.
 
   The person's picture: with `avatar` (an image URL) in `person`, the account
-  button (in the sidebar and the rail), the menu's heading and the More
+  button (in the sidebar and the rail), the menu's heading and the Menu
   sheet's heading draw an `avatar/1` of that photo at the initials' size
   (32px); without one (`nil`), the initials, as before. Pass `nil` when the
   person has no photo, rather than a URL that answers 404.
@@ -191,7 +190,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   its Expand button, so the rail can always be opened again; Cmd/Ctrl+B and
   the grab strip work as before), and an account item with `sidebar_toggle`
   is the toggle in the account menu: "Collapse sidebar" or "Expand sidebar"
-  as the sidebar is, with its ⌘B hint, and left out of the phone's More
+  as the sidebar is, with its ⌘B hint, and left out of the phone's Menu
   sheet (phones have no sidebar).
 
       <.app_shell nav={@nav} person={@person} collapse_row={false}>
@@ -205,24 +204,19 @@ defmodule ShadcnDaisyui.Components.Shell do
   `nav-<id>` (its count `nav-count-<id>`), `environment-badge`, `requests-open`, `requests-badge`,
   `help-open`, `sidebar-toggle`, `user-menu` (items `user-menu-<id>`), `main`,
   `phone-header`, `search-open-phone`, `calendar-open-phone`, `chat-open-phone`, `notifications-open-phone`,
-  `notifications-badge-phone`, `help-open-phone`, `bottom-bar`, `bar-<id>`,
-  `bar-more`, `more-nav` (footer items `<id>-phone`, `requests-open-phone`,
+  `notifications-badge-phone`, `help-open-phone`, `bottom-bar`,
+  `bar-menu`, `more-nav` (footer items `<id>-phone`, `requests-open-phone`,
   `requests-badge-phone`, account items `account-phone-<id>`).
   """
   attr(:nav, :list,
     required: true,
     doc:
-      "groups: [%{label, items: [%{id, label, short, path, icon, count}]}] (`count` optional: how many wait, nothing at 0)"
-  )
-
-  attr(:bar, :list,
-    default: nil,
-    doc: "the phone dock's items before More (up to four); defaults to the first four of `more`"
+      "groups: [%{label, items: [%{id, label, path, icon, count}]}] (`count` optional: how many wait, nothing at 0)"
   )
 
   attr(:more, :list,
     default: nil,
-    doc: "the groups the phone's More sheet lists; defaults to `nav`"
+    doc: "the groups the phone's Menu lists; defaults to `nav`"
   )
 
   attr(:active, :string, default: nil, doc: "the id of this page's navigation item")
@@ -261,7 +255,7 @@ defmodule ShadcnDaisyui.Components.Shell do
   attr(:requests, :map,
     default: nil,
     doc:
-      "a \"My requests\" row in the sidebar footer (above `below_requests` footer items and \"Collapse sidebar\") and in the More sheet: `%{navigate: path, unread: n}` (or `patch` / `href` / `phx-click`; optional `label`, default \"My requests\", `icon`, default \"hero-inbox\", `active`); nil for none"
+      "a \"My requests\" row in the sidebar footer (above `below_requests` footer items and \"Collapse sidebar\") and in the Menu sheet: `%{navigate: path, unread: n}` (or `patch` / `href` / `phx-click`; optional `label`, default \"My requests\", `icon`, default \"hero-inbox\", `active`); nil for none"
   )
 
   attr(:help, :map,
@@ -292,10 +286,10 @@ defmodule ShadcnDaisyui.Components.Shell do
   attr(:rest, :global)
 
   slot(:header, doc: "the top of the sidebar; must read in the 3rem rail")
-  slot(:phone_header, doc: "phones: the pinned top row, left of the search button")
+  slot(:phone_header, doc: "phones: the pinned top row, left of the help button")
 
-  slot :footer_item, doc: "a row in the sidebar footer and in the More sheet" do
-    attr(:id, :string, doc: "the sidebar row's id; the More sheet row gets `<id>-phone`")
+  slot :footer_item, doc: "a row in the sidebar footer and in the Menu sheet" do
+    attr(:id, :string, doc: "the sidebar row's id; the Menu sheet row gets `<id>-phone`")
     attr(:icon, :string, required: true)
     attr(:label, :string, required: true)
     attr(:navigate, :any)
@@ -307,11 +301,11 @@ defmodule ShadcnDaisyui.Components.Shell do
     attr(:position, :string,
       values: ~w(top below_requests),
       doc:
-        "where the row goes: \"top\" (the default: the footer's first rows) or \"below_requests\" (right under the My requests row; in the More sheet, after it)"
+        "where the row goes: \"top\" (the default: the footer's first rows) or \"below_requests\" (right under the My requests row; in the Menu sheet, after it)"
     )
   end
 
-  slot :account_item, doc: "a row in the account menu and the More sheet's account section" do
+  slot :account_item, doc: "a row in the account menu and the Menu sheet's account section" do
     attr(:id, :string, doc: "ids `user-menu-<id>` (menu) and `account-phone-<id>` (sheet)")
     attr(:icon, :string)
     attr(:navigate, :any)
@@ -325,7 +319,7 @@ defmodule ShadcnDaisyui.Components.Shell do
 
     attr(:sidebar_toggle, :boolean,
       doc:
-        "the sidebar's collapse/expand toggle (self-closing: the shell words it); left out of the More sheet"
+        "the sidebar's collapse/expand toggle (self-closing: the shell words it); left out of the Menu sheet"
     )
   end
 
@@ -334,14 +328,10 @@ defmodule ShadcnDaisyui.Components.Shell do
   def app_shell(assigns) do
     more = assigns.more || assigns.nav
 
-    bar =
-      (assigns.bar || Enum.flat_map(more, & &1.items))
-      |> Enum.take(@bar_slots)
-
     assigns =
       assign(assigns,
         more_groups: more,
-        bar_items: bar,
+        menu: menu(more, assigns),
         top_items: Enum.reject(assigns.footer_item, &below_requests?/1),
         below_items: Enum.filter(assigns.footer_item, &below_requests?/1),
         sections: account_sections(assigns.account_item),
@@ -533,64 +523,6 @@ defmodule ShadcnDaisyui.Components.Shell do
         <main id="main" class="app-shell-main">
           <div id="phone-header" class="app-shell-phone-header">
             {render_slot(@phone_header)}
-            <button
-              :if={@search}
-              type="button"
-              id="search-open-phone"
-              aria-label="Search"
-              class="btn btn-outline btn-sm btn-circle app-shell-phone-search"
-              phx-click={JS.dispatch("shadcn:show-dialog", to: "##{@search}")}
-            >
-              <span class="hero-magnifying-glass size-4" aria-hidden="true"></span>
-            </button>
-            <.shell_action
-              :if={@calendar}
-              item={@calendar.item}
-              id="calendar-open-phone"
-              aria-label={@calendar.label}
-              aria-current={@calendar.active && "page"}
-              class="btn btn-outline btn-sm btn-circle app-shell-phone-calendar"
-            >
-              <span class={[calendar_icon(@calendar), "size-4"]} aria-hidden="true"></span>
-            </.shell_action>
-            <.shell_action
-              :if={@chat}
-              item={@chat.item}
-              id="chat-open-phone"
-              data-tip={@chat.disabled && @chat.tip}
-              aria-label={@chat.aria}
-              aria-current={@chat.active && "page"}
-              aria-disabled={@chat.disabled && "true"}
-              class={[
-                "btn btn-outline btn-sm btn-circle app-shell-phone-chat",
-                @chat.disabled && "tooltip tooltip-bottom"
-              ]}
-            >
-              <span class={[chat_icon(@chat), "size-4"]} aria-hidden="true"></span>
-              <span
-                :if={@chat.unread}
-                id="chat-dot-phone"
-                class="app-shell-unread"
-                aria-hidden="true"
-              ></span>
-            </.shell_action>
-            <.shell_action
-              :if={@bell}
-              item={@bell.item}
-              id="notifications-open-phone"
-              aria-label={@bell.aria}
-              class="btn btn-outline btn-sm btn-circle app-shell-phone-notifications"
-            >
-              <span class={[@bell.icon, "size-4"]} aria-hidden="true"></span>
-              <span
-                :if={@bell.count}
-                id="notifications-badge-phone"
-                class="app-shell-count"
-                aria-hidden="true"
-              >
-                {@bell.count}
-              </span>
-            </.shell_action>
             <.shell_action
               :if={@help}
               item={@help.item}
@@ -608,33 +540,81 @@ defmodule ShadcnDaisyui.Components.Shell do
       </div>
 
       <nav id="bottom-bar" aria-label="Main" class="dock app-shell-dock">
-        <.link
-          :for={item <- @bar_items}
-          id={"bar-" <> item.id}
-          navigate={item.path}
-          aria-label={item_aria(item)}
-          aria-current={item.id == @active && "page"}
-          class={item.id == @active && "dock-active"}
+        <button
+          :if={@search}
+          type="button"
+          id="search-open-phone"
+          aria-haspopup="dialog"
+          phx-click={JS.dispatch("shadcn:show-dialog", to: "##{@search}")}
         >
-          <span class={[item.icon, "size-5"]} aria-hidden="true"></span>
-          <span :if={item_count(item)} class="app-shell-dot" aria-hidden="true"></span>
-          <span class="dock-label">{item[:short] || item.label}</span>
-        </.link>
+          <span class="hero-magnifying-glass size-5" aria-hidden="true"></span>
+          <span class="dock-label">Search</span>
+        </button>
+        <.shell_action
+          :if={@calendar}
+          item={@calendar.item}
+          id="calendar-open-phone"
+          aria-label={@calendar.label}
+          aria-current={@calendar.active && "page"}
+          class={@calendar.active && "dock-active"}
+        >
+          <span class={[calendar_icon(@calendar), "size-5"]} aria-hidden="true"></span>
+          <span class="dock-label">{@calendar.label}</span>
+        </.shell_action>
+        <.shell_action
+          :if={@chat}
+          item={@chat.item}
+          id="chat-open-phone"
+          data-tip={@chat.disabled && @chat.tip}
+          aria-label={@chat.aria}
+          aria-current={@chat.active && "page"}
+          aria-disabled={@chat.disabled && "true"}
+          class={[@chat.active && "dock-active", @chat.disabled && "tooltip tooltip-top"]}
+        >
+          <span class={[chat_icon(@chat), "size-5"]} aria-hidden="true"></span>
+          <span
+            :if={@chat.unread}
+            id="chat-dot-phone"
+            class="app-shell-unread"
+            aria-hidden="true"
+          ></span>
+          <span class="dock-label">{@chat.label}</span>
+        </.shell_action>
+        <.shell_action
+          :if={@bell}
+          item={@bell.item}
+          id="notifications-open-phone"
+          aria-label={@bell.aria}
+        >
+          <span class={[@bell.icon, "size-5"]} aria-hidden="true"></span>
+          <span
+            :if={@bell.count}
+            id="notifications-badge-phone"
+            class="app-shell-count"
+            aria-hidden="true"
+          >
+            {@bell.count}
+          </span>
+          <span class="dock-label">{@bell.label}</span>
+        </.shell_action>
         <button
           type="button"
-          id="bar-more"
+          id="bar-menu"
           aria-haspopup="dialog"
+          aria-label={@menu.aria}
+          class={@menu.active && "dock-active"}
           phx-click={JS.dispatch("shadcn:show-dialog", to: "#more-nav")}
         >
-          <span class="hero-ellipsis-horizontal size-5" aria-hidden="true"></span>
-          <span class="dock-label">More</span>
+          <span class="hero-squares-2x2 size-5" aria-hidden="true"></span>
+          <span :if={@menu.waiting} class="app-shell-dot" aria-hidden="true"></span>
+          <span class="dock-label">Menu</span>
         </button>
       </nav>
 
       <dialog
         id="more-nav"
         class="drawer-bottom app-shell-more"
-        aria-label="More"
+        aria-label="Menu"
         phx-mounted={JS.ignore_attributes(["open"])}
       >
         <div class="app-shell-handle" aria-hidden="true"></div>
@@ -716,7 +696,7 @@ defmodule ShadcnDaisyui.Components.Shell do
 
   attr(:item, :map, required: true)
 
-  # The same `:footer_item` as a row in the phone's More sheet.
+  # The same `:footer_item` as a row in the phone's Menu sheet.
   defp sheet_footer_row(assigns) do
     ~H"""
     <.shell_action
@@ -747,7 +727,7 @@ defmodule ShadcnDaisyui.Components.Shell do
     )
   end
 
-  # The More sheet's account items: no sidebar toggle (phones have no
+  # The Menu sheet's account items: no sidebar toggle (phones have no
   # sidebar). A divider on a dropped toggle moves to the item after it.
   defp phone_account_items(items) do
     {kept, _divider} =
@@ -876,6 +856,22 @@ defmodule ShadcnDaisyui.Components.Shell do
   defp calendar_icon(%{active: true}), do: "hero-calendar-solid"
   defp calendar_icon(_calendar), do: "hero-calendar"
 
+  # The dock's Menu button: lit on a page the Menu holds, with a dot while work
+  # waits on one of them (an item's `count`).
+  defp menu(groups, assigns) do
+    items = Enum.flat_map(groups, & &1.items)
+    waiting = Enum.any?(items, &item_count/1)
+    requests = assigns.requests || %{}
+
+    %{
+      active:
+        requests[:active] == true or
+          (assigns.active != nil and Enum.any?(items, &(&1.id == assigns.active))),
+      waiting: waiting,
+      aria: if(waiting, do: "Menu, work waiting")
+    }
+  end
+
   # The Chat button's parts: something unread is a dot and a word, not a number.
   # Disabled, it has nowhere to go and says nothing of what's unread. It stays
   # focusable (aria-disabled), so its tip, which says why, can be reached; the JS
@@ -888,6 +884,7 @@ defmodule ShadcnDaisyui.Components.Shell do
 
     %{
       item: %{},
+      label: label,
       active: false,
       unread: false,
       disabled: true,
@@ -902,6 +899,7 @@ defmodule ShadcnDaisyui.Components.Shell do
 
     %{
       item: c,
+      label: label,
       active: c[:active] == true,
       unread: unread,
       disabled: false,

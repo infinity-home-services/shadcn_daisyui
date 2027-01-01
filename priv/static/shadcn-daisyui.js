@@ -106,7 +106,7 @@ if (typeof window !== "undefined" && typeof MutationObserver !== "undefined" && 
 // script is missing). `shadcn:toggle-sidebar` (toggle_sidebar/1: the grab strip
 // and the "Collapse sidebar" row) toggles it, and so does Cmd/Ctrl+B outside
 // fields on a page with a shell. There, every open dialog also closes when
-// LiveView starts navigating to another page (a link in the More sheet or the
+// LiveView starts navigating to another page (a link in the Menu sheet or the
 // search) - not on its other page-loading events (a reconnect, a patch).
 // Window listeners only: CSP-safe, dead views and LiveView alike.
 //
@@ -349,7 +349,7 @@ if (typeof window !== "undefined" && !window.__shadcnScrollEdges) {
 }
 
 // Dragging a bottom drawer closed, as a native sheet does: <.drawer>, the app
-// shell's More sheet and <.command_menu>'s drawer (or an app's own popover
+// shell's Menu sheet and <.command_menu>'s drawer (or an app's own popover
 // wearing .command-menu-panel). It follows the finger 1:1 and the backdrop
 // lightens with it; let go after a downward flick, or past a third of its
 // height, and it closes the way a tap on the backdrop would (so `on_close`
@@ -1707,7 +1707,7 @@ function initResizable(root) {
 }
 
 // Dead views: a tapped dock button becomes the active one. A button that opens
-// a popup (aria-haspopup, e.g. the app shell's More) is not a destination.
+// a popup (aria-haspopup, e.g. the app shell's Menu) is not a destination.
 function initDock(scope) {
   ;(scope || document).addEventListener("click", (e) => {
     const btn = e.target.closest(".dock button:not([aria-haspopup])")
