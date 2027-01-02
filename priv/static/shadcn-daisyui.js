@@ -523,8 +523,11 @@ if (typeof window !== "undefined" && window.visualViewport && !window.__shadcnVi
   const phoneField = (el) =>
     phone.matches && el?.matches?.("input, textarea") && el.closest("dialog.phone-full") ? el : null
   const reveal = (field) => field?.isConnected && field.scrollIntoView({ block: "nearest" })
+  // an iPhone's innerHeight shrinks as the page slides up behind the keyboard;
+  // the document's own height doesn't
+  const full = () => Math.max(window.innerHeight, document.documentElement.clientHeight)
   const measure = (e) => {
-    const keyboard = vv.scale === 1 && window.innerHeight - vv.height > 120
+    const keyboard = vv.scale === 1 && full() - vv.height > 120
     const style = document.documentElement.style
     if (keyboard) {
       style.setProperty("--visual-height", vv.height + "px")
@@ -553,6 +556,18 @@ if (typeof window !== "undefined" && window.visualViewport && !window.__shadcnVi
   }, true)
 }
 
+// Dragging a search's results puts the keyboard away, as a phone's own search
+// does. Over an open keyboard an iPhone often slides the whole screen instead
+// of scrolling the list, and it's the results that are wanted by then.
+if (typeof window !== "undefined" && !window.__shadcnSearchDrag) {
+  window.__shadcnSearchDrag = true
+  document.addEventListener("touchmove", (e) => {
+    const field = document.activeElement
+    if (e.target instanceof Element && e.target.closest("dialog.command-dialog [data-command-list]") &&
+      field?.matches?.("[data-command-search]")) field.blur()
+  }, { passive: true, capture: true })
+}
+
 // The shell's page never scrolls (#main does), but an iPhone can leave it slid
 // up under the clock after it's turned with something open. Once the turn has
 // settled, put it back, unless a keyboard is holding it there.
@@ -561,7 +576,7 @@ if (typeof window !== "undefined" && !window.__shadcnTurned) {
   window.matchMedia?.("(orientation: portrait)").addEventListener?.("change", () => {
     for (const ms of [50, 400]) setTimeout(() => {
       const vv = window.visualViewport
-      const keyboard = vv && vv.scale === 1 && window.innerHeight - vv.height > 120
+      const keyboard = vv && vv.scale === 1 && Math.max(window.innerHeight, document.documentElement.clientHeight) - vv.height > 120
       if (!keyboard && document.querySelector(".app-shell")) window.scrollTo(0, 0)
     }, ms)
   })

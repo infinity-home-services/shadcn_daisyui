@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.2] - 2027-01-02
+
+### Fixed
+
+- `<.command>` on a phone: dragging its results puts the keyboard away and
+  scrolls them. An iPhone could slide the search field off the screen instead.
+  The page under an open dialog or picker stays still on phones.
+
 ## [0.65.1] - 2027-01-02
 
 ### Fixed

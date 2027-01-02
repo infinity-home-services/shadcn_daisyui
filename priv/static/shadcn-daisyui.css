@@ -5480,7 +5480,8 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
     width: 100%;
     max-width: none;
     height: 100dvh;
-    padding-bottom: calc(100dvh - var(--visual-height, 100dvh));
+    padding-top: var(--visual-top, 0px);
+    padding-bottom: max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px)));
     max-height: none;
     flex-direction: column;
     border-radius: 0;
@@ -5530,6 +5531,8 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
    --------------------------------------------------------------------------- */
 .dialog-close { display: none; }
 @media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
+  /* the page under an open dialog or picker stays still */
+  html:has(dialog[open], .command-menu-panel:popover-open) .app-shell-main { overflow: hidden; }
   dialog.phone-full { touch-action: none; }
   dialog.modal.phone-full > .modal-box {
     width: 100%;
