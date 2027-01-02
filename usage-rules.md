@@ -474,8 +474,9 @@ way. Check every page at that width (and 430) before it ships.
 - **One search icon.** Name what the app's search covers on its `<.command>`,
   `everywhere="All of Atlas"`: phones then have one search icon, the shell's. On
   a list it opens the list's own search ("Search orders", from `search_name` or
-  the noun), which narrows the list in place, with a switch under the box to
-  everywhere and back, the words kept; elsewhere it opens the command. Back from
+  the noun), which narrows the list in place, with a switch under the box that
+  goes on to everywhere, the words kept: the command, full screen, with an arrow
+  back to the list. Elsewhere it opens the command. Back from
   a result opens its results again. A list of your own (not a `<.data_table>`)
   puts `<.search_everywhere />` in its no-match `<.empty>`'s `<:actions>`. Never
   add a second search icon or a "search everything" row of your own.

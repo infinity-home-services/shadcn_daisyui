@@ -1083,8 +1083,8 @@ if (typeof window !== "undefined" && !window.__shadcnToolbarCancel) {
 
 // One search on phones (<.command everywhere="All of Atlas">). The shell's icon
 // opens the search of the list on the page, when there is one; the switch under
-// the box goes between that list and everywhere, and carries the words. Opened
-// from a list, the command sits where the list's box was: `data-search-scoped` on
+// the list's box goes on to everywhere, and carries the words. Opened from a list,
+// the command fills the screen with an arrow back to it: `data-search-scoped` on
 // <html>, where no LiveView patch takes it away.
 const scopePhone = () => window.matchMedia("(width < 48rem)").matches
 const listSearch = () => [...document.querySelectorAll(".app-shell-page .table-toolbar-search input")]
@@ -1106,18 +1106,9 @@ function searchEverywhere(dialog, words, keyboard) {
   const bar = input && input.closest(".table-toolbar")
   dialog.__sdSeed = { words, keyboard }
   if (bar) {
-    const box = input.parentElement.getBoundingClientRect()
-    // out of sight until it's used (back from a result): the line it opens on
-    const line = bar.querySelector(".table-toolbar-tools").getBoundingClientRect()
     const root = document.documentElement
     clearTimeout(root.__sdScoped)
-    root.style.setProperty("--search-top", `${Math.max(0, line.top)}px`)
-    if (box.width > 100) root.style.setProperty("--search-end", `${root.clientWidth - box.right}px`)
-    dialog.querySelector('[data-scope="list"]').textContent = bar.querySelector('[data-scope="list"]').textContent
-    // and its switch where the list's is
-    const scope = bar.querySelector(".search-scope").getBoundingClientRect()
-    const gap = scope.top - box.bottom
-    root.style.setProperty("--search-gap", scope.height && gap > 0 && gap < 32 ? `${gap}px` : "0.75rem")
+    dialog.querySelector('[data-scope="list"] > span').textContent = `Back to ${bar.querySelector('[data-scope="list"]').textContent}`
     root.setAttribute("data-search-scoped", "")
   }
   // showModal would put the cursor, and the keyboard, in the box
@@ -1125,6 +1116,11 @@ function searchEverywhere(dialog, words, keyboard) {
   row.inert = !keyboard
   dialog.showModal()
   row.inert = false
+  // nor leave it on a button or a result, which would wear a focus ring
+  if (!keyboard) {
+    dialog.tabIndex = -1
+    dialog.focus()
+  }
   hostToasts()
 }
 function setListSearch(input, words) {
@@ -1148,7 +1144,7 @@ if (typeof window !== "undefined" && !window.__shadcnOneSearch) {
   else nameScopes()
   // the switch takes no focus, or the box would close before the tap lands
   document.addEventListener("mousedown", (e) => {
-    if (e.target instanceof Element && e.target.closest("[data-search-scope]")) e.preventDefault()
+    if (e.target instanceof Element && e.target.closest("[data-search-scope], .command-back")) e.preventDefault()
   })
   const scoped = () => document.documentElement.hasAttribute("data-search-scoped")
   const closed = () => {

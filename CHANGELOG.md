@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.69.0] - 2027-01-02
+
+Everywhere fills a phone's screen, with an arrow back to the list.
+
+### Changed
+
+- On phones, a `<.command everywhere>` opened from a list fills the screen, as it
+  does elsewhere, with an arrow back to the list (the words kept) in place of the
+  page's top row and the switch. The list's own search keeps its switch.
+
+### Fixed
+
+- Opened with the phone's keyboard away (back from a result, or a list with no
+  match), it no longer draws a focus ring on a button.
+
 ## [0.68.2] - 2027-01-02
 
 The search box's focus ring is whole on phones.

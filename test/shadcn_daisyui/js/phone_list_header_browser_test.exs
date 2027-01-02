@@ -204,29 +204,30 @@ defmodule ShadcnDaisyui.JS.PhoneListHeaderBrowserTest do
           $('.table-toolbar [data-scope="everywhere"]').click()
           await tick()
           r.over = dialog.open && words.value === "pat" && d.activeElement === words
-          r.overTop = box("#search").top
-          r.overBox = words.parentElement.getBoundingClientRect().top
-          r.overScope = box("#search .search-scope")
-          r.back = $('#search [data-scope="list"]').textContent
+          r.overBox = box("#search")
+          r.arrow = box("#search .command-back")
+          r.back = $("#search .command-back").textContent.trim()
           words.value = "sam"
           let heard = 0
           list.addEventListener("input", () => { heard++ })
           $('#search [data-scope="list"]').click()
           await tick()
           r.carried = !dialog.open && list.value === "sam" && heard === 1 && d.activeElement === list
+          list.blur()
           $(".search-everywhere").click()
           await tick()
-          r.fromEmpty = dialog.open && words.value === "sam"
+          // the keyboard away: nothing in it wears a focus ring
+          r.fromEmpty = dialog.open && words.value === "sam" && d.activeElement === dialog
           $("#search .command-cancel").click()
           await tick()
           r.ended = !dialog.open && list.value === ""
           $(".table-toolbar").remove()
           open()
           await tick()
-          r.elsewhere = [dialog.open, words.value, shown("#search .search-scope")]
+          r.elsewhere = [dialog.open, words.value, shown("#search .command-back")]
         } else {
           await tick()
-          r.scope = shown("#search .search-scope") || shown(".table-toolbar .search-scope") || shown(".search-everywhere")
+          r.scope = shown("#search .command-back") || shown(".table-toolbar .search-scope") || shown(".search-everywhere")
         }
       } else {
         const r = out[key] = {
@@ -358,12 +359,10 @@ defmodule ShadcnDaisyui.JS.PhoneListHeaderBrowserTest do
       refute r["emptyBefore"], msg
       assert r["empty"], msg
 
-      # everywhere, with the words, and the switch where it was
-      assert r["over"] and r["back"] == "Orders", msg
-      assert r["overBox"] == r["box"]["top"], msg
-      # room above the box for its focus ring, which the dialog's edge would cut off
-      assert r["overTop"] == r["box"]["top"] - 4, msg
-      assert r["overScope"] == r["scope"], msg
+      # everywhere, with the words, fills the screen, with an arrow back to the list
+      assert r["over"] and r["back"] == "Back to Orders", msg
+      assert r["overBox"]["top"] == 0 and r["overBox"]["width"] == width, msg
+      assert r["arrow"]["width"] == 44 and r["arrow"]["height"] == 44, msg
       assert r["carried"] and r["fromEmpty"] and r["ended"], msg
 
       # a page with nothing to search goes straight there

@@ -5765,6 +5765,8 @@ dialog.command-dialog {
   transition: opacity 0.18s ease, transform 0.18s ease, overlay 0.18s allow-discrete,
     display 0.18s allow-discrete;
 }
+/* holds the focus when its box shouldn't open the keyboard */
+dialog.command-dialog:focus { outline: none; }
 dialog.command-dialog[open] { opacity: 1; transform: none; }
 /* the search input takes the row's free space (not 100% of it), so the icon
    and the spinner beside it keep their full 16px */
@@ -5838,46 +5840,32 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
   :root:has(dialog[data-everywhere]) .app-shell-page:has(.table-toolbar-search input:not(:placeholder-shown)) .empty-state-actions:has(> .search-everywhere:only-child) { display: flex; }
 }
 
-/* opened from a list's switch on a phone: the box stays where the list's was
-   (--search-top, --search-end: shadcn-daisyui.js), with the switch under it,
-   and the page's top row stays in view above */
+/* opened from a list's switch on a phone: it fills the screen, with an arrow
+   back to the list beside a box like the list's (data-search-scoped:
+   shadcn-daisyui.js). The row: 4px, the arrow's 44px, the box, Cancel's 76px, 4px */
+.command-back { display: none; }
 @media (width < 48rem) {
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > .search-scope { display: grid; flex: none; margin: 0.5rem 1rem; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] .command-back { display: inline-flex; flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere][data-leaving] { display: none !important; }
 }
 @media (width < 40rem) {
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere] {
-    /* 4px above the box, so its focus ring isn't cut off at the dialog's edge */
-    top: max(0px, var(--search-top, 0px) - 4px);
-    height: calc(100dvh - max(0px, var(--search-top, 0px) - 4px));
-    padding-top: min(4px, var(--search-top, 0px));
-    background-color: var(--background);
-    transform: none;
-    transition: none;
-  }
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere]::backdrop { background-color: transparent !important; transition: none; }
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere][data-leaving] { display: none !important; }
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > div:has(> [data-command-search]) {
-    position: relative;
-    height: 2.25rem;
-    border: 0;
-    padding-block: 0;
-    padding-inline: calc(var(--page-left, 1rem) + 0.75rem) var(--page-right, 1rem);
-  }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] { transform: none; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > div:has(> [data-command-search]) { position: relative; gap: 0; padding: 0.25rem; }
   :root[data-search-scoped] dialog.command-dialog[data-everywhere] > div:has(> [data-command-search])::before {
     content: "";
     position: absolute;
-    inset-block: 0;
-    inset-inline: var(--page-left, 1rem) var(--search-end, 5rem);
+    inset-block: 0.5rem;
+    inset-inline: 3rem 5rem;
     border: 1px solid var(--input);
     border-radius: var(--radius-md);
     background-color: var(--input-background);
     pointer-events: none;
   }
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > div:has(> [data-command-search]:focus)::before { border-color: var(--ring); box-shadow: var(--ring-shadow); }
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere] [data-command-search] { position: relative; height: 2.25rem; }
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere] .command-cancel { height: 2.25rem; min-height: 0; padding-inline: 0.5rem; }
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > .search-scope { margin: var(--search-gap, 0.75rem) var(--page-right, 1rem) 0.75rem var(--page-left, 1rem); }
-  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > [data-command-list] { border-top: 1px solid var(--border-color); background-color: var(--card); }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > div:has(> [data-command-search]):has(> :focus[data-command-search])::before { border-color: var(--ring); box-shadow: var(--ring-shadow); }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] .command-back + * { position: relative; flex: none; margin-inline: 0.75rem 0.5rem; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] [data-command-search] { position: relative; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] [data-command-spinner] { margin-inline: 0.5rem; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] .command-cancel { width: 4.75rem; min-height: 0; padding-inline: 0; }
 }
 
 /* ---------------------------------------------------------------------------
