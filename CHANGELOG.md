@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.67.1] - 2027-01-02
+
+A list's search on phones no longer shows the page's title through it.
+
+### Fixed
+
+- On phones, the page's title stays hidden while a `<.table_toolbar>`'s search
+  holds words, not only while it has focus. It showed through the search once
+  the keyboard was put away.
+
 ## [0.67.0] - 2027-01-02
 
 A list's header on phones is two lines shorter and keeps every tool it had.
