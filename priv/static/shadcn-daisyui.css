@@ -3888,6 +3888,9 @@
     .app-shell-main:has(.sticky-top:not(.sticky-top-loose), > .app-shell-page[data-fill]) > .app-shell-phone-header { position: static; }
     .app-shell-main { overscroll-behavior-y: contain; }   /* or Safari slides the page under its bar */
     .sticky-top { top: -1.5rem; }
+    /* one with tabs or filters under its title took most of the screen: it
+       scrolls away, as a list's does */
+    .sticky-top:has(> :nth-child(2)), .sticky-top:has(> :nth-child(2))[data-stuck] { position: static; border-bottom-color: transparent; box-shadow: none; }
     .app-shell-page[data-fill] { flex: none; height: calc(100dvh + 4rem); }
     .app-shell-page[data-fill]:has(:is(.data-table-scroll, .table-scroll, .dock-scroll)) { height: auto; }
     .app-shell-page[data-fill] > :is(:is(.data-table-scroll, .table-scroll, .dock-scroll), :has(.data-table-scroll, .table-scroll, .dock-scroll)) { flex: none; height: 100dvh; }
@@ -5029,32 +5032,30 @@
       padding-left: clamp(0px, var(--band), var(--safe-left));
       padding-right: clamp(0px, var(--band), var(--safe-right));
     }
-    .app-shell-main .card.data-table:not(.card .card) tbody tr { position: relative; }
-    /* drawn from a cell, placed by the row (a row's own ::after would be a cell) */
-    .app-shell-main .card.data-table:not(.card .card) tbody tr:not(:last-child) > td:first-child::before {
+    /* each line is one piece, drawn from a cell and placed by the row (a row's
+       own ::after would be a cell) */
+    .app-shell-main .card.data-table:not(.card .card) tbody tr { position: relative; border-bottom-color: transparent; }
+    .app-shell-main .card.data-table:not(.card .card) tbody tr:not(:last-child) > :is(td:first-child:not(.data-table-check), .data-table-check + td)::before {
       content: "";
       position: absolute;
       inset: auto calc(-1 * var(--safe-right)) 0 calc(-1 * var(--safe-left));
       height: 1px;
-      background: linear-gradient(var(--border-color), var(--border-color)) left / var(--safe-left) 1px no-repeat,
-        linear-gradient(var(--border-color), var(--border-color)) right / var(--safe-right) 1px no-repeat;
+      background-color: var(--border-color);
       pointer-events: none;
     }
-    .app-shell-main .card.data-table:not(.card .card)::before,
-    .app-shell-main .card.data-table:not(.card .card)::after {
+    .app-shell-main .card.data-table:not(.card .card) thead th { box-shadow: none; }
+    .app-shell-main .card.data-table:not(.card .card)::before {
       --band: (100% - var(--page-width) - 2px) * 1000;
       content: "";
       position: absolute;
-      z-index: 10;
-      top: 0;
-      left: 0;
-      width: clamp(0px, var(--band), var(--safe-left));
+      z-index: 11;
+      inset: 0 0 auto;
       height: var(--data-table-head);
-      background-color: var(--card);
+      background: linear-gradient(var(--card), var(--card)) left / clamp(0px, var(--band), var(--safe-left)) 100% no-repeat,
+        linear-gradient(var(--card), var(--card)) right / clamp(0px, var(--band), var(--safe-right)) 100% no-repeat;
       box-shadow: inset 0 -1px 0 var(--border-color);
       pointer-events: none;
     }
-    .app-shell-main .card.data-table:not(.card .card)::after { left: auto; right: 0; width: clamp(0px, var(--band), var(--safe-right)); }
     .app-shell-main .card:not(.number-card) .card-body { padding: 1.5rem 1rem; }
     .app-shell-main .number-card-body { padding: 1rem; }
     .app-shell-main :is(.table-card-header, .table-card-row, .table-card-empty) { padding-inline: 1rem; }

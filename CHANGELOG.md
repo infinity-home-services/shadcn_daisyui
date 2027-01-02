@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   band from edge to edge, as it is upright; cards side by side stay tiles.
 - The dock is shorter there (44px), each page's name beside its icon, and as
   wide as its pages. `--dock-space` follows.
+- A page header with tabs or filters under its title scrolls away there, as a
+  list page's already did; pinned, it left little of the page to read.
 
 ### Added
 
