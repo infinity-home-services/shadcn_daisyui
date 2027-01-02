@@ -233,8 +233,10 @@ if (typeof window !== "undefined" && !window.__shadcnShell) {
 // camera's cutout and says how much to leave. Chrome on an iPhone keeps the page
 // clear of it and still says so, and leaving it again makes a wide empty strip.
 // So when the page is already short of the screen's long side by that much,
-// <html> gets data-page-inset, and --safe-left and --safe-right are 0.
-if (typeof window !== "undefined" && /iPhone/.test(navigator.userAgent) && !window.__shadcnPageInset) {
+// <html> gets data-page-inset, and --safe-left and --safe-right are 0. Never in
+// Safari or from the Home Screen: a new tab's width is wrong there at first.
+if (typeof window !== "undefined" && /iPhone/.test(navigator.userAgent) && !window.__shadcnPageInset &&
+  !navigator.standalone && !/ Version\/[\d.]+ .*Safari\//.test(navigator.userAgent)) {
   window.__shadcnPageInset = true
   const inset = () => {
     const root = document.documentElement
@@ -249,6 +251,21 @@ if (typeof window !== "undefined" && /iPhone/.test(navigator.userAgent) && !wind
   window.addEventListener("resize", inset, { passive: true })
   // the styles may land after this script
   window.addEventListener("load", inset)
+}
+
+// A phone on its side: a `fill` page's list comes up to the whole screen as
+// #main scrolls, and its rows scroll only from there. <html> has data-main-end
+// while #main is at its end (on <html>, so a patch never drops it).
+if (typeof window !== "undefined" && !window.__shadcnMainEnd) {
+  window.__shadcnMainEnd = true
+  const sync = () => {
+    const main = document.getElementById("main")
+    document.documentElement.toggleAttribute("data-main-end",
+      !!main && main.scrollTop + main.clientHeight >= main.scrollHeight - 2)
+  }
+  // scroll doesn't bubble: listen in the capture phase
+  document.addEventListener("scroll", (e) => { if (e.target.id === "main") sync() }, { capture: true, passive: true })
+  for (const on of ["load", "resize", "phx:page-loading-stop"]) window.addEventListener(on, () => requestAnimationFrame(sync), { passive: true })
 }
 
 // App shell's dock: the highlight under the current button moves as an iPhone
@@ -439,6 +456,13 @@ if (typeof window !== "undefined" && !window.__shadcnDock) {
   document.addEventListener("toggle", (e) => {
     if (e.target instanceof HTMLElement && e.target.popover !== null && e.newState === "closed" && !loading && !open()) settle()
   }, true)
+  // turned while another app was in front: nothing was drawn meanwhile
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return
+    running = false
+    drag = null
+    requestAnimationFrame(() => { if (!loading && !open()) settle(true) })
+  })
   window.addEventListener("resize", () => {
     settle(true)
     if (mark(dock())) reseat(dock(), true)
@@ -487,8 +511,9 @@ if (typeof window !== "undefined" && !window.__shadcnDock) {
 if (typeof window !== "undefined" && window.visualViewport && !window.__shadcnVisualHeight) {
   window.__shadcnVisualHeight = true
   const vv = window.visualViewport
+  const phone = window.matchMedia("(width < 40rem), (height < 31.25rem) and (pointer: coarse)")
   const phoneField = (el) =>
-    window.innerWidth < 640 && el?.matches?.("input, textarea") && el.closest("dialog.phone-full") ? el : null
+    phone.matches && el?.matches?.("input, textarea") && el.closest("dialog.phone-full") ? el : null
   const reveal = (field) => field?.isConnected && field.scrollIntoView({ block: "nearest" })
   const measure = (e) => {
     const keyboard = vv.scale === 1 && window.innerHeight - vv.height > 120
@@ -653,7 +678,8 @@ if (typeof window !== "undefined" && !window.__shadcnScrollEdges) {
   }, { capture: true, passive: true })
 }
 
-// Dragging a bottom drawer closed, as a native sheet does: <.drawer>, the app
+// Dragging a bottom drawer closed, as a native sheet does: <.drawer>, a phone's
+// <.sheet> (one that fills the screen has its close button instead), the app
 // shell's Menu sheet and <.command_menu>'s drawer (or an app's own popover
 // wearing .command-menu-panel). It follows the finger 1:1 and the backdrop
 // lightens with it; let go after a downward flick, or past a third of its
@@ -668,7 +694,8 @@ if (typeof window !== "undefined" && !window.__shadcnScrollEdges) {
 //   - The touchmove listener has to be on the drawer before the touch starts
 //     (Safari ignores preventDefault from one added during it) and can't be
 //     passive, so it's on open drawers only, never the page.
-const DRAG_DRAWER = "dialog.drawer-bottom, .command-menu-panel"
+const DRAG_DRAWER = "dialog.drawer-bottom, dialog.sheet:not(.phone-full), .command-menu-panel"
+const PHONE = "(width < 40rem), (height < 31.25rem) and (pointer: coarse)" // where a sheet is a drawer
 const DRAG_HANDLE = ".drawer-handle, .app-shell-handle, .command-menu-handle"
 const DRAG_CLOSE_AT = 1 / 3 // of the drawer's height
 const DRAG_FLICK = 0.4 // px a ms
@@ -680,7 +707,7 @@ if (typeof window !== "undefined" && !window.__shadcnDrawerDrag) {
   let drag = null
 
   const isOpen = (d) => d instanceof HTMLDialogElement
-    ? d.open
+    ? d.open && (!d.matches(".sheet") || window.matchMedia(PHONE).matches)
     : d.getAttribute("data-mode") === "drawer" && d.matches(":popover-open")
   // the drawer a press is in; not one behind a dialog or picker opened from it
   const drawerOf = (t) => {

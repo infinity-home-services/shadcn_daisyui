@@ -3873,12 +3873,17 @@
 
   /* a phone on its side: the shell is the phone's, but there's no height to
      spare. The top row scrolls away where a page header pins (at the very top
-     then), and a `fill` page is a screen and its header tall, so #main scrolls
-     until the list's rows have the whole screen. */
+     then), and a `fill` page's list is a screen tall, so #main scrolls until
+     its rows have the whole screen. Until then a swipe on the rows moves the
+     page, not them (data-main-end on <html>, set by shadcn-daisyui.js). */
   @media (height < 31.25rem) and (pointer: coarse) {
     .app-shell-main:has(.sticky-top:not(.sticky-top-loose), > .app-shell-page[data-fill]) > .app-shell-phone-header { position: static; }
     .sticky-top { top: -1.5rem; }
     .app-shell-page[data-fill] { flex: none; height: calc(100dvh + 4rem); }
+    .app-shell-page[data-fill]:has(:is(.data-table-scroll, .table-scroll, .dock-scroll)) { height: auto; }
+    .app-shell-page[data-fill] > :is(:is(.data-table-scroll, .table-scroll, .dock-scroll), :has(.data-table-scroll, .table-scroll, .dock-scroll)) { flex: none; height: 100dvh; }
+    .app-shell-page[data-fill] :is(.data-table-scroll, .table-scroll, .dock-scroll) { overscroll-behavior: auto !important; }
+    :root:not([data-main-end]) .app-shell-page[data-fill] :is(.data-table-scroll, .table-scroll, .dock-scroll) { overflow-y: hidden !important; }
     .app-shell-page[data-fill] > .sticky-top { position: static; }
     .app-shell-bottom { justify-content: center; }
     .app-shell-dock.dock { max-width: 26rem; }
@@ -5258,7 +5263,7 @@
 @keyframes code-block-fade-b { from { --code-block-fade-b: var(--code-block-fade); } to { --code-block-fade-b: 0px; } }
 
 /* ---------------------------------------------------------------------------
-   Sheet — a right-side slide-over built on <dialog>. Animates in AND out via
+   Sheet — a right-side slide-over (phones: a bottom drawer) built on <dialog>. Animates in AND out via
    @starting-style + transition-behavior: allow-discrete (top-level, not layered).
    --------------------------------------------------------------------------- */
 dialog.sheet {
@@ -5393,6 +5398,43 @@ dialog[data-scroll-bottom] > :is(.sheet-body:has(+ .sheet-footer), .drawer-body:
 .drawer-header { text-align: center; }
 @media (width >= 40rem) { .drawer-header { text-align: start; } }
 
+/* phones, on their side too: a sheet comes up from the bottom, as a drawer does,
+   and drags closed like one. Unlayered, so a width class doesn't narrow it. */
+@media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
+  dialog.sheet {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: 85dvh;
+    border: 0 solid var(--popover);
+    border-width: 1px var(--safe-right) 0 var(--safe-left);
+    border-top-color: var(--overlay-border);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    translate: 0 100%;
+  }
+  @starting-style { dialog.sheet[open] { translate: 0 100%; } }
+  dialog.sheet::backdrop { transition: background-color var(--drawer-speed, 0.3s); }
+  dialog.sheet[open]::backdrop { background-color: oklch(0 0 0 / calc(0.5 * var(--drawer-shown, 1))); }
+  @starting-style { dialog.sheet[open]::backdrop { background-color: oklch(0 0 0 / 0); } }
+  /* the handle */
+  dialog.sheet:not(.phone-full)::before {
+    content: "";
+    flex: none;
+    width: 3rem;
+    height: 0.375rem;
+    margin: 1rem auto 0.5rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--muted);
+  }
+  dialog.sheet:not(.phone-full):not(:has(> .sheet-body)) { padding-top: 0; }
+  dialog.sheet:not(.phone-full) > .sheet-header { padding-top: 0.5rem; }
+  dialog.sheet:not(.phone-full) > .sheet-header > button.absolute { top: 2.25rem; }   /* level with the title */
+}
+@media (height < 31.25rem) and (pointer: coarse) {
+  dialog.sheet { max-height: calc(100dvh - 0.5rem); }
+}
+
 /* ---------------------------------------------------------------------------
    Command palette — centered <dialog>, fades/scales in
    --------------------------------------------------------------------------- */
@@ -5430,7 +5472,7 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
    behind an open keyboard (whose top edge is see-through), and its results end
    above it: --visual-height, set by shadcn-daisyui.js. */
 .command-cancel { display: none; }
-@media (width < 40rem) {
+@media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
   dialog.command-dialog {
     inset: 0;
     margin: 0;
@@ -5486,7 +5528,7 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
    class for wider screens doesn't narrow it here.
    --------------------------------------------------------------------------- */
 .dialog-close { display: none; }
-@media (width < 40rem) {
+@media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
   dialog.phone-full { touch-action: none; }
   dialog.modal.phone-full > .modal-box {
     width: 100%;
@@ -5529,9 +5571,10 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
     scroll-padding-bottom: 5rem;   /* a field being typed in clears those buttons */
   }
   dialog.sheet.phone-full {
-    width: 100%;
-    max-width: none;
-    border-inline: 0;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
     padding-top: var(--visual-top, 0px);
     padding-bottom: max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px)));
   }
@@ -5555,7 +5598,25 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
     pointer-events: none;
   }
 }
-@media (width < 40rem) and (prefers-reduced-motion: reduce) {
+/* a phone on its side: a pinned header and footer would leave a field or two
+   between them, and none over an open keyboard, so the whole dialog scrolls */
+@media (height < 31.25rem) and (pointer: coarse) {
+  dialog.command-dialog { padding-inline: var(--safe-left) var(--safe-right); }
+  dialog.modal.phone-full > .modal-box,
+  dialog.sheet.phone-full {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding-inline: var(--safe-left) var(--safe-right);
+    scroll-padding-block: calc(2.5rem + var(--visual-top, 0px)) calc(1rem + max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px))));
+  }
+  dialog.phone-full > .modal-box > .dialog-body,
+  dialog.phone-full > .sheet-body { flex: 1 0 auto; overflow: visible; }
+  dialog.phone-full > .modal-box > :is(.dialog-header, .dialog-footer),
+  dialog.phone-full > :is(.sheet-header, .sheet-footer) { flex: none; }
+  dialog.phone-full .dialog-body .modal-action { position: static; }
+}
+@media ((width < 40rem) or ((height < 31.25rem) and (pointer: coarse))) and (prefers-reduced-motion: reduce) {
   dialog.modal.phone-full > .modal-box { transition: none; }
 }
 
@@ -5592,6 +5653,16 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
   translate: 0 0;
 }
 @starting-style { .command-menu-panel[data-mode="drawer"]:popover-open { translate: 0 100%; } }
+/* a phone on its side: the whole height, its rows ending above the keyboard */
+@media (height < 31.25rem) and (pointer: coarse) {
+  .command-menu-panel[data-mode="drawer"]:popover-open { max-height: calc(100dvh - 0.5rem); }
+  .command-menu-panel[data-mode="drawer"]:popover-open:has(.command-menu-search) {
+    height: calc(100dvh - 0.5rem);
+    padding-top: var(--visual-top, 0px);
+  }
+  :root[style*="--visual-height"] .command-menu-panel[data-mode="drawer"]:popover-open:has(.command-menu-search) { padding-bottom: max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px))); }
+  :root[style*="--visual-height"] .command-menu-panel[data-mode="drawer"] .command-menu-handle { display: none; }
+}
 .command-menu-panel::backdrop { background-color: oklch(0 0 0 / 0); }
 .command-menu-panel[data-mode="drawer"]::backdrop { transition: background-color var(--drawer-speed, 0.3s); }
 .command-menu-panel[data-mode="drawer"]:popover-open::backdrop { background-color: oklch(0 0 0 / calc(0.5 * var(--drawer-shown, 1))); }   /* the one overlay value, = .modal; lighter as it's dragged down */

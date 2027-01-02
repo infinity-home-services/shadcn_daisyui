@@ -83,7 +83,12 @@ defmodule ShadcnDaisyui.JS.PhoneFullDialogBrowserTest do
   setup_all do: %{r: run_in_chrome()}
 
   defp run_in_chrome do
-    css = File.read!(Path.join(@root, "priv/static/shadcn-daisyui.css"))
+    # a headless Chrome has a mouse; the theme asks for touch only under 500px high
+    css =
+      @root
+      |> Path.join("priv/static/shadcn-daisyui.css")
+      |> File.read!()
+      |> String.replace("(pointer: coarse)", "(width > 0px)")
 
     frame =
       ~s(<!doctype html><html data-theme="shadcn"><head><meta charset="utf-8"><style>#{@daisy}#{css} * { transition: none !important; }</style></head><body>#{markup()}</body></html>)
@@ -97,9 +102,9 @@ defmodule ShadcnDaisyui.JS.PhoneFullDialogBrowserTest do
     const errors = []
     const out = {}
     try {
-    for (const width of [375, 1024]) {
+    for (const [width, height] of [[375, 800], [1024, 800], [932, 390]]) {
       const frame = document.createElement("iframe")
-      frame.style.cssText = `width: ${width}px; height: 800px; border: 0`
+      frame.style.cssText = `width: ${width}px; height: ${height}px; border: 0`
       const loaded = new Promise((r) => { frame.onload = r })
       frame.srcdoc = document.getElementById("src").textContent
       document.body.append(frame)
@@ -115,7 +120,7 @@ defmodule ShadcnDaisyui.JS.PhoneFullDialogBrowserTest do
         const close = dialog.querySelector(".dialog-close")
         const bottom = () => button && Math.round(button.getBoundingClientRect().bottom)
         const b = box.getBoundingClientRect()
-        const r = { width: Math.round(b.width), height: Math.round(b.height), left: Math.round(b.left),
+        const r = { width: Math.round(b.width), height: Math.round(b.height), left: Math.round(b.left), top: Math.round(b.top), bottom: Math.round(b.bottom),
           scrolls: body.scrollHeight > body.clientHeight, button: bottom(),
           close: !!close && close.getBoundingClientRect().width > 0 }
         d.documentElement.style.setProperty("--visual-height", "450px")
@@ -180,6 +185,24 @@ defmodule ShadcnDaisyui.JS.PhoneFullDialogBrowserTest do
     end
   end
 
+  test "on a phone a sheet comes up from the bottom, as tall as what's in it", %{r: r} do
+    assert %{"width" => 375, "left" => 0, "bottom" => 800, "top" => top} = r["375"]["panel"]
+    assert top > 500
+    assert %{"width" => 932, "left" => 0, "bottom" => 390} = r["932"]["panel"]
+  end
+
+  test "on a phone on its side it fills the screen, and its actions scroll with the rest", %{
+    r: %{"932" => r}
+  } do
+    for id <- ~w(full inside sheet-full) do
+      assert %{"width" => 932, "height" => 390, "left" => 0} = r[id], id
+    end
+
+    assert r["inside"]["button"] > 390
+    assert r["sheet-full"]["button"] > 390
+    assert r["window"]["width"] < 600
+  end
+
   test "a dialog gets a close button on a phone only", %{r: r} do
     assert r["375"]["full"]["close"]
     refute r["1024"]["full"]["close"]
@@ -188,7 +211,8 @@ defmodule ShadcnDaisyui.JS.PhoneFullDialogBrowserTest do
 
   test "without it, and on a wide screen, nothing changes", %{r: r} do
     assert r["375"]["window"]["height"] < 300
-    assert r["375"]["panel"]["width"] < 300
+    assert r["1024"]["panel"]["left"] == 1024 - 384
+    assert r["1024"]["panel"]["height"] == 800
     assert r["1024"]["full"]["height"] < 400
     assert r["1024"]["full"]["width"] == r["1024"]["window"]["width"]
     assert r["1024"]["sheet-full"]["width"] == r["1024"]["panel"]["width"]

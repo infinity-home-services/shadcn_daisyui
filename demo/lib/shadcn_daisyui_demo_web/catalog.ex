@@ -2313,7 +2313,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
             "Primary navigation on compact - that's the dock's job"
           ],
           sizing:
-            "75% wide on phones; from sm, size sets the width (sm 20rem, default 24rem, lg 32rem, xl 40rem), capped at 90vw. A width class overrides it. Header and :footer stay put; only the body scrolls.",
+            "Comes up from the bottom on phones; from sm, size sets the width (sm 20rem, default 24rem, lg 32rem, xl 40rem), capped at 90vw. A width class overrides it. Header and :footer stay put; only the body scrolls.",
           responsive: "On compact, side sheets become bottom drawers (more thumb-reachable).",
           ios:
             ".sheet with .medium/.large detents; swipe-down to dismiss, confirm if input would be lost."
@@ -2538,7 +2538,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
           %{
             title: "Sizes",
             heex: ~S"""
-            <%!-- size="sm|default|lg|xl": 20/24/32/40rem from sm, 75% on phones, max 90vw --%>
+            <%!-- size="sm|default|lg|xl": 20/24/32/40rem from sm, a bottom panel on phones, max 90vw --%>
             <.sheet id="filters" size="lg">
               <:trigger><.button variant="outline">Filters</.button></:trigger>
               <:title>Filters</:title>
@@ -2562,7 +2562,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                   <span class="hero-x-mark size-4" aria-hidden="true"></span>
                 </button>
                 <h3 class="text-lg font-semibold">Small sheet</h3>
-                <p class="mt-1 text-sm text-muted-foreground">20rem from sm, 75% on phones.</p>
+                <p class="mt-1 text-sm text-muted-foreground">20rem from sm.</p>
               </dialog>
               <button class="btn btn-outline" commandfor="sheet_size_default" command="show-modal">default</button>
               <dialog id="sheet_size_default" class="sheet">
@@ -2575,7 +2575,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                   <span class="hero-x-mark size-4" aria-hidden="true"></span>
                 </button>
                 <h3 class="text-lg font-semibold">Default sheet</h3>
-                <p class="mt-1 text-sm text-muted-foreground">24rem from sm, 75% on phones.</p>
+                <p class="mt-1 text-sm text-muted-foreground">24rem from sm.</p>
               </dialog>
               <button class="btn btn-outline" commandfor="sheet_size_lg" command="show-modal">lg</button>
               <dialog id="sheet_size_lg" class="sheet sheet-lg">
@@ -2588,7 +2588,7 @@ defmodule ShadcnDaisyuiDemoWeb.Catalog do
                   <span class="hero-x-mark size-4" aria-hidden="true"></span>
                 </button>
                 <h3 class="text-lg font-semibold">Large sheet</h3>
-                <p class="mt-1 text-sm text-muted-foreground">32rem from sm, 75% on phones.</p>
+                <p class="mt-1 text-sm text-muted-foreground">32rem from sm.</p>
               </dialog>
               <button class="btn btn-outline" commandfor="sheet_size_xl" command="show-modal">xl</button>
               <dialog id="sheet_size_xl" class="sheet sheet-xl">

@@ -386,14 +386,15 @@ defmodule ShadcnDaisyui.Components.Overlay do
         </.button>
       </:footer>
 
-  Width matches shadcn: 75% on phones, then `size` from `sm` (`sm` 20rem,
+  On phones it comes up from the bottom, full width and as tall as what's in it,
+  and drags closed like a drawer. Wider screens: `size` sets the width (`sm` 20rem,
   `default` 24rem, `lg` 32rem, `xl` 40rem), capped at 90vw. A width class
   (`class="sm:w-[28rem]"`) or `class="[--sheet-width:28rem]"` also works.
 
       <.sheet id="filters" size="lg">…</.sheet>
 
   `phone="full"` makes it fill the screen on phones, above an open keyboard: a
-  form, or a page of detail. Short filters stay a panel.
+  form, or a page of detail. Short filters leave it out.
   """
   @sheet_sizes %{"sm" => "sheet-sm", "default" => nil, "lg" => "sheet-lg", "xl" => "sheet-xl"}
 
