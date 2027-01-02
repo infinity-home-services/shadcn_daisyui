@@ -205,6 +205,7 @@ defmodule ShadcnDaisyui.JS.PhoneListHeaderBrowserTest do
           await tick()
           r.over = dialog.open && words.value === "pat" && d.activeElement === words
           r.overTop = box("#search").top
+          r.overBox = words.parentElement.getBoundingClientRect().top
           r.overScope = box("#search .search-scope")
           r.back = $('#search [data-scope="list"]').textContent
           words.value = "sam"
@@ -359,7 +360,9 @@ defmodule ShadcnDaisyui.JS.PhoneListHeaderBrowserTest do
 
       # everywhere, with the words, and the switch where it was
       assert r["over"] and r["back"] == "Orders", msg
-      assert r["overTop"] == r["box"]["top"], msg
+      assert r["overBox"] == r["box"]["top"], msg
+      # room above the box for its focus ring, which the dialog's edge would cut off
+      assert r["overTop"] == r["box"]["top"] - 4, msg
       assert r["overScope"] == r["scope"], msg
       assert r["carried"] and r["fromEmpty"] and r["ended"], msg
 
