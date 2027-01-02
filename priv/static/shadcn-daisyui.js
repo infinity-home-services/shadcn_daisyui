@@ -701,6 +701,144 @@ if (typeof window !== "undefined" && !window.__shadcnScrollEdges) {
   }, { capture: true, passive: true })
 }
 
+// Panels leave as they came, in every browser. A dialog or popover that closes
+// drops out of the browser's top layer, and only the CSS property `overlay`
+// keeps it there while it slides away. Safari (so every browser on an iPhone)
+// doesn't have it: there the panel was gone at once. So there a copy takes its
+// place, for the time it takes to slide or fade out: inert, unnamed, hidden
+// from screen readers, outside the LiveView, and on top from the first frame.
+// Any way of closing gets it, since it goes by `open` going away: a button,
+// the backdrop, Esc, a drag, the server. A phone's open panel that the server
+// removes altogether (`:if`) gets it in every browser.
+const LEAVES = "dialog.sheet, dialog.drawer-bottom, dialog.command-dialog, dialog.modal"
+if (typeof window !== "undefined" && typeof MutationObserver !== "undefined" && window.CSS && !window.__shadcnLeaving) {
+  window.__shadcnLeaving = true
+  const stays = CSS.supports("overlay", "auto") // the stylesheet does it
+  const copies = new WeakMap()
+  // a closed panel has no scroll position left to read, so it's kept as it goes
+  const places = new WeakMap()
+  document.addEventListener("scroll", (e) => {
+    const t = e.target
+    if (t instanceof Element && t.closest("dialog, .command-menu-panel")) places.set(t, [t.scrollLeft, t.scrollTop])
+  }, { capture: true, passive: true })
+  const plain = (el) => {
+    for (const { name } of [...el.attributes]) {
+      if (/^(id|name|form|for|autofocus|popover|open|data-show|data-command-menu)$|^phx-|^data-phx-/.test(name)) el.removeAttribute(name)
+    }
+  }
+  const leave = (d) => {
+    if (typeof d.showPopover !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const copy = d.cloneNode(true)
+    const [was, now] = [d.querySelectorAll("*"), copy.querySelectorAll("*")]
+    const scrolled = []
+    was.forEach((el, i) => {
+      if (places.has(el)) scrolled.push([now[i], ...places.get(el)])
+      if (el instanceof HTMLSelectElement) now[i].selectedIndex = el.selectedIndex
+    })
+    if (places.has(d)) scrolled.push([copy, ...places.get(d)])
+    plain(copy)
+    now.forEach(plain)
+    copy.setAttribute("popover", "manual")
+    copy.setAttribute("data-leaving", "")
+    copy.setAttribute("aria-hidden", "true")
+    copy.inert = true // or showing it would take the focus
+    copy.style.transition = "none"
+    copy.style.translate = ""
+    const modal = d.matches(".modal")
+    if (modal) copy.classList.add("modal-open")
+    // a dragged drawer leaves from where the finger let go, at its speed
+    const { by = 0, shown = 1, ms = 300 } = d.__sdLetGo || {}
+    copy.style.setProperty("--leave-speed", `${ms}ms`)
+    copy.style.setProperty("--leave-shown", String(shown))
+    copy.style.setProperty("--leave-from", `0 ${by}px`)
+
+    if (copies.has(d)) copies.get(d)()
+    const done = () => {
+      clearTimeout(timer)
+      copy.remove()
+      if (copies.get(d) === done) { copies.delete(d); d.removeAttribute("data-left") }
+    }
+    const timer = setTimeout(done, ms + 20)
+    copies.set(d, done)
+    d.setAttribute("data-left", "") // the panel itself goes at once, under its copy
+    document.body.append(copy)
+    const show = () => {
+      if (!copy.isConnected) return
+      copy.showPopover()
+      for (const [el, x, top] of scrolled) { el.scrollLeft = x; el.scrollTop = top }
+    }
+    // no popover can open while another is closing; then, before the next frame
+    try { show() } catch { requestAnimationFrame(show) }
+  }
+  const phone = window.matchMedia("(width < 40rem), (height < 31.25rem) and (pointer: coarse)")
+  // (an observer runs before the next frame is drawn)
+  new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === "attributes") {
+        const d = r.target
+        if (stays || !d.matches(LEAVES)) continue
+        if (d.hasAttribute("open")) copies.has(d) && copies.get(d)()
+        else if (r.oldValue !== null && d.isConnected && !copies.has(d)) leave(d)
+      } else if (!stays || phone.matches) {
+        r.removedNodes.forEach((n) => {
+          if (n.nodeType !== 1 || n.isConnected) return
+          for (const d of [n, ...n.querySelectorAll("dialog[open]")]) if (d.matches("dialog[open]") && d.matches(LEAVES)) leave(d)
+        })
+      }
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"], attributeOldValue: true })
+  if (!stays) {
+    document.addEventListener("beforetoggle", (e) => {
+      const p = e.target
+      if (!(p instanceof Element) || !p.matches(".command-menu-panel") || p.hasAttribute("data-leaving")) return
+      if (e.newState === "closed") leave(p)
+      else if (copies.has(p)) copies.get(p)()
+    }, true)
+  }
+}
+
+// On a touch screen, a tap beside an open drawer, picker or menu closes it and
+// does nothing else, as on a phone's own: a popover lets the tap through to
+// what's behind it, backdrop or not. So does a drawer that is still sliding
+// away. (The lists of a <.select> or <.combobox> don't: the next field of a form
+// stays one tap away. A modal <dialog> keeps its taps to itself.)
+if (typeof window !== "undefined" && !window.__shadcnTapBeside) {
+  window.__shadcnTapBeside = true
+  const OPEN = '.command-menu-panel:popover-open, [popover="auto"]:popover-open, [popover=""]:popover-open'
+  const SLIDES = "dialog.sheet, dialog.drawer-bottom, .command-menu-panel"
+  let slidingUntil = 0
+  let swallow = false
+  const slides = (e) => {
+    const d = e.target
+    if (d instanceof Element && d.matches(SLIDES) && (e.type === "close" || e.newState === "closed")) slidingUntil = performance.now() + 300
+  }
+  document.addEventListener("close", slides, true)
+  document.addEventListener("beforetoggle", slides, true)
+  window.addEventListener("pointerdown", (e) => {
+    swallow = false
+    if (e.pointerType !== "touch" || !(e.target instanceof Element)) return
+    const t = e.target
+    // (a dialog opened meanwhile has its own taps)
+    if (performance.now() < slidingUntil && !t.closest("dialog[open], :popover-open")) { swallow = true; return }
+    let panels = []
+    try { panels = [...document.querySelectorAll(OPEN)] } catch { return } // no popovers here
+    const menu = document.activeElement && document.activeElement.closest(".dropdown:not(.dropdown-hover)")
+    if (menu && !menu.contains(t)) {
+      const content = menu.querySelector(":scope > .dropdown-content")
+      if (content && getComputedStyle(content).visibility === "visible") { swallow = true; document.activeElement.blur() }
+    }
+    if (panels.length && !panels.some((p) => p.contains(t))) swallow = true
+  }, true)
+  for (const type of ["mousedown", "mouseup", "click"]) {
+    window.addEventListener(type, (e) => {
+      if (!swallow || !e.isTrusted) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (type === "click") swallow = false
+    }, true)
+  }
+}
+
 // Dragging a bottom drawer closed, as a native sheet does: <.drawer>, a phone's
 // <.sheet> (one that fills the screen has its close button instead), the app
 // shell's Menu sheet and <.command_menu>'s drawer (or an app's own popover
@@ -803,7 +941,11 @@ if (typeof window !== "undefined" && !window.__shadcnDrawerDrag) {
     d.style.removeProperty("--drawer-shown")
     d.style.setProperty("--drawer-speed", `${ms}ms`)
     settling.set(d, setTimeout(() => clear(d), ms + 50))
-    if (closes && isOpen(d)) shut(d)
+    if (closes && isOpen(d)) {
+      d.__sdLetGo = { by, shown: 1 - by / height, ms }
+      shut(d)
+      queueMicrotask(() => { d.__sdLetGo = null }) // (after its closing has read it: see "Panels leave as they came")
+    }
   }
 
   const onTouchMove = (e) => {

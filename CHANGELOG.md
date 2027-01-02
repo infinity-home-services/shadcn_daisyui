@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.3] - 2027-01-02
+
+### Fixed
+
+- Sheets, drawers, dialogs, the search and `<.command_menu>` slide or fade away
+  when they close in Safari (and every browser on an iPhone), however they're
+  closed; they were gone at once. On a phone, one the server removes while it's
+  open slides away too. Nothing to change in an app.
+- On a touch screen, a tap beside an open drawer, `<.command_menu>` or dropdown
+  menu closes it and does nothing to what's behind it, nor does one while a
+  drawer is still sliding away.
+
 ## [0.65.2] - 2027-01-02
 
 ### Fixed
