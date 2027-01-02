@@ -19,6 +19,7 @@ if (typeof window !== "undefined" && !window.__shadcnDialogEvents) {
   window.__shadcnDialogEvents = true
   const show = (e) => {
     const el = e.target
+    if (el && searchThisList(el)) return
     if (el && typeof el.showModal === "function" && !el.open) el.showModal()
     hostToasts() // toasts follow into the new modal, above it
   }
@@ -1077,6 +1078,141 @@ if (typeof window !== "undefined" && !window.__shadcnToolbarCancel) {
     }
     btn.blur()
     input.blur()
+  })
+}
+
+// One search on phones (<.command everywhere="All of Atlas">). The shell's icon
+// opens the search of the list on the page, when there is one; the switch under
+// the box goes between that list and everywhere, and carries the words. Opened
+// from a list, the command sits where the list's box was: `data-search-scoped` on
+// <html>, where no LiveView patch takes it away.
+const scopePhone = () => window.matchMedia("(width < 48rem)").matches
+const listSearch = () => [...document.querySelectorAll(".app-shell-page .table-toolbar-search input")]
+  .find((i) => i.parentElement.getClientRects().length)
+const everywhereDialog = () => document.querySelector("dialog[data-command][data-everywhere]")
+function searchThisList(dialog) {
+  if (!dialog.matches?.("dialog[data-command][data-everywhere]") || dialog.open || !scopePhone()) return false
+  const input = listSearch()
+  if (!input) {
+    document.documentElement.removeAttribute("data-search-scoped") // a list just left
+    return false
+  }
+  input.focus()
+  return true
+}
+// `words` typed already; `keyboard` false leaves the phone's keyboard away
+function searchEverywhere(dialog, words, keyboard) {
+  const input = listSearch()
+  const bar = input && input.closest(".table-toolbar")
+  dialog.__sdSeed = { words, keyboard }
+  if (bar) {
+    const box = input.parentElement.getBoundingClientRect()
+    // out of sight until it's used (back from a result): the line it opens on
+    const line = bar.querySelector(".table-toolbar-tools").getBoundingClientRect()
+    const root = document.documentElement
+    clearTimeout(root.__sdScoped)
+    root.style.setProperty("--search-top", `${Math.max(0, line.top)}px`)
+    if (box.width > 100) root.style.setProperty("--search-end", `${root.clientWidth - box.right}px`)
+    dialog.querySelector('[data-scope="list"]').textContent = bar.querySelector('[data-scope="list"]').textContent
+    // and its switch where the list's is
+    const scope = bar.querySelector(".search-scope").getBoundingClientRect()
+    const gap = scope.top - box.bottom
+    root.style.setProperty("--search-gap", scope.height && gap > 0 && gap < 32 ? `${gap}px` : "0.75rem")
+    root.setAttribute("data-search-scoped", "")
+  }
+  // showModal would put the cursor, and the keyboard, in the box
+  const row = dialog.querySelector("[data-command-search]").parentElement
+  row.inert = !keyboard
+  dialog.showModal()
+  row.inert = false
+  hostToasts()
+}
+function setListSearch(input, words) {
+  if (input.value === words) return
+  input.value = words
+  input.dispatchEvent(new Event("input", { bubbles: true }))
+}
+if (typeof window !== "undefined" && !window.__shadcnOneSearch) {
+  window.__shadcnOneSearch = true
+  // the stylesheet writes the name on every switch and empty list, so a patch
+  // can't take it away
+  const nameScopes = () => {
+    const d = everywhereDialog()
+    const name = d && d.dataset.everywhere
+    if (!name) return
+    const { style } = document.documentElement
+    style.setProperty("--search-everywhere", JSON.stringify(name))
+    style.setProperty("--search-everywhere-action", JSON.stringify(`Search ${name[0].toLowerCase()}${name.slice(1)}`))
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", nameScopes)
+  else nameScopes()
+  // the switch takes no focus, or the box would close before the tap lands
+  document.addEventListener("mousedown", (e) => {
+    if (e.target instanceof Element && e.target.closest("[data-search-scope]")) e.preventDefault()
+  })
+  const scoped = () => document.documentElement.hasAttribute("data-search-scoped")
+  const closed = () => {
+    // once its leaving copy (LEAVES, above) is gone: it goes at once, as the list takes its place
+    const root = document.documentElement
+    root.__sdScoped = setTimeout(() => root.removeAttribute("data-search-scoped"), 400)
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target instanceof Element ? e.target : null
+    const d = everywhereDialog()
+    if (!t || !d) return
+    const scope = t.closest("[data-scope]")
+    const input = listSearch()
+    if (!d.open && input && (t.closest("[data-search-everywhere]") || (scope && scope.dataset.scope === "everywhere"))) {
+      searchEverywhere(d, input.value.trim(), document.activeElement === input)
+    } else if (scope && d.open && scope.dataset.scope === "list" && input) {
+      const field = d.querySelector("[data-command-search]")
+      const typing = document.activeElement === field
+      setListSearch(input, field.value.trim())
+      d.close()
+      // an empty box stays open only while it's in use
+      if (typing || !input.value) input.focus()
+      else input.blur()
+    } else if (d.open && scoped() && t.closest(".command-cancel") && input) {
+      // Cancel ends the search, whichever side it's on
+      setListSearch(input, "")
+      requestAnimationFrame(() => input.blur())
+    }
+  }, true)
+
+  // Back from a result opens the results again. The words are kept on the page's
+  // own entry in the browser's history, and go once the search is closed.
+  const KEPT = "shadcnSearch"
+  const keep = (words) => {
+    const { [KEPT]: had, ...state } = history.state || {}
+    if (words) history.replaceState({ ...state, [KEPT]: words }, "")
+    else if (had) history.replaceState(state, "")
+  }
+  document.addEventListener("close", (e) => {
+    const d = e.target
+    if (!(d instanceof HTMLDialogElement) || !d.matches("[data-everywhere]")) return
+    closed()
+    if (d.__sdChose) d.__sdChose = false
+    else keep(null)
+  }, true)
+  document.addEventListener("click", (e) => {
+    const it = e.target instanceof Element && e.target.closest("dialog[data-everywhere] a[data-command-item]")
+    if (!it || it.getAttribute("aria-disabled") === "true" || it.hasAttribute("data-confirm")) return
+    if (!scopePhone() || e.metaKey || e.ctrlKey || e.shiftKey) return
+    const d = it.closest("dialog")
+    d.__sdChose = true
+    keep(d.querySelector("[data-command-search]").value.trim())
+  }, true)
+  let back = null
+  const reopen = () => {
+    const words = back
+    back = null
+    const d = everywhereDialog()
+    if (words && d && !d.open && scopePhone()) searchEverywhere(d, words, false)
+  }
+  window.addEventListener("popstate", (e) => { back = (e.state && e.state[KEPT]) || null })
+  window.addEventListener("phx:page-loading-stop", () => {
+    nameScopes()
+    if (back) requestAnimationFrame(reopen)
   })
 }
 
@@ -2867,9 +3003,12 @@ function initDock(scope) {
       const input = search()
       const toggled = records.filter((r) => r.attributeName === "open")
       if (dialog.open && input && toggled.some((r) => r.oldValue === null)) {
-        input.value = ""
-        if (server()) { push(""); syncServer() } else filter()
-        input.focus()
+        // from a list's switch, or back from a result: the words come with it
+        const { words = "", keyboard = true } = dialog.__sdSeed || {}
+        delete dialog.__sdSeed
+        input.value = words
+        if (server()) { push(norm(words)); syncServer() } else filter()
+        if (keyboard) input.focus()
       } else if (!dialog.open && toggled.length) {
         clearTimeout(timer)
         timer = null

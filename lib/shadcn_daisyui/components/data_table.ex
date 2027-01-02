@@ -243,6 +243,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
             assigns.matching > length(ids),
         singular: singular,
         plural: plural,
+        searched?: (assigns.state && assigns.state.search not in [nil, ""]) || false,
         # what the rows are (sort, search, filters): when it changes, the body
         # goes back to the top
         view:
@@ -353,11 +354,21 @@ defmodule ShadcnDaisyui.Components.DataTable do
                 title={empty_attr(@empty, :title) || "No " <> @plural}
               >
                 {render_slot(@empty)}
-                <:actions :if={@empty_action != []}>{render_slot(@empty_action)}</:actions>
+                <:actions :if={@empty_action != [] or @searched?}>
+                  <.search_everywhere :if={@searched?} />
+                  {render_slot(@empty_action)}
+                </:actions>
               </.empty>
             <% @empty_action != [] -> %>
               <.empty variant="plain" title={"No " <> @plural}>
-                <:actions>{render_slot(@empty_action)}</:actions>
+                <:actions>
+                  <.search_everywhere :if={@searched?} />
+                  {render_slot(@empty_action)}
+                </:actions>
+              </.empty>
+            <% @searched? -> %>
+              <.empty variant="plain" title={"No " <> @plural}>
+                <:actions><.search_everywhere /></:actions>
               </.empty>
             <% true -> %>
               <.empty variant="plain" title={"No " <> @plural} />
@@ -546,6 +557,26 @@ defmodule ShadcnDaisyui.Components.DataTable do
 
   defp empty_attr([entry | _], key), do: entry[key]
 
+  @doc """
+  "Search all of Atlas", for a list with no match: it opens the app's one
+  search (`<.command everywhere="All of Atlas">`) with the list's words. Phones
+  only, and only in an app that has one. `<.data_table>`'s empty state has it
+  already; put it in the `<:actions>` of a list of your own.
+
+      <.empty variant="plain" title="No projects match">
+        <:actions><.search_everywhere /></:actions>
+      </.empty>
+  """
+  def search_everywhere(assigns) do
+    ~H"""
+    <button type="button" class="btn btn-sm btn-primary search-everywhere" data-search-everywhere></button>
+    """
+  end
+
+  # "appointment results" reads "Appointment results" on the switch, "SKUs" stays
+  defp scope_label(<<first::utf8, rest::binary>>), do: String.upcase(<<first::utf8>>) <> rest
+  defp scope_label(name), do: name
+
   # Every event carries the table's id; `target` sends it to a LiveComponent.
   defp dt_push(event, value, id, target) do
     opts = [value: Map.put(value, :table, id)]
@@ -593,6 +624,10 @@ defmodule ShadcnDaisyui.Components.DataTable do
   doesn't: with the view's `own` keys given, those chips are outlined, the ones
   added to it filled, and a view as it was, not `saved`, shows none.
 
+  In an app whose `<.command>` says what it covers (`everywhere`), a phone has
+  one search icon, the shell's: on a list it opens this search ("Search
+  orders", from `search_name` or the noun), with a switch to the other.
+
   **The chips row**: the filters that are on as a `<.chip_row>` that slides
   open with the first and closed with the last: `{key, label}`, or
   `{key, label, :fixed}` for one that can't be removed; a filter with several
@@ -617,6 +652,12 @@ defmodule ShadcnDaisyui.Components.DataTable do
     default: "Search",
     doc:
       "shown instead of `placeholder` on phones, where a toolbar with views leaves the search box narrow"
+  )
+
+  attr(:search_name, :string,
+    default: nil,
+    doc:
+      "what the search covers, in lower case (\"appointment results\"), for phones with one search icon (`<.command everywhere>`); the noun's plural otherwise"
   )
 
   attr(:shown, :integer, default: nil, doc: "rows matching")
@@ -671,6 +712,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
           1 + Enum.count([assigns.filter != [] or assigns.sorts != [], assigns.more != []], & &1),
         filtered: search != "" or removable > 0,
         search: search,
+        search_name: assigns.search_name || plural,
         noun_for: fn n -> if n == 1, do: singular, else: plural end,
         sheet: "#{assigns.id}-filters",
         sort_options: sort_options(assigns.sorts, assigns.sort),
@@ -687,6 +729,16 @@ defmodule ShadcnDaisyui.Components.DataTable do
         phx-target={@target}
       >
         <input type="hidden" name="table" value={@id} />
+        <%!-- phones with one search icon (<.command everywhere>): the other side's name is the command's --%>
+        <div
+          class="tabs tabs-box search-scope"
+          role="group"
+          aria-label="Search in"
+          data-search-scope
+        >
+          <button type="button" class="tab tab-active" aria-pressed="true" data-scope="list">{scope_label(@search_name)}</button>
+          <button type="button" class="tab" aria-pressed="false" data-scope="everywhere"></button>
+        </div>
         <div class="table-toolbar-row">
           <.tab_nav
             :if={@views != []}
@@ -730,6 +782,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
               phx-debounce="200"
             />
             <span class="table-toolbar-search-hint" aria-hidden="true">{@short_placeholder}</span>
+            <span class="table-toolbar-search-name" aria-hidden="true">Search {@search_name}</span>
           </label>
           <button type="button" class="btn btn-ghost table-toolbar-cancel" data-toolbar-cancel>Cancel</button>
           </div>
