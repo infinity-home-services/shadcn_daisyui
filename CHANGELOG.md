@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.2] - 2027-01-02
+
+### Fixed
+
+- `<.command>` on a phone on its side, over an open keyboard: dragging its
+  results no longer slides the search field off the screen.
+
 ## [0.65.1] - 2027-01-02
 
 ### Fixed
