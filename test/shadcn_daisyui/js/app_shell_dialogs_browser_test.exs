@@ -129,6 +129,16 @@ defmodule ShadcnDaisyui.JS.AppShellDialogsBrowserTest do
       await settle()
       r[id] = measure($(id))
       if (id === "a") r.a.box_inside = box($(id).querySelector(".modal-box"))
+      if (id === "c") {
+        // a finger on the results puts a phone's keyboard away
+        const field = $(id).querySelector("[data-command-search]")
+        const move = (el) => el.dispatchEvent(new Event("touchmove", { bubbles: true }))
+        field.focus()
+        move(field)
+        r.typing = document.activeElement === field
+        move($(id).querySelector("[data-command-list]"))
+        r.dragged = document.activeElement !== field
+      }
       $(id).close()
       await settle()
     }
@@ -175,6 +185,8 @@ defmodule ShadcnDaisyui.JS.AppShellDialogsBrowserTest do
     assert r["r"]["box"]["left"] == 0 and r["r"]["box"]["width"] == w, msg
     assert r["c"]["box"]["width"] == 640, msg
     assert_in_delta (r["c"]["box"]["left"] + r["c"]["box"]["right"]) / 2, w / 2, 1, msg
+
+    assert r["typing"] and r["dragged"], msg
 
     # open or closed, the dialogs between two paragraphs add no gap: one 16px
     assert r["gap_open"] == 16, msg
