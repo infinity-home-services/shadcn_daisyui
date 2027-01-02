@@ -437,7 +437,11 @@ way. Check every page at that width (and 430) before it ships.
   sitting 40px in. `<.number_card>` and a linked card (`<.link class="card">`,
   a grid of tiles) stay tiles, with 16px inside. Never add side margins,
   `p-6`, a shadow or corners to a card to undo it, and never put a card in a
-  card for spacing.
+  card for spacing. On a phone on its side a card as wide as the page is a band
+  too, from edge to edge with its words clear of the camera; cards side by side
+  stay tiles. Something of your own that runs edge to edge takes
+  `margin-inline: calc(-1 * var(--page-left)) calc(-1 * var(--page-right))` and
+  the same padding, never `-1rem`.
 - **A card's header wraps.** `<.table_card>`'s `<:actions>` and a card's own
   title row put their buttons under the title when both don't fit. Keep them
   to one or two small buttons or a segment; a row of controls that only fits
@@ -446,7 +450,8 @@ way. Check every page at that width (and 430) before it ships.
   menu; everything else goes in the menu. On phones the actions share the
   title's line, the title stops at two lines (so show the full name in the
   page too, as a Name field). The pinned header keeps its size while the
-  page scrolls: never shrink a title or hide part of a header on scroll.
+  page scrolls: never shrink a title or hide part of a header on scroll. On a
+  phone on its side one with a `<:below>` scrolls away whole.
 - **Fields are 16px.** Below 48rem every text field, select and textarea is
   16px (a phone zooms into smaller ones; so on its side), 14px from 48rem, as in shadcn.
   Never size a field's text yourself.

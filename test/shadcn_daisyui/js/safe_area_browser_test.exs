@@ -40,7 +40,12 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
     ~H"""
     <.app_shell nav={@nav} active="home" person={%{name: "Pat Lee", email: "pat@example.com"}}>
       <:header><.app_shell_heading icon="hero-cube" title="Acme" /></:header>
-      Page
+      <div id="band" class="card"><p id="words">Words</p></div>
+      <div id="padded" class="card p-4"><p id="padded-words">Words</p></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+        <div id="tile" class="card"><div class="card-body"><p id="tile-words">Words</p></div></div>
+        <div id="beside" class="card">Beside it</div>
+      </div>
     </.app_shell>
     """
     |> Phoenix.HTML.Safe.to_iodata()
@@ -74,6 +79,13 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
       rows: box("#nav-home").left,
       shown: [".app-shell-sidebar", ".app-shell-phone-header", ".app-shell-bottom"].map((s) => getComputedStyle(document.querySelector(s)).display !== "none"),
       dock: [box(".app-shell-bottom").left, window.innerWidth - box(".app-shell-bottom").right],
+      band: [box("#band").left, window.innerWidth - box("#band").right],
+      // rounded while the card is narrower than the radius's own limit: "clamp(0px, -100000% + 783000px, 14px)"
+      corners: ["#band", "#beside"].map((s) => parseFloat(getComputedStyle(document.querySelector(s)).borderTopLeftRadius.split("% + ")[1]) / 1000 > box(s).width),
+      words: ["#words", "#padded-words", "#tile-words"].map((s) => box(s).left),
+      tile: [box("#tile").left, box("#tile").width],
+      scrolls: document.querySelector("#main").scrollWidth > document.querySelector("#main").clientWidth,
+      bar: [box(".app-shell-dock").height, box(".app-shell-dock-menu").height],
       main: window.innerWidth - box("#main").right,
       flagged: document.documentElement.hasAttribute("data-page-inset"),
       behind: getComputedStyle(document.documentElement).backgroundColor === getComputedStyle(document.querySelector(".app-shell-sidebar")).backgroundColor
@@ -136,5 +148,20 @@ defmodule ShadcnDaisyui.JS.SafeAreaBrowserTest do
     assert r["shown"] == [false, true, true]
     assert r["dock"] == [75, 75]
     assert measure(932)["shown"] == [true, false, false]
+  end
+
+  test "on its side a card as wide as the page runs to both edges, its words clear of the cutout" do
+    r = measure(932, true)
+    assert r["band"] == [0, 0]
+    refute r["scrolls"]
+    [words, padded, in_tile] = r["words"]
+    assert words == 59
+    assert padded == 75
+    # cards side by side stay tiles, with their corners, in the page's gutters
+    assert r["tile"] == [75, 383]
+    assert in_tile == 91
+    assert r["corners"] == [false, true]
+    # the dock is shorter than upright's 60px
+    assert r["bar"] == [44, 44]
   end
 end

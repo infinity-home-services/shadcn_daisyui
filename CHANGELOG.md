@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.0] - 2027-01-02
+
+### Changed
+
+- A phone on its side: the page runs to both edges of the screen, behind the
+  camera's cutout, with its words clear of it. A card as wide as the page is a
+  band from edge to edge, as it is upright; cards side by side stay tiles.
+- The dock is shorter there (44px), each page's name beside its icon, and as
+  wide as its pages. `--dock-space` follows.
+- A page header with tabs or filters under its title scrolls away there, as a
+  list page's already did; pinned, it left little of the page to read.
+
+### Added
+
+- `--page-left`, `--page-right` (a phone's 16px gutters, past the cutout) and
+  `--page-width`. Something of your own that runs edge to edge in `#main` takes
+  `margin-inline: calc(-1 * var(--page-left)) calc(-1 * var(--page-right))`
+  with the same padding, in place of `-1rem` and `1rem`.
+
 ## [0.65.3] - 2027-01-02
 
 ### Fixed
