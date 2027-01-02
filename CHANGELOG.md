@@ -12,9 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `<.command>` on a phone, over an open keyboard: on a page long enough to
-  scroll, dragging its results slid the search field off the screen instead of
-  scrolling them. The page under an open dialog doesn't scroll on phones now.
+- `<.command>` on a phone: dragging its results puts the keyboard away and
+  scrolls them. An iPhone could slide the search field off the screen instead.
+  The page under an open dialog or picker stays still on phones.
 
 ## [0.65.1] - 2027-01-02
 

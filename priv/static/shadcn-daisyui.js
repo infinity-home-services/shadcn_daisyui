@@ -556,6 +556,18 @@ if (typeof window !== "undefined" && window.visualViewport && !window.__shadcnVi
   }, true)
 }
 
+// Dragging a search's results puts the keyboard away, as a phone's own search
+// does. Over an open keyboard an iPhone often slides the whole screen instead
+// of scrolling the list, and it's the results that are wanted by then.
+if (typeof window !== "undefined" && !window.__shadcnSearchDrag) {
+  window.__shadcnSearchDrag = true
+  document.addEventListener("touchmove", (e) => {
+    const field = document.activeElement
+    if (e.target instanceof Element && e.target.closest("dialog.command-dialog [data-command-list]") &&
+      field?.matches?.("[data-command-search]")) field.blur()
+  }, { passive: true, capture: true })
+}
+
 // The shell's page never scrolls (#main does), but an iPhone can leave it slid
 // up under the clock after it's turned with something open. Once the turn has
 // settled, put it back, unless a keyboard is holding it there.
