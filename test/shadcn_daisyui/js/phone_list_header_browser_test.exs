@@ -173,6 +173,7 @@ defmodule ShadcnDaisyui.JS.PhoneListHeaderBrowserTest do
         r.heading = w.getComputedStyle($(".page-header-heading")).visibility
         input.blur()
         r.kept = box(".table-toolbar-search").width
+        r.covered = w.getComputedStyle($(".page-header-heading")).visibility
         let heard = 0
         input.addEventListener("input", () => { heard++ })
         $("[data-toolbar-cancel]").click()
@@ -237,7 +238,7 @@ defmodule ShadcnDaisyui.JS.PhoneListHeaderBrowserTest do
       # the search takes the title's line, keeps it while it holds words, and Cancel empties it
       assert r["open"]["left"] == 16 and r["open"]["width"] > 200, msg
       assert r["heading"] == "hidden", msg
-      assert r["kept"] == r["open"]["width"], msg
+      assert r["kept"] == r["open"]["width"] and r["covered"] == "hidden", msg
       assert r["closed"] == 36 and r["cleared"], msg
 
       # a record's sections sit at the end of its tabs' line

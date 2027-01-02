@@ -5262,7 +5262,9 @@
       .table-toolbar-cancel.btn { display: inline-flex; height: 2.25rem; min-height: 0; padding-inline: 0.5rem; }
       ~ * { display: none; }
     }
-    .app-shell-page:has(> .sticky-top):has(.table-toolbar-find:is(:focus-within, :has(input:not(:placeholder-shown)))) > .sticky-top .page-header-heading { visibility: hidden; }
+    /* (a :has() inside a :has() never matches, so the two are apart) */
+    .app-shell-page:has(> .sticky-top):has(.table-toolbar-find:focus-within) > .sticky-top .page-header-heading,
+    .app-shell-page:has(> .sticky-top):has(.table-toolbar-find input:not(:placeholder-shown)) > .sticky-top .page-header-heading { visibility: hidden; }
     .app-shell-page:has(> .sticky-top) .table-toolbar-filters.btn {
       position: relative;
       width: 2.25rem;
