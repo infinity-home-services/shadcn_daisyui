@@ -1125,6 +1125,11 @@ function searchEverywhere(dialog, words, keyboard) {
   row.inert = !keyboard
   dialog.showModal()
   row.inert = false
+  // nor leave the focus on the switch or a result, which would wear its ring
+  if (!keyboard) {
+    dialog.tabIndex = -1
+    dialog.focus()
+  }
   hostToasts()
 }
 function setListSearch(input, words) {
