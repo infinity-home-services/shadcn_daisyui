@@ -8,6 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.0] - 2027-01-02
+
+Phones can have one search icon: a list's own search, with a switch to
+everywhere.
+
+### Added
+
+- `<.command everywhere="All of Atlas">`: on phones the shell's search icon is
+  the only one. On a page with a `<.table_toolbar>` it opens the list's search,
+  with a switch under the box, the list or everywhere, that carries the words
+  both ways. On any other page it opens the command. Without it nothing changes,
+  and computers keep both searches.
+- Going back from a result, on a phone, opens that command's results again.
+- `<.search_everywhere>`, the next step on a list with no match. A
+  `<.data_table>` searched with no match has it already.
+- `<.table_toolbar search_name>`: what its search covers, when its noun doesn't
+  say.
+
+### Fixed
+
+- On phones, a list's empty search box no longer prints "Search" over its
+  placeholder when the list has views.
+
 ## [0.67.1] - 2027-01-02
 
 A list's search on phones no longer shows the page's title through it.

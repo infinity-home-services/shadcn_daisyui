@@ -866,6 +866,16 @@ defmodule ShadcnDaisyui.Components.Overlay do
     * `values` - a map, one `phx-value-<key>` per entry.
     * `disabled` - `aria-disabled="true"`, no click (a link or form item
       renders as an inert button), skipped by the arrow keys, 50% opacity.
+
+  ## One search on phones
+
+  A list has a search of its own (`<.table_toolbar>`), and on a phone its icon
+  would sit right under the shell's. Name what this one covers,
+  `everywhere="All of Atlas"`, and phones have one search icon, the shell's. On
+  a list it opens the list's own search, with a switch under the box: the list,
+  or everywhere, with the words carried over. Away from a list it opens this
+  one, as it always does. Going back from a result opens its results again.
+  Computers keep both.
   """
   attr(:id, :string, required: true)
   attr(:label, :string, default: nil, doc: "the dialog's accessible name, e.g. \"Search\"")
@@ -904,6 +914,13 @@ defmodule ShadcnDaisyui.Components.Overlay do
   attr(:"phx-target", :any,
     default: nil,
     doc: "where `on_search` and the items' `phx-click` go, e.g. `@myself`"
+  )
+
+  attr(:everywhere, :string,
+    default: nil,
+    doc:
+      "on the app's one search, what it covers (\"All of Atlas\"): phones then have one search " <>
+        "icon, which on a list searches the list, with a switch to this one (see One search on phones)"
   )
 
   attr(:class, :any, default: nil)
@@ -964,6 +981,7 @@ defmodule ShadcnDaisyui.Components.Overlay do
       data-command
       data-show={@show}
       data-shortcut={@shortcut || ""}
+      data-everywhere={@everywhere}
       aria-label={@label}
       class={["command-dialog", @class]}
       {command_search_attrs(assigns)}
@@ -996,6 +1014,19 @@ defmodule ShadcnDaisyui.Components.Overlay do
         >
           Cancel
         </button>
+      </div>
+      <%!-- phones, opened from a list: the switch back to it. The browser names the list --%>
+      <div
+        :if={@everywhere}
+        id={"#{@id}-scope"}
+        class="tabs tabs-box search-scope"
+        role="group"
+        aria-label="Search in"
+        phx-update="ignore"
+        data-search-scope
+      >
+        <button type="button" class="tab" aria-pressed="false" data-scope="list"></button>
+        <button type="button" class="tab tab-active" aria-pressed="true" data-scope="everywhere">{@everywhere}</button>
       </div>
       <ul id={"#{@id}-list"} data-command-list class="max-h-80 overflow-auto p-1">
         <%= for {group, items} <- command_groups(@item) do %>

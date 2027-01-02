@@ -4806,7 +4806,7 @@
   .table-toolbar-search.input { width: 16rem; min-width: 0; flex-shrink: 1; gap: 0.5rem; }
   .table-toolbar-search input { min-width: 0; flex: 1 1 0%; }
   .table-toolbar-search { position: relative; }
-  .table-toolbar-search-hint { display: none; }
+  :is(.table-toolbar-search-hint, .table-toolbar-search-name) { display: none; }
   .table-toolbar-filters.btn { flex-shrink: 0; }
   .table-toolbar-filters-count {
     display: inline-flex;
@@ -5219,6 +5219,20 @@
      right. A record's sections open from a button at the end of its tabs.
      It applies to a toolbar under the page's header; any other keeps its row. */
   .table-toolbar-tools, .table-toolbar-find { display: contents; }
+  .search-scope.tabs-box { display: none; grid-template-columns: 1fr 1fr; width: auto; height: 2.75rem; }
+  .search-scope.tabs-box .tab {
+    display: block;
+    overflow: hidden;
+    height: 100%;
+    padding-inline: 0.5rem;
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .table-toolbar .search-scope [data-scope="everywhere"]::before { content: var(--search-everywhere, ""); }
+  .search-scope.tabs-box .tab-active { font-weight: 600; }
   .table-toolbar-cancel.btn, .section-nav-short, .tab-nav-copies-label { display: none; }
   @media (width < 48rem) {
     .app-shell-page { position: relative; }
@@ -5250,7 +5264,7 @@
       cursor: pointer;
     }
     .app-shell-page:has(> .sticky-top) .table-toolbar-search > [class*="hero-"] { opacity: 1; }
-    .app-shell-page:has(> .sticky-top) .table-toolbar .table-toolbar-search .table-toolbar-search-hint { display: none; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar .table-toolbar-search.input .table-toolbar-search-hint.table-toolbar-search-hint { display: none; }
     .app-shell-page:has(> .sticky-top) .table-toolbar .table-toolbar-search input::placeholder { color: var(--muted-foreground); }
     .app-shell-page:has(> .sticky-top) .table-toolbar-search input { position: absolute; inset: 0; opacity: 0; }
     /* open: it takes the title's line until Cancel, and stays while it holds a search */
@@ -5265,6 +5279,41 @@
     /* (a :has() inside a :has() never matches, so the two are apart) */
     .app-shell-page:has(> .sticky-top):has(.table-toolbar-find:focus-within) > .sticky-top .page-header-heading,
     .app-shell-page:has(> .sticky-top):has(.table-toolbar-find input:not(:placeholder-shown)) > .sticky-top .page-header-heading { visibility: hidden; }
+
+    /* One search icon, the shell's, in an app whose search says what it covers
+       (<.command everywhere>): the list's own waits out of sight, focusable, and
+       opens from it with the switch under the box, in the place of the
+       header's tabs */
+    :root:has(dialog[data-everywhere]) .app-shell-page:has(> .sticky-top) {
+      --toolbar-tools: 0;
+      &:has(.table-toolbar[data-tools="2"]) { --toolbar-tools: 1; }
+      &:has(.table-toolbar[data-tools="3"]) { --toolbar-tools: 2; }
+      .table-toolbar-find:not(:focus-within, :has(input:not(:placeholder-shown))) {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .table-toolbar-search input::placeholder { color: transparent !important; }
+      .table-toolbar-search:has(input:placeholder-shown) .table-toolbar-search-name {
+        position: absolute;
+        inset-inline-start: 2.25rem;
+        top: 50%;
+        display: block;
+        overflow: hidden;
+        max-width: calc(100% - 2.75rem);
+        translate: 0 -50%;
+        color: var(--muted-foreground);
+        font-size: 1rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      &:has(.table-toolbar-find:focus-within),
+      &:has(.table-toolbar-find input:not(:placeholder-shown)) {
+        > .sticky-top :is(.record-tabs, .record-tabs-bar) { display: none; }
+        .table-toolbar .search-scope { display: grid; margin-block: 0.75rem; }
+      }
+    }
     .app-shell-page:has(> .sticky-top) .table-toolbar-filters.btn {
       position: relative;
       width: 2.25rem;
@@ -5777,6 +5826,56 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
   }
   dialog.command-dialog .command-item { min-height: 2.75rem; }
   .command-cancel { display: inline-flex; }
+}
+
+/* "Search all of Atlas" on a list with no match (<.search_everywhere>): phones
+   of an app with one search icon. Alone in its row, it takes the row along */
+.search-everywhere { display: none !important; }
+.empty-state-actions:has(> .search-everywhere:only-child) { display: none; }
+.search-everywhere::before { content: var(--search-everywhere-action, ""); }
+@media (width < 48rem) {
+  :root:has(dialog[data-everywhere]) .app-shell-page:has(.table-toolbar-search input:not(:placeholder-shown)) .search-everywhere { display: inline-flex !important; }
+  :root:has(dialog[data-everywhere]) .app-shell-page:has(.table-toolbar-search input:not(:placeholder-shown)) .empty-state-actions:has(> .search-everywhere:only-child) { display: flex; }
+}
+
+/* opened from a list's switch on a phone: the box stays where the list's was
+   (--search-top, --search-end: shadcn-daisyui.js), with the switch under it,
+   and the page's top row stays in view above */
+@media (width < 48rem) {
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > .search-scope { display: grid; flex: none; margin: 0.5rem 1rem; }
+}
+@media (width < 40rem) {
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] {
+    top: var(--search-top, 0px);
+    height: calc(100dvh - var(--search-top, 0px));
+    background-color: var(--background);
+    transform: none;
+    transition: none;
+  }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere]::backdrop { background-color: transparent !important; transition: none; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere][data-leaving] { display: none !important; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > div:has(> [data-command-search]) {
+    position: relative;
+    height: 2.25rem;
+    border: 0;
+    padding-block: 0;
+    padding-inline: calc(var(--page-left, 1rem) + 0.75rem) var(--page-right, 1rem);
+  }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > div:has(> [data-command-search])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--page-left, 1rem) var(--search-end, 5rem);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background-color: var(--input-background);
+    pointer-events: none;
+  }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > div:has(> [data-command-search]:focus)::before { border-color: var(--ring); box-shadow: var(--ring-shadow); }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] [data-command-search] { position: relative; height: 2.25rem; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] .command-cancel { height: 2.25rem; min-height: 0; padding-inline: 0.5rem; }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > .search-scope { margin: var(--search-gap, 0.75rem) var(--page-right, 1rem) 0.75rem var(--page-left, 1rem); }
+  :root[data-search-scoped] dialog.command-dialog[data-everywhere] > [data-command-list] { border-top: 1px solid var(--border-color); background-color: var(--card); }
 }
 
 /* ---------------------------------------------------------------------------
