@@ -5035,6 +5035,8 @@
     /* each line is one piece, drawn from a cell and placed by the row (a row's
        own ::after would be a cell) */
     .app-shell-main .card.data-table:not(.card .card) tbody tr { position: relative; border-bottom-color: transparent; }
+    /* daisyUI gives the cells a border of their own, a second line just above it. */
+    .app-shell-main .card.data-table:not(.card .card) tbody :is(td, th) { border-bottom-color: transparent; }
     .app-shell-main .card.data-table:not(.card .card) tbody tr:not(:last-child) > :is(td:first-child:not(.data-table-check), .data-table-check + td)::before {
       content: "";
       position: absolute;
