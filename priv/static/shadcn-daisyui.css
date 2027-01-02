@@ -5765,6 +5765,8 @@ dialog.command-dialog {
   transition: opacity 0.18s ease, transform 0.18s ease, overlay 0.18s allow-discrete,
     display 0.18s allow-discrete;
 }
+/* holds the focus when its box shouldn't open the keyboard */
+dialog.command-dialog:focus { outline: none; }
 dialog.command-dialog[open] { opacity: 1; transform: none; }
 /* the search input takes the row's free space (not 100% of it), so the icon
    and the spinner beside it keep their full 16px */

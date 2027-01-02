@@ -214,9 +214,11 @@ defmodule ShadcnDaisyui.JS.PhoneListHeaderBrowserTest do
           $('#search [data-scope="list"]').click()
           await tick()
           r.carried = !dialog.open && list.value === "sam" && heard === 1 && d.activeElement === list
+          list.blur()
           $(".search-everywhere").click()
           await tick()
-          r.fromEmpty = dialog.open && words.value === "sam"
+          // the keyboard away: nothing in it wears a focus ring
+          r.fromEmpty = dialog.open && words.value === "sam" && d.activeElement === dialog
           $("#search .command-cancel").click()
           await tick()
           r.ended = !dialog.open && list.value === ""

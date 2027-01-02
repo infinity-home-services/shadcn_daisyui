@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.3] - 2027-01-02
+
+The switch in a phone's search marks only the side that's on.
+
+### Fixed
+
+- On phones, a `<.command everywhere>` opened with the keyboard away (back from a
+  result, or a list with no match) no longer draws a focus ring on the switch's
+  other side.
+
 ## [0.68.2] - 2027-01-02
 
 The search box's focus ring is whole on phones.
