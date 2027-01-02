@@ -799,13 +799,14 @@ if (typeof window !== "undefined" && typeof MutationObserver !== "undefined" && 
 
 // On a touch screen, a tap beside an open drawer, picker or menu closes it and
 // does nothing else, as on a phone's own: a popover lets the tap through to
-// what's behind it, backdrop or not. So does a drawer that is still sliding
-// away. (The lists of a <.select> or <.combobox> don't: the next field of a form
+// what's behind it, backdrop or not. So does a panel that is still on its way
+// out. (The lists of a <.select> or <.combobox> don't: the next field of a form
 // stays one tap away. A modal <dialog> keeps its taps to itself.)
 if (typeof window !== "undefined" && !window.__shadcnTapBeside) {
   window.__shadcnTapBeside = true
-  const OPEN = '.command-menu-panel:popover-open, [popover="auto"]:popover-open, [popover=""]:popover-open'
-  const SLIDES = "dialog.sheet, dialog.drawer-bottom, .command-menu-panel"
+  const MENUS = ".tab-nav-menu, .chip-row-panel"
+  const OPEN = '.command-menu-panel:popover-open, :is(.tab-nav-menu, .chip-row-panel):popover-open, [popover="auto"]:popover-open, [popover=""]:popover-open'
+  const SLIDES = "dialog.sheet, dialog.drawer-bottom, dialog.modal, dialog.command-dialog, .command-menu-panel"
   let slidingUntil = 0
   let swallow = false
   const slides = (e) => {
@@ -827,6 +828,8 @@ if (typeof window !== "undefined" && !window.__shadcnTapBeside) {
       const content = menu.querySelector(":scope > .dropdown-content")
       if (content && getComputedStyle(content).visibility === "visible") { swallow = true; document.activeElement.blur() }
     }
+    // (a More or +N button closes its own menu)
+    if (t.closest("[data-tab-nav-trigger], [data-chip-row-trigger]") && panels.every((p) => p.matches(MENUS))) return
     if (panels.length && !panels.some((p) => p.contains(t))) swallow = true
   }, true)
   for (const type of ["mousedown", "mouseup", "click"]) {
@@ -834,7 +837,10 @@ if (typeof window !== "undefined" && !window.__shadcnTapBeside) {
       if (!swallow || !e.isTrusted) return
       e.preventDefault()
       e.stopImmediatePropagation()
-      if (type === "click") swallow = false
+      if (type !== "click") return
+      swallow = false
+      // what closes on a click anywhere else still hears one, on nothing
+      document.body.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }))
     }, true)
   }
 }

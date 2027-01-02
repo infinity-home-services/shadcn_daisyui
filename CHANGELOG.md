@@ -16,9 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when they close in Safari (and every browser on an iPhone), however they're
   closed; they were gone at once. On a phone, one the server removes while it's
   open slides away too. Nothing to change in an app.
-- On a touch screen, a tap beside an open drawer, `<.command_menu>` or dropdown
+- On a touch screen, a tap beside an open drawer, `<.command_menu>`, More or dropdown
   menu closes it and does nothing to what's behind it, nor does one while a
-  drawer is still sliding away.
+  panel is still on its way out.
 
 ## [0.65.2] - 2027-01-02
 

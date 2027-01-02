@@ -5737,6 +5737,8 @@ dialog.command-dialog[data-leaving] { display: block; }
 }
 @media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
   dialog.command-dialog[data-leaving] { display: flex; }
+  /* it filled the screen: the page comes back under it, not a dark one */
+  dialog.command-dialog[data-leaving]::backdrop { background-color: transparent; animation: none !important; }
   dialog.modal.phone-full[data-leaving] > .modal-box { animation: panel-leave var(--leave-speed) ease-out both; }
 }
 [data-leaving]:is(.sheet, .drawer-bottom, [data-mode="drawer"]) { animation: panel-leave var(--leave-speed) ease both; }
