@@ -275,6 +275,14 @@ defmodule ShadcnDaisyui.JS.CommandSearchBrowserTest do
     await sleep(0)
     r.rerender = { active: activeId("people"), status: status("people") }
 
+    // a patch empties a box that isn't in use (a phone's keyboard away): kept
+    part("people", "search").blur()
+    part("people", "search").value = ""
+    patch("people", "ans-pat")
+    await sleep(0)
+    r.kept = { input: part("people", "search").value, pushed: queries("people") }
+    part("people", "search").focus()
+
     // confirm declined: still open, same results, no click reached LiveView
     answer = false
     clicked.length = 0
@@ -493,6 +501,11 @@ defmodule ShadcnDaisyui.JS.CommandSearchBrowserTest do
 
   test "re-rendering the same answer keeps the active row", %{r: r} do
     assert r["rerender"] == %{"active" => "person-3", "status" => "3 results"}
+  end
+
+  test "a patch that empties the box while it isn't in use doesn't lose the words", %{r: r} do
+    assert r["kept"]["input"] == "pat"
+    assert List.last(r["kept"]["pushed"]) == "pat"
   end
 
   test "a declined confirm keeps the palette open with the same results", %{r: r} do
