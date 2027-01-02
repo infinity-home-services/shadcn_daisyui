@@ -85,6 +85,10 @@ defmodule ShadcnDaisyui.Components.Navigation do
     attr(:href, :any)
     attr(:active, :boolean)
     attr(:count, :any, doc: "a number shown in a muted pill after the label")
+
+    attr(:group, :string,
+      doc: "its section in the menu of a row folded into one button (`--tab-nav-fold: 1`)"
+    )
   end
 
   slot :menu_item, doc: "extra entries at the end of the More menu" do
@@ -101,6 +105,7 @@ defmodule ShadcnDaisyui.Components.Navigation do
     assigns =
       assigns
       |> assign(:tabs, Enum.with_index(assigns.tab))
+      |> assign(:tab_groups, assigns.tab |> Enum.with_index() |> tab_groups())
       |> assign(:active_item, Enum.find(assigns.menu_item, & &1[:active]))
       |> assign(:active_tab, Enum.find(assigns.tab, & &1[:active]))
       |> assign(:groups, menu_groups(assigns.menu_item))
@@ -176,8 +181,10 @@ defmodule ShadcnDaisyui.Components.Navigation do
             phx-mounted={keep_client_attrs(["hidden", "style"])}
           >
             <div data-tab-nav-overflow hidden phx-mounted={keep_client_attrs(["hidden"])}>
+              <%= for {group, tabs} <- @tab_groups do %>
+              <div :if={group} class="command-group-label tab-nav-copies-label">{group}</div>
               <.link
-                :for={{tab, i} <- @tabs}
+                :for={{tab, i} <- tabs}
                 navigate={tab[:navigate]}
                 patch={tab[:patch]}
                 href={tab[:href]}
@@ -200,6 +207,7 @@ defmodule ShadcnDaisyui.Components.Navigation do
                 >
                 </span>
               </.link>
+              <% end %>
             </div>
             <div
               :if={@menu_item != []}
@@ -242,6 +250,15 @@ defmodule ShadcnDaisyui.Components.Navigation do
   # Attributes the hook owns (visibility, measured state, open/closed). A
   # LiveView patch would otherwise reset them to the server render for a frame.
   defp keep_client_attrs(attrs), do: JS.ignore_attributes(attrs)
+
+  # The folded menu's sections: the tabs without a group, then each group's.
+  # Without groups it's one list, in the tabs' order.
+  defp tab_groups(tabs) do
+    names = tabs |> Enum.map(fn {tab, _i} -> tab[:group] end) |> Enum.uniq()
+
+    for name <- Enum.sort_by(names, &(&1 != nil)),
+        do: {name, Enum.filter(tabs, fn {tab, _i} -> tab[:group] == name end)}
+  end
 
   # Consecutive menu items with the same :group share a section, in order.
   defp menu_groups(items) do

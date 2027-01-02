@@ -343,6 +343,7 @@ defmodule ShadcnDaisyui.Components.Record do
           phx-mounted={JS.ignore_attributes(["aria-expanded"])}
         >
           <span class="section-nav-current" data-section-current>{@current_label}</span>
+          <span class="section-nav-short" aria-hidden="true">Sections</span>
           <span class="hero-chevron-down size-4 shrink-0 opacity-50" aria-hidden="true"></span>
         </button>
         <div

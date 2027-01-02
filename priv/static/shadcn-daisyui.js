@@ -1063,6 +1063,23 @@ if (typeof window !== "undefined" && !window.__shadcnDropdownClose) {
   })
 }
 
+// <.table_toolbar> on phones: Cancel beside the open search empties it, which
+// shows the whole list again, and closes it. One delegated listener.
+if (typeof window !== "undefined" && !window.__shadcnToolbarCancel) {
+  window.__shadcnToolbarCancel = true
+  document.addEventListener("click", (e) => {
+    const btn = e.target instanceof Element && e.target.closest("[data-toolbar-cancel]")
+    const input = btn && btn.parentElement.querySelector("input")
+    if (!input) return
+    if (input.value) {
+      input.value = ""
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    }
+    btn.blur()
+    input.blur()
+  })
+}
+
 // A daisyUI .dropdown (<.dropdown_menu>, <.popover>) inside a <dialog> (a
 // dialog, sheet or drawer): daisyUI shows its content while focus is inside
 // (:focus-within), absolutely positioned, so the dialog's box clips it or
@@ -4384,6 +4401,20 @@ function initTabNav(root) {
     item: "[data-tab-nav-menu] a",
   }, { flipTo: "start", pick: "a" })
 
+  // a list's views on phones lie on the table's column names: a name under the
+  // button is marked, and the CSS hides it
+  function cover(fold) {
+    const bar = root.closest(".table-toolbar")
+    const table = bar && bar.parentElement.querySelector(":scope > .table-toolbar ~ .data-table")
+    if (!table) return
+    const b = q(".tab-nav-list").getBoundingClientRect()
+    table.querySelectorAll("thead th").forEach((th) => {
+      const r = th.firstElementChild && th.firstElementChild.getBoundingClientRect()
+      const on = fold && !!r && r.width > 0 && r.left < b.right + 8 && r.right > b.left && r.top < b.bottom && r.bottom > b.top
+      if (th.hasAttribute("data-covered") !== on) th.toggleAttribute("data-covered", on)
+    })
+  }
+
   function fit() {
     const list = q(".tab-nav-list")
     const tabsEl = q("[data-tab-nav-tabs]")
@@ -4409,7 +4440,9 @@ function initTabNav(root) {
     // the active tab and More don't fit side by side: fold every tab into the
     // menu, and the trigger names the active tab (CSS swaps its label)
     const needsMore = extras || items.length > 1
-    const collapsed = pinned >= 0 && needsMore && widths[pinned] + gap + moreW > avail + 0.5
+    // --tab-nav-fold: 1 (a list's views on phones): always the one button
+    const fold = getComputedStyle(root).getPropertyValue("--tab-nav-fold").trim() === "1"
+    const collapsed = pinned >= 0 && needsMore && (fold || widths[pinned] + gap + moreW > avail + 0.5)
     if (collapsed) vis = []
     const shown = new Set(vis)
     // apply
@@ -4428,6 +4461,7 @@ function initTabNav(root) {
     root.setAttribute("data-ready", "")
     if (more.hidden && menu.isOpen()) menu.set(false)
     menu.sync()
+    if (root.classList.contains("table-toolbar-views")) cover(fold)
     // a focused tab that just moved into the menu hands focus to More
     if (focused && focused.matches("[data-tab-nav-item]") && focused.hidden && !more.hidden) {
       q("[data-tab-nav-trigger]").focus()
