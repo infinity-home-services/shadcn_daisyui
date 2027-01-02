@@ -5724,6 +5724,37 @@ html:has(dialog.drawer-bottom[open]) { overflow: hidden; }
 :is(.drawer-handle, .app-shell-handle, .command-menu-handle)::before { content: ""; position: absolute; inset: -1rem -4rem -0.5rem; }
 
 /* ---------------------------------------------------------------------------
+   A panel on its way out, where the browser takes a closed one off the screen
+   at once (Safari): shadcn-daisyui.js puts a copy in its place, which leaves as
+   the panel came - a sheet or drawer slides, a search or dialog fades.
+   --------------------------------------------------------------------------- */
+[data-left]:not([open], :popover-open) { display: none !important; transition: none !important; }
+[data-leaving] { --leave-to: 0 100%; pointer-events: none; }
+dialog[data-leaving]:is(.sheet, .drawer-bottom, .command-dialog) { display: flex; }
+dialog.command-dialog[data-leaving] { display: block; }
+@media (width >= 40rem) and ((height >= 31.25rem) or (not (pointer: coarse))) {
+  dialog.sheet[data-leaving] { --leave-to: 100% 0; }
+}
+@media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
+  dialog.command-dialog[data-leaving] { display: flex; }
+  /* it filled the screen: the page comes back under it, not a dark one */
+  dialog.command-dialog[data-leaving]::backdrop { background-color: transparent; animation: none !important; }
+  dialog.modal.phone-full[data-leaving] > .modal-box { animation: panel-leave var(--leave-speed) ease-out both; }
+}
+[data-leaving]:is(.sheet, .drawer-bottom, [data-mode="drawer"]) { animation: panel-leave var(--leave-speed) ease both; }
+[data-leaving]:is(.command-dialog, .command-menu-panel:not([data-mode="drawer"])) { transform: none; animation: panel-fade 0.18s ease both; }
+dialog.modal[data-leaving] { border: 0; animation: panel-dim-own var(--leave-speed) ease both; }
+dialog.modal[data-leaving]:not(.phone-full) > .modal-box { animation: panel-fade 0.2s ease-out both; }
+@media (width >= 40rem) and ((height >= 31.25rem) or (not (pointer: coarse))) {
+  dialog.modal.phone-full[data-leaving] > .modal-box { animation: panel-fade 0.2s ease-out both; }
+}
+[data-leaving]:is(.sheet, .drawer-bottom, .command-dialog, [data-mode="drawer"])::backdrop { animation: panel-dim var(--leave-speed, 0.3s) ease both; }
+@keyframes panel-leave { from { translate: var(--leave-from, 0 0); } to { translate: var(--leave-to); } }
+@keyframes panel-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes panel-dim { from { background-color: oklch(0 0 0 / calc(0.5 * var(--leave-shown, 1))); } to { background-color: oklch(0 0 0 / 0); } }
+@keyframes panel-dim-own { from { background-color: oklch(0 0 0 / 0.5); } to { background-color: oklch(0 0 0 / 0); } }
+
+/* ---------------------------------------------------------------------------
    THEME TOGGLE IS INSTANT — colours do not fade between light and dark.
 
    Cross-fading inverted themes inherently flickers: as a background fades it
