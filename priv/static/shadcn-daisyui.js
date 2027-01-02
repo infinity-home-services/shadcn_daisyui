@@ -2994,6 +2994,10 @@ function initDock(scope) {
       if (q !== lastPushed) timer = setTimeout(() => push(q), debounce())
     }
 
+    // what's in the box: a patch empties it while it isn't in use (the keyboard
+    // away), since the server renders it empty. Put back in refresh().
+    let typed = ""
+
     wire()
     // backdrop click is handled by the module-level dialog listener at the top
     // Only a real open (the attribute added) resets the palette: LiveView sets
@@ -3006,7 +3010,7 @@ function initDock(scope) {
         // from a list's switch, or back from a result: the words come with it
         const { words = "", keyboard = true } = dialog.__sdSeed || {}
         delete dialog.__sdSeed
-        input.value = words
+        input.value = typed = words
         if (server()) { push(norm(words)); syncServer() } else filter()
         if (keyboard) input.focus()
       } else if (!dialog.open && toggled.length) {
@@ -3019,6 +3023,7 @@ function initDock(scope) {
     observer.observe(dialog, { attributes: true, attributeOldValue: true, attributeFilter: ["open", "data-query"] })
     dialog.addEventListener("input", (e) => {
       if (!e.target.matches("[data-command-search]")) return
+      typed = e.target.value
       if (!server()) return filter()
       syncServer()
       searchNow()
@@ -3046,6 +3051,8 @@ function initDock(scope) {
     const api = {
       hook: hook || null,
       refresh() {
+        const input = search()
+        if (dialog.open && input && input.value !== typed && document.activeElement !== input) input.value = typed
         if (server()) syncServer()
         else { wire(); if (dialog.open) filter() }
       },

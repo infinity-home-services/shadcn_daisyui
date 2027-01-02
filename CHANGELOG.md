@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.1] - 2027-01-02
+
+A search keeps its words while the phone's keyboard is away.
+
+### Fixed
+
+- `<.command on_search>` keeps what was typed when its results arrive while the
+  box isn't in use: the keyboard put away, back from a result, or "Search all
+  of Atlas" on a list with no match. A LiveView patch emptied it.
+
 ## [0.68.0] - 2027-01-02
 
 Phones can have one search icon: a list's own search, with a switch to
