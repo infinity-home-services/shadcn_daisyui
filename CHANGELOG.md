@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.2] - 2027-01-02
+
+The search box's focus ring is whole on phones.
+
+### Fixed
+
+- On phones, the box of a `<.command everywhere>` opened from a list keeps the
+  top of its focus ring. The dialog's edge cut it off.
+
 ## [0.68.1] - 2027-01-02
 
 A search keeps its words while the phone's keyboard is away.

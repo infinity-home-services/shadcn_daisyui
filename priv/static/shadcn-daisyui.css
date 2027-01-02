@@ -5846,8 +5846,10 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
 }
 @media (width < 40rem) {
   :root[data-search-scoped] dialog.command-dialog[data-everywhere] {
-    top: var(--search-top, 0px);
-    height: calc(100dvh - var(--search-top, 0px));
+    /* 4px above the box, so its focus ring isn't cut off at the dialog's edge */
+    top: max(0px, var(--search-top, 0px) - 4px);
+    height: calc(100dvh - max(0px, var(--search-top, 0px) - 4px));
+    padding-top: min(4px, var(--search-top, 0px));
     background-color: var(--background);
     transform: none;
     transition: none;
