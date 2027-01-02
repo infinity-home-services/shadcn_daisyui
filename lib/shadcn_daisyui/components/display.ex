@@ -954,6 +954,11 @@ defmodule ShadcnDaisyui.Components.Display do
     attr(:remove_label, :string, doc: "accessible name of the remove button")
     attr(:removable, :boolean, doc: "false hides the remove button")
 
+    attr(:tone, :string,
+      doc:
+        "phones, in a `<.table_toolbar>`: \"own\" (outlined) or \"added\" (filled in the primary colour)"
+    )
+
     attr(:items, :list,
       doc:
         "[%{value, label, on_remove}] (optional removable, remove_label): two or more make a stack, and the inner block names the filter"
@@ -1078,6 +1083,7 @@ defmodule ShadcnDaisyui.Components.Display do
     <li
       id={@id}
       class={["badge chip", @vclass]}
+      data-tone={@chip[:tone]}
       data-index={@index}
       data-value={@chip[:value]}
       hidden={@hidden}
@@ -1128,7 +1134,7 @@ defmodule ShadcnDaisyui.Components.Display do
       data-chip
       data-chip-stack
     >
-      <div class={["badge chip chip-stack-front", @vclass]} data-chip-stack-front>
+      <div class={["badge chip chip-stack-front", @vclass]} data-tone={@chip[:tone]} data-chip-stack-front>
         <button
           type="button"
           id={"#{@id}-open"}
@@ -1191,6 +1197,7 @@ defmodule ShadcnDaisyui.Components.Display do
     <li
       id={@id}
       class={["badge chip", @vclass]}
+      data-tone={@chip[:tone]}
       data-index={@index}
       data-value={@item[:value]}
       data-chip-of={@chip[:value]}

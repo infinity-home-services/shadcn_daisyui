@@ -5211,6 +5211,175 @@
      scroll shows where it is, so no ring around the whole card */
   [data-section-focus]:focus { outline: none; }
 
+  /* ---- A list's header on phones -------------------------------------------
+     Little room, so the header is short: the search, Filters and ⋯ are icon
+     buttons on the title's line, the views are one outlined button on the
+     column names' line (it stands in for the first column's name), and the
+     button that adds something (the one with a plus) floats at the bottom
+     right. A record's sections open from a button at the end of its tabs.
+     It applies to a toolbar under the page's header; any other keeps its row. */
+  .table-toolbar-tools, .table-toolbar-find { display: contents; }
+  .table-toolbar-cancel.btn, .section-nav-short, .tab-nav-copies-label { display: none; }
+  @media (width < 48rem) {
+    .app-shell-page { position: relative; }
+    /* the title's line: room for the tools, which sit over it */
+    .app-shell-page:has(.table-toolbar) > .sticky-top .page-header-row { padding-inline-end: calc(var(--toolbar-tools, 1) * 2.75rem); }
+    .app-shell-page:has(.table-toolbar[data-tools="2"]) { --toolbar-tools: 2; }
+    .app-shell-page:has(.table-toolbar[data-tools="3"]) { --toolbar-tools: 3; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-tools {
+      position: absolute;
+      top: 0.5rem;
+      inset-inline: 0;
+      z-index: 21;   /* over the header (20) */
+      display: flex;
+      height: 2.25rem;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .app-shell-page > .sticky-top .table-toolbar-tools { inset-inline: var(--page-left) var(--page-right); }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-tools > * { pointer-events: auto; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-find { display: flex; min-width: 0; align-items: center; gap: 0.25rem; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar .table-toolbar-search.input {
+      width: 2.25rem;
+      height: 2.25rem;
+      flex: none;
+      justify-content: center;
+      padding-inline: 0;
+      cursor: pointer;
+    }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-search > [class*="hero-"] { opacity: 1; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar .table-toolbar-search .table-toolbar-search-hint { display: none; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar .table-toolbar-search input::placeholder { color: var(--muted-foreground); }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-search input { position: absolute; inset: 0; opacity: 0; }
+    /* open: it takes the title's line until Cancel, and stays while it holds a search */
+    .app-shell-page:has(> .sticky-top) .table-toolbar-find:is(:focus-within, :has(input:not(:placeholder-shown))) {
+      flex: 1 1 0%;
+      .table-toolbar-search.input { width: auto; flex: 1 1 0%; justify-content: flex-start; padding-inline: 0.75rem; cursor: text; }
+      .table-toolbar-search > [class*="hero-"] { opacity: 0.5; }
+      .table-toolbar-search input { position: static; opacity: 1; }
+      .table-toolbar-cancel.btn { display: inline-flex; height: 2.25rem; min-height: 0; padding-inline: 0.5rem; }
+      ~ * { display: none; }
+    }
+    .app-shell-page:has(> .sticky-top):has(.table-toolbar-find:is(:focus-within, :has(input:not(:placeholder-shown)))) > .sticky-top .page-header-heading { visibility: hidden; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-filters.btn {
+      position: relative;
+      width: 2.25rem;
+      height: 2.25rem;
+      min-height: 0;
+      padding: 0;
+    }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-filters-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-filters-count {
+      position: absolute;
+      top: -0.4375rem;
+      inset-inline-end: -0.4375rem;
+      min-width: 1.125rem;
+      height: 1.125rem;
+      padding-inline: 0.25rem;
+      font-size: 0.6875rem;
+    }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-more { display: flex; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-more .btn-square { width: 2.25rem; height: 2.25rem; min-height: 0; }
+
+    /* the views: one outlined button. The chips, when they show, sit over it */
+    .app-shell-page:has(> .sticky-top) .table-toolbar-row { order: 2; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-count { display: none; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-views {
+      --tab-nav-fold: 1;
+      padding-block: 0.5rem;
+      .tab-nav-list { height: auto; padding: 0; background: none; }
+      .tab.tab {
+        height: 2.125rem;
+        padding-inline: 0.75rem 0.625rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        background-color: var(--background);
+        color: var(--foreground);
+        box-shadow: var(--shadow-xs);
+        font-weight: 500;
+      }
+      &:not([data-ready]) .tab:not(.tab-active) { display: none; }
+      .tab-nav-copies-label { display: block; }
+      .tab-nav-menu { max-height: calc(100dvh - 18rem); }
+    }
+    .app-shell-page:has(> .sticky-top) .table-toolbar-chips { padding-block: 0.5rem 0; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar[data-quiet] .table-toolbar-chips { display: none; }
+    /* it touches what's above and below it: the shell puts 1rem between blocks */
+    .app-shell-page:has(> .sticky-top) .table-toolbar:not(.sticky-top > *) { margin-block: -1rem; }
+    /* Save takes Clear all's place; the Filters sheet has one too */
+    .app-shell-page:has(> .sticky-top) .table-toolbar .chip-row-actions > :not(.table-toolbar-clear) ~ .table-toolbar-clear { display: none; }
+    .app-shell-page:has(> .sticky-top) .table-toolbar [data-chip-row] [data-tone="own"] { border-color: var(--border-color); background-color: var(--background); color: var(--foreground); }
+    .app-shell-page:has(> .sticky-top) .table-toolbar [data-chip-row] [data-tone="added"] { --chip-stack-line: color-mix(in oklab, var(--primary) 70%, var(--background)); border-color: var(--primary); background-color: var(--primary); color: var(--primary-foreground); }
+    /* a Save menu opens across the row, never past the screen's edge */
+    .app-shell-page:has(> .sticky-top) .table-toolbar .chip-row-actions > .dropdown {
+      position: static;
+      > .dropdown-content { top: 100%; inset-inline: auto 0; margin-top: 0.25rem; }
+    }
+    /* over a data table it lies on the column names' line, in the first one's
+       place; the hook marks any other name it covers */
+    .app-shell-page:has(> .sticky-top) .table-toolbar[data-views] ~ .data-table {
+      --data-table-head: 3.125rem;
+      thead th:is(:first-child, .data-table-check + th, [data-covered]) > * { visibility: hidden; }
+    }
+    .app-shell-page:has(> .sticky-top) .table-toolbar[data-views]:has(~ .data-table) {
+      .table-toolbar-row { height: 0; align-items: flex-start; }
+      .table-toolbar-views { position: relative; z-index: 12; max-width: calc(100% - 7.5rem); pointer-events: none; }
+      .tab-nav-list { pointer-events: auto; }
+    }
+
+    /* the button that adds: the one with a plus, or an import's tray */
+    .page-header-actions > .btn:has(> :is(.hero-plus, .hero-arrow-up-tray)),
+    .page-header-actions > .dropdown:has(> .btn > :is(.hero-plus, .hero-arrow-up-tray)) {
+      position: fixed;
+      right: calc(1rem + var(--safe-right, 0px));
+      bottom: calc(1rem + var(--dock-space));
+      z-index: 30;
+    }
+    :is(.page-header-actions > .btn, .page-header-actions > .dropdown > .btn):has(> :is(.hero-plus, .hero-arrow-up-tray)) {
+      width: 3.5rem;
+      height: 3.5rem;
+      min-height: 0;
+      gap: 0;
+      padding: 0;
+      border-radius: 9999px;
+      box-shadow: var(--shadow-lg);
+      font-size: 0;   /* its words stay for a screen reader */
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      > :is(.hero-plus, .hero-arrow-up-tray) { width: 1.5rem; height: 1.5rem; }
+      > .hero-chevron-down { display: none; }
+    }
+    .page-header-actions > .dropdown:has(> .btn > :is(.hero-plus, .hero-arrow-up-tray)) > .dropdown-content { top: auto; bottom: 100%; margin-block: 0 0.5rem; }
+    /* the last row scrolls clear of it */
+    .app-shell-page[data-fill]:has(.page-header-actions > .btn > :is(.hero-plus, .hero-arrow-up-tray), .page-header-actions > .dropdown > .btn > :is(.hero-plus, .hero-arrow-up-tray)) :is(.data-table-scroll, .table-scroll, .dock-scroll)::after { height: calc(5.5rem + var(--dock-space)); }
+
+    /* a record's sections, at the end of its tabs' line */
+    .sticky-top:has(> :is(.record-tabs, .record-tabs-bar) + .section-nav-select:last-child) { padding-bottom: 0; border-bottom-width: 0; }
+    :is(.record-tabs, .record-tabs-bar):has(+ .section-nav-select:last-child) {
+      margin-inline: calc(-1 * var(--page-left)) calc(-1 * var(--page-right));
+      padding-inline: var(--page-left) calc(var(--page-right) + 7rem);
+    }
+    :is(.record-tabs, .record-tabs-bar) + .section-nav-select:last-child {
+      position: absolute;
+      right: var(--page-right);
+      bottom: 0.25rem;
+      .section-nav-current { display: none; }
+      .section-nav-short { display: inline; }
+      .section-nav-trigger.btn { width: auto; height: 2.25rem; min-height: 0; gap: 0.375rem; padding-inline: 0.5rem; border-color: transparent; background: none; box-shadow: none; font-weight: 500; }
+      .section-nav-panel { inset-inline: auto 0; width: min(18rem, calc(100vw - 2rem)); }
+    }
+  }
+
   /* ---- Date and time fields (<.date_field>, <.time_field>) -------------- */
   :is(.date-field, .time-field) { display: flex; min-width: 0; flex-direction: column; gap: 0.375rem; }
 

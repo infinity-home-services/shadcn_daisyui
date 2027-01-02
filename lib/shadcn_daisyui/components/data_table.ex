@@ -284,6 +284,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
               <th
                 :for={col <- @cols}
                 scope="col"
+                phx-mounted={JS.ignore_attributes(["data-covered"])}
                 class={col.class}
                 data-hide-below={col.hide_below}
                 data-align={col.align}
@@ -584,6 +585,14 @@ defmodule ShadcnDaisyui.Components.DataTable do
   `short_placeholder`, "Search", instead of `placeholder`), a Filters button
   with the number of filters on, and `:more` (hidden on phones).
 
+  **On phones, under an `<.app_shell>` page's header** the bar takes no row of
+  its own: the search, Filters and `:more` are icon buttons on the title's line
+  (the search opens over it, with Cancel), and the views are one outlined
+  button on the column names' line, in the first one's place, opening a menu of
+  them all. Chips get their row only when they say something the view's name
+  doesn't: with the view's `own` keys given, those chips are outlined, the ones
+  added to it filled, and a view as it was, not `saved`, shows none.
+
   **The chips row**: the filters that are on as a `<.chip_row>` that slides
   open with the first and closed with the last: `{key, label}`, or
   `{key, label, :fixed}` for one that can't be removed; a filter with several
@@ -616,7 +625,8 @@ defmodule ShadcnDaisyui.Components.DataTable do
 
   attr(:views, :list,
     default: [],
-    doc: "[%{key, label, count, path, active, edited}]: a tab nav of saved views"
+    doc:
+      "[%{key, label, count, path, active, edited, group, own, saved}]: a tab nav of views. Phones: `group` is its section in the views menu, `own` the keys of the filters it set itself, as it set them, `saved` true for a person's own view"
   )
 
   attr(:menu, :list,
@@ -647,7 +657,8 @@ defmodule ShadcnDaisyui.Components.DataTable do
   def table_toolbar(assigns) do
     {singular, plural} = assigns.noun
     names = Map.new(assigns.filter, &{to_string(&1.key), &1.label})
-    chips = Enum.flat_map(assigns.chips, &chip(&1, names))
+    active = Enum.find(assigns.views, & &1[:active]) || %{}
+    chips = assigns.chips |> Enum.flat_map(&chip(&1, names)) |> Enum.map(&tone(&1, active))
     removable = Enum.count(chips, &(!&1.fixed))
     search = assigns.search || ""
 
@@ -655,6 +666,9 @@ defmodule ShadcnDaisyui.Components.DataTable do
       assign(assigns,
         chip_list: chips,
         on: removable,
+        quiet: quiet?(chips, active),
+        tools:
+          1 + Enum.count([assigns.filter != [] or assigns.sorts != [], assigns.more != []], & &1),
         filtered: search != "" or removable > 0,
         search: search,
         noun_for: fn n -> if n == 1, do: singular, else: plural end,
@@ -664,7 +678,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
       )
 
     ~H"""
-    <div id={@id} class={["table-toolbar", @class]} data-views={@views != []} {@rest}>
+    <div id={@id} class={["table-toolbar", @class]} data-views={@views != []} data-tools={@tools} data-quiet={@quiet} {@rest}>
       <form
         id={@id <> "-form"}
         class="table-toolbar-form"
@@ -681,7 +695,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
             more_label="Views"
             class="table-toolbar-views"
           >
-            <:tab :for={view <- @views} patch={view.path} active={view[:active]} count={view[:count]}>
+            <:tab :for={view <- @views} patch={view.path} active={view[:active]} count={view[:count]} group={view[:group]}>
               {view.label}<span :if={view[:edited]} class="table-toolbar-edited"><span class="sr-only">(edited)</span></span>
             </:tab>
             <:menu_item
@@ -702,6 +716,8 @@ defmodule ShadcnDaisyui.Components.DataTable do
               {@shown} {@noun_for.(@shown)}
             <% end %>
           </p>
+          <div class="table-toolbar-tools">
+          <div class="table-toolbar-find">
           <label class="input table-toolbar-search">
             <span class="hero-magnifying-glass size-4 shrink-0 opacity-50" aria-hidden="true"></span>
             <input
@@ -715,6 +731,8 @@ defmodule ShadcnDaisyui.Components.DataTable do
             />
             <span class="table-toolbar-search-hint" aria-hidden="true">{@short_placeholder}</span>
           </label>
+          <button type="button" class="btn btn-ghost table-toolbar-cancel" data-toolbar-cancel>Cancel</button>
+          </div>
           <button
             :if={@filter != [] or @sorts != []}
             type="button"
@@ -730,6 +748,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
             </span>
           </button>
           <div :if={@more != []} class="table-toolbar-more">{render_slot(@more)}</div>
+          </div>
         </div>
         <.reveal open={@chip_list != []} class="table-toolbar-chips">
           <.chip_row id={@id <> "-chips"} aria_label="Active filters">
@@ -737,6 +756,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
               :for={chip <- @chip_list}
               value={chip.key}
               removable={!chip.fixed}
+              tone={chip.tone}
               remove_label={"Remove filter: " <> chip.label}
               on_remove={dt_push("dt:unfilter", %{key: chip.key}, @id, @target)}
               items={chip_items(chip, @id, @target)}
@@ -748,7 +768,7 @@ defmodule ShadcnDaisyui.Components.DataTable do
               <button
                 :if={@on > 0}
                 type="button"
-                class="btn btn-ghost btn-sm"
+                class="btn btn-ghost btn-sm table-toolbar-clear"
                 phx-click={dt_push("dt:reset", %{}, @id, @target)}
               >
                 Clear all
@@ -802,6 +822,20 @@ defmodule ShadcnDaisyui.Components.DataTable do
 
   defp plain_chip(key, label, fixed),
     do: %{key: to_string(key), label: label, fixed: fixed, values: []}
+
+  # On phones the view's own filters are outlined and the ones added to it
+  # filled. A fixed chip is the page's own.
+  defp tone(chip, view) do
+    own = chip.fixed or chip.key in Enum.map(view[:own] || [], &to_string/1)
+    Map.put(chip, :tone, if(own, do: "own", else: "added"))
+  end
+
+  # A view that isn't saved and is as it was says its filters in its name: on
+  # phones the chips stay away.
+  defp quiet?(chips, view),
+    do:
+      view != %{} and !view[:edited] and !view[:saved] and
+        Enum.all?(chips, &(&1.tone == "own"))
 
   # Several values: a stack, named after its filter. One: a normal chip.
   defp chip_values(key, items, fixed, names) do

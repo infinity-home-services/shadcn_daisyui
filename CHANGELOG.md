@@ -8,6 +8,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.67.0] - 2027-01-02
+
+A list's header on phones is two lines shorter and keeps every tool it had.
+
+### Changed
+
+- On phones, a `<.table_toolbar>` under a page's header takes no row of its own.
+  The search, Filters (its count on the corner) and `:more` are icon buttons on
+  the title's line; the search opens over the title, with Cancel. `:more` shows
+  on phones now. The views are one outlined button on the column names' line,
+  which opens a menu of them all.
+- On phones, the page header's action with a plus (`hero-plus`, or an import's
+  `hero-arrow-up-tray`), a button or a `<.dropdown_menu>`, floats at the bottom
+  right, and the list's last row scrolls clear of it.
+- On phones, a `<.section_nav variant="select">` right under `<.record_tabs>`
+  is a Sections button at the end of their line.
+- On phones, chips show only when they say something the view's name doesn't.
+
+### Added
+
+- `<.table_toolbar>`'s views take `group` (a section in the views menu), `own`
+  (the keys of the filters the view set itself) and `saved`. Chips of the
+  view's own filters are outlined on phones and added ones filled.
+- `<.tab_nav>` with `--tab-nav-fold: 1` is always one button, and its `:tab`
+  takes a `group`. A `<.chip_row>` chip takes a `tone`.
+
 ## [0.66.0] - 2027-01-02
 
 ### Changed
