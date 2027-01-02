@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.1] - 2027-01-02
+
+### Fixed
+
+- The dock's highlight follows its button when the phone was turned back upright
+  while another app was in front.
+- A phone on its side: a full-screen sheet's close button stays clear of the
+  cutout, `<.command>` leaves room for a result over an open keyboard, and a
+  swipe past a page's end no longer slides it under Safari's bar.
+
 ## [0.65.0] - 2027-01-01
 
 ### Changed

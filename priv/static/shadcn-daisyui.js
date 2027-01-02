@@ -486,6 +486,14 @@ if (typeof window !== "undefined" && !window.__shadcnDock) {
     const nav = dock()
     if (!nav || nav.__sdDock || !mark(nav)) return
     nav.__sdDock = true
+    // turned, or a button came or went: whatever it was measured at before
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => {
+        if (drag || loading || open()) return
+        const item = items(nav).find((i) => i.matches(".dock-active"))
+        if (item && (Math.abs(x.to - item.offsetLeft) > 1 || Math.abs(w.to - item.offsetWidth) > 1)) settle(true)
+      }).observe(nav)
+    }
     reseat(nav)
     if (!placed) return settle(true)
     drag = null
