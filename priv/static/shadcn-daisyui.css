@@ -3878,6 +3878,7 @@
      page, not them (data-main-end on <html>, set by shadcn-daisyui.js). */
   @media (height < 31.25rem) and (pointer: coarse) {
     .app-shell-main:has(.sticky-top:not(.sticky-top-loose), > .app-shell-page[data-fill]) > .app-shell-phone-header { position: static; }
+    .app-shell-main { overscroll-behavior-y: contain; }   /* or Safari slides the page under its bar */
     .sticky-top { top: -1.5rem; }
     .app-shell-page[data-fill] { flex: none; height: calc(100dvh + 4rem); }
     .app-shell-page[data-fill]:has(:is(.data-table-scroll, .table-scroll, .dock-scroll)) { height: auto; }
@@ -5601,14 +5602,21 @@ html:has(dialog.command-dialog[open]) { overflow: hidden; }
 /* a phone on its side: a pinned header and footer would leave a field or two
    between them, and none over an open keyboard, so the whole dialog scrolls */
 @media (height < 31.25rem) and (pointer: coarse) {
-  dialog.command-dialog { padding-inline: var(--safe-left) var(--safe-right); }
+  dialog.command-dialog {
+    padding: var(--visual-top, 0px) var(--safe-right) max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px))) var(--safe-left);
+  }
+  /* over an open keyboard there's room for the field and a result, no more */
+  :root[style*="--visual-height"] dialog.command-dialog > div:has(> [data-command-search]) { padding-block: 0; }
+  :root[style*="--visual-height"] dialog.command-dialog > [data-command-list] { padding-block: 0; }
+  :root[style*="--visual-height"] :is(.command-dialog, .command-menu-panel) .command-group-label { display: none; }
+  dialog.sheet.phone-full > .sheet-header > button.absolute { right: calc(0.75rem + var(--safe-right)); }
   dialog.modal.phone-full > .modal-box,
   dialog.sheet.phone-full {
     overflow-y: auto;
     overscroll-behavior: contain;
     touch-action: pan-y;
     padding-inline: var(--safe-left) var(--safe-right);
-    scroll-padding-block: calc(2.5rem + var(--visual-top, 0px)) calc(1rem + max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px))));
+    scroll-padding-block: calc(0.5rem + var(--visual-top, 0px)) calc(0.75rem + max(0px, calc(100dvh - var(--visual-height, 100dvh) - var(--visual-top, 0px))));
   }
   dialog.phone-full > .modal-box > .dialog-body,
   dialog.phone-full > .sheet-body { flex: 1 0 auto; overflow: visible; }
